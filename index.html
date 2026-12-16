@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13 Profiles</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.1 Profiles Fix</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -90,8 +90,8 @@ body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;
 
 .chat-empty{padding:42px 18px;text-align:center;color:#81798d;border:1px dashed #34283f;border-radius:14px;margin-top:12px;font-size:13px;line-height:1.6}.chat-empty b{display:block;color:#d9c8ec;font-size:15px;margin-bottom:7px}.chat-row{cursor:pointer}.chat-row:active{transform:scale(.99)}.chat-error{color:#ff9b9b}.message-time{display:block;text-align:right;font-size:9px;color:#8f879b;margin-top:5px}.new-chat-note{font-size:11px;color:#8c8498;margin-top:10px}
 
-/* GIDRA v13: sticky conversation header and profile screen */
-.conversation-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:10px;margin:0 -17px 12px;padding:10px 17px;background:#0d0b12ed;border-bottom:1px solid #30253b;backdrop-filter:blur(18px)}
+/* GIDRA v13.1: sticky conversation header and profile screen */
+.conversation-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;margin:0 -17px 12px;padding:10px 17px;background:#0d0b12ed;border-bottom:1px solid #30253b;backdrop-filter:blur(18px)}
 .conversation-head .back{margin:0;padding:9px 10px;white-space:nowrap}
 .peer-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;text-align:left;padding:2px;cursor:pointer}
 .peer-avatar{width:39px;height:39px;flex:none;border-radius:10px;border:1px solid #76509a;background:linear-gradient(145deg,#39284e,#15111e);display:grid;place-items:center;font-size:16px;font-weight:800;color:#eadcff}
@@ -291,6 +291,10 @@ function openPeerProfile(){const c=chatCache.find(x=>x.id===currentChatId);if(!c
 function openOwnProfile(){const p={...(currentProfile||{}),...(currentUser?.user_metadata||{})};openProfileScreen({...p,username:p.username||currentUser?.email?.split('@')[0]||'user',display_name:p.display_name||p.username||'Мой профиль',last_seen_at:new Date().toISOString()},true);}
 function closeProfileView(){showView(profileReturnView||'chats');if(profileReturnView==='conversation'){requestAnimationFrame(()=>window.scrollTo(0,conversationScrollY));}}
 
+// Inline HTML handlers cannot see functions declared inside type=module unless exposed on window.
+window.openPeerProfile=openPeerProfile;
+window.openOwnProfile=openOwnProfile;
+window.closeProfileView=closeProfileView;
 window.openRealChat=openRealChat;
 window.sendRealMessage=async()=>{const input=$('message'),body=input.value.trim();if(!body||!currentChatId||!currentUser)return;if(body.length>4000){toast('Сообщение слишком длинное (максимум 4000 символов).');return;}input.disabled=true;try{const {data,error}=await supabase.from('messages').insert({chat_id:currentChatId,sender_id:currentUser.id,body}).select('id,chat_id,sender_id,body,created_at').single();if(error)throw error;appendMessage(data);input.value='';await loadRealChats();}catch(e){toast('Не отправлено: '+(e.message||'ошибка'));}finally{input.disabled=false;input.focus();}};
 $('newChatForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const username=$('newChatUsername').value.trim().replace(/^@/,'').toLowerCase();const btn=$('newChatSubmit'),msg=$('newChatMessage');btn.disabled=true;btn.textContent='Ищем…';msg.textContent='';try{const {data:person,error}=await supabase.from('profiles').select('id,username,display_name').eq('username',username).maybeSingle();if(error)throw error;if(!person)throw new Error('Пользователь с таким ником не найден.');if(person.id===currentUser.id)throw new Error('Нельзя создать диалог с самим собой.');const {data:existing,error:ex}=await supabase.from('chat_members').select('chat_id').eq('user_id',currentUser.id);if(ex)throw ex;let found=null;if(existing?.length){const ids=existing.map(x=>x.chat_id);const {data:chs,error:chErr}=await supabase.from('chats').select('id,type').in('id',ids).eq('type','direct');if(chErr)throw chErr;for(const ch of (chs||[])){const {data:ms}=await supabase.from('chat_members').select('user_id').eq('chat_id',ch.id);if(ms?.some(x=>x.user_id===person.id)&&ms.some(x=>x.user_id===currentUser.id)){found=ch;break;}}}if(found){closeNewChat();await loadRealChats();await openRealChat(found.id);return;}const {data:chat,error:chatErr}=await supabase.from('chats').insert({type:'direct',created_by:currentUser.id}).select('id').single();if(chatErr)throw chatErr;const {error:memErr}=await supabase.from('chat_members').insert([{chat_id:chat.id,user_id:currentUser.id,role:'member'},{chat_id:chat.id,user_id:person.id,role:'member'}]);if(memErr)throw memErr;closeNewChat();$('newChatUsername').value='';await loadRealChats();await openRealChat(chat.id);}catch(err){msg.textContent=err.message||'Не удалось создать диалог.';}finally{btn.disabled=false;btn.textContent='Найти и открыть';}});
