@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.4 Fixed Composer</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.5 Fixed Composer</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -115,6 +115,61 @@ body.chat-open{overflow:hidden;overscroll-behavior:none;height:100%;}
 html:has(body.chat-open){overflow:hidden;}
 #profileView.view.active{position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(83px + env(safe-area-inset-bottom,0px));z-index:31;width:min(100%,480px);margin:0 auto;padding:10px 17px 24px;overflow-y:auto;background:radial-gradient(ellipse at 50% -18%,#241333 0%,#0b0a10 40%,#07070b 72%);}
 @media(min-width:481px){#conversation.view.active,#profileView.view.active{left:50%;right:auto;transform:translateX(-50%);}}
+
+
+/* GIDRA v13.5 — robust iPhone Safari fixed composer */
+#conversation.view.active{
+  position:fixed !important;
+  top:env(safe-area-inset-top,0px) !important;
+  left:0 !important; right:0 !important;
+  bottom:calc(83px + env(safe-area-inset-bottom,0px)) !important;
+  width:min(100%,480px) !important;
+  height:auto !important;
+  margin:0 auto !important;
+  padding:0 17px !important;
+  overflow:hidden !important;
+  display:block !important;
+}
+#conversation .conversation-head{
+  position:fixed !important;
+  top:env(safe-area-inset-top,0px) !important;
+  left:50% !important; right:auto !important;
+  transform:translateX(-50%) !important;
+  width:min(100%,480px) !important;
+  height:66px !important;
+  z-index:70 !important;
+}
+#conversation #messages{
+  position:fixed !important;
+  top:calc(66px + env(safe-area-inset-top,0px)) !important;
+  left:max(17px,calc((100vw - 446px)/2)) !important;
+  right:max(17px,calc((100vw - 446px)/2)) !important;
+  bottom:calc(83px + 82px + env(safe-area-inset-bottom,0px)) !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  display:flex !important;
+  flex-direction:column !important;
+  -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior:contain !important;
+  padding:8px 0 14px !important;
+}
+#conversation .composer{
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  transform:translateX(-50%) !important;
+  bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px)) !important;
+  width:min(calc(100% - 34px),446px) !important;
+  margin:0 !important;
+  z-index:75 !important;
+  background:#121019 !important;
+  border:1px solid #76509a !important;
+  box-shadow:0 8px 26px #0008 !important;
+}
+@media(min-width:481px){
+  #conversation.view.active{left:50% !important;right:auto !important;transform:translateX(-50%) !important;}
+  #conversation #messages{left:calc(50% - 223px) !important;right:auto !important;width:446px !important;}
+}
 
 </style></head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
