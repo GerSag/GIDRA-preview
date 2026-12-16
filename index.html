@@ -208,7 +208,6 @@ html:has(body.chat-open){overflow:hidden;}
 <button class="menu-action" onclick="chatMenuAction('Изменить обои')"><span class="menu-icon">✧</span><span>Изменить обои</span></button>
 <button class="menu-action" onclick="chatMenuAction('Отправить контакт')"><span class="menu-icon">➦</span><span>Отправить контакт</span></button>
 <div class="menu-divider"></div>
-<button class="menu-action" onclick="chatMenuAction('Автоудаление')"><span class="menu-icon">◷</span><span>Автоудаление</span></button>
 <button class="menu-action" onclick="chatMenuAction('Запретить копирование')"><span class="menu-icon">⤫</span><span>Запретить копирование</span></button>
 <button class="menu-action" onclick="chatMenuAction('Пожаловаться')"><span class="menu-icon">ⓘ</span><span>Пожаловаться</span></button>
 <button class="menu-action" onclick="chatMenuAction('Удалить переписку')"><span class="menu-icon">☒</span><span>Удалить переписку</span></button>
@@ -451,7 +450,28 @@ async function sendContactCard(person){
  }catch(e){toast('Не удалось отправить контакт: '+(e.message||'ошибка'));}
 }
 window.openContactPicker=openContactPicker;window.closeContactPicker=closeContactPicker;
-window.chatMenuAction=(action)=>{window.closeChatMenu?.();if(action==='Изменить обои'){openWallpaperPicker();return;}if(action==='Отправить контакт'){openContactPicker();return;}toast(action+' — добавим функциональность отдельно');};
+async function deleteConversationForMe(){
+ if(!currentUser||!currentChatId){toast('Сначала открой переписку');return;}
+ const chatId=currentChatId;
+ const chat=chatCache.find(c=>c.id===chatId);
+ const name=chat?.type==='group'?(chat.title||'группу'):(chat?.person?.display_name||chat?.person?.username||'этот диалог');
+ if(!window.confirm('Удалить переписку с «'+name+'» только у себя? У собеседника сообщения останутся.'))return;
+ try{
+  const {data,error}=await supabase.from('chat_members').delete().eq('chat_id',chatId).eq('user_id',currentUser.id).select('chat_id');
+  if(error)throw error;
+  if(!data?.length)throw new Error('Не удалось удалить чат. Возможно, нет разрешения на это действие.');
+  if(currentChatChannel){await supabase.removeChannel(currentChatChannel);currentChatChannel=null;}
+  try{localStorage.removeItem('gidra_chat_wallpaper_'+chatId);}catch(e){}
+  currentChatId=null;
+  showView('chats');
+  const navChats=document.querySelector('nav button');
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  navChats?.classList.add('active');
+  await loadRealChats();
+  toast('Переписка удалена только у тебя');
+ }catch(e){toast('Не удалось удалить переписку: '+(e.message||'ошибка'))}
+}
+window.chatMenuAction=(action)=>{window.closeChatMenu?.();if(action==='Изменить обои'){openWallpaperPicker();return;}if(action==='Отправить контакт'){openContactPicker();return;}if(action==='Удалить переписку'){deleteConversationForMe();return;}toast(action+' — добавим функциональность отдельно');};
 document.addEventListener('click',(event)=>{if(!event.target.closest('#chatActionsMenu')&&!event.target.closest('.head-more'))window.closeChatMenu?.();});
 window.openOwnProfile=openOwnProfile;
 window.closeProfileView=closeProfileView;
