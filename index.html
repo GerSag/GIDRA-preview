@@ -280,7 +280,7 @@ html:has(body.chat-open){overflow:hidden;}
 <div class="context" id="contextMenu" role="menu" aria-label="Действия с сообщением">
 <button onclick="messageAction('Ответить')"><span class="ctx-icon">↩</span>Ответить</button>
 <button onclick="messageAction('Копировать')"><span class="ctx-icon">▢</span>Скопировать</button>
-<button type="button" id="pinMessageAction" onclick="pinSelectedMessage()"><span class="ctx-icon">⌑</span><span id="pinMessageActionLabel">Закрепить</span></button>
+<button type="button" onclick="pinSelectedMessage()"><span class="ctx-icon">⌑</span>Закрепить</button>
 <button onclick="messageAction('Переслать')"><span class="ctx-icon">➦</span>Переслать</button>
 <button class="danger" onclick="messageAction('Удалить')"><span class="ctx-icon">▤</span>Удалить</button>
 </div><div class="toast" id="toast"></div>
@@ -300,7 +300,7 @@ function closeNewChat(){document.getElementById('newChatShade').style.display='n
 
 let selectedMessage=null,replyTarget=null,longPressTimer=null,longPressTriggered=false;
 function closeMessageMenu(){const menu=document.getElementById('contextMenu');if(menu)menu.style.display='none';document.querySelectorAll('.msg.context-selected').forEach(x=>x.classList.remove('context-selected'));}
-function showContext(e,el){if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;const pinLabel=document.getElementById('pinMessageActionLabel');if(pinLabel)pinLabel.textContent=window.isPinnedMessageId?.(el.dataset.messageId)?'Открепить':'Закрепить';el.classList.add('context-selected');const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.top-mh-9;if(y<12)y=Math.min(window.innerHeight-mh-12,r.bottom+9);menu.style.left=x+'px';menu.style.top=y+'px';menu.style.visibility='visible';}
+function showContext(e,el){if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;el.classList.add('context-selected');const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.top-mh-9;if(y<12)y=Math.min(window.innerHeight-mh-12,r.bottom+9);menu.style.left=x+'px';menu.style.top=y+'px';menu.style.visibility='visible';}
 function bindMessageGestures(el){el.addEventListener('contextmenu',e=>showContext(e,el));el.addEventListener('touchstart',()=>{longPressTriggered=false;longPressTimer=setTimeout(()=>{longPressTriggered=true;const r=el.getBoundingClientRect();showContext({preventDefault(){},clientX:r.left,clientY:r.top},el);if(navigator.vibrate)navigator.vibrate(18);},430);},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(longPressTimer);},{passive:true}));el.addEventListener('click',e=>{if(longPressTriggered){e.preventDefault();e.stopPropagation();longPressTriggered=false;} });}
 document.addEventListener('click',e=>{if(!e.target.closest('#contextMenu'))closeMessageMenu();});
 async function messageAction(action){const el=selectedMessage;if(!el)return;const id=el.dataset.messageId;const rawBody=el.dataset.rawBody||'';const decoded=decodeReplyBody(rawBody);const body=decoded?decoded.text:rawBody;const mine=el.classList.contains('mine');closeMessageMenu();
@@ -311,11 +311,12 @@ async function messageAction(action){const el=selectedMessage;if(!el)return;cons
  if(action==='Удалить'){if(!mine){toast('Можно удалять только свои сообщения');return;}if(!confirm('Удалить это сообщение у всех участников?'))return;try{const {error}=await supabase.from('messages').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('sender_id',currentUser.id);if(error)throw error;await loadMessages(currentChatId);await loadRealChats();toast('Сообщение удалено');}catch(e){toast('Не удалось удалить: '+(e.message||'ошибка'));}return;}
 }
 async function pinSelectedMessage(){
- const el=selectedMessage; const id=el?.dataset?.messageId;
- if(!id){closeMessageMenu();toast('Не удалось определить сообщение');return;}
+ const el=selectedMessage;
+ const id=el?.dataset?.messageId;
+ if(!id){closeMessageMenu();toast('Не удалось определить сообщение для закрепления');return;}
  closeMessageMenu();
- if(typeof window.togglePinnedMessageFromUI!=='function'){toast('Функция закрепления ещё загружается');return;}
- await window.togglePinnedMessageFromUI(id);
+ if(typeof window.pinMessageFromUI!=='function'){toast('Функция закрепления ещё загружается. Попробуй снова.');return;}
+ await window.pinMessageFromUI(id);
 }
 function cancelReply(){replyTarget=null;document.getElementById('replyPreview').classList.remove('show');document.getElementById('replyPreviewText').textContent='';}
 function encodeReplyBody(text,reply){if(!reply)return text;const meta={name:reply.senderName||'Сообщение',body:String(reply.body||'').slice(0,1000)};return '\u2063GIDRA_REPLY:'+encodeURIComponent(JSON.stringify(meta))+'\u2063\n'+text;}
@@ -434,7 +435,7 @@ async function toggleChatBlock(){
 }
 let pinnedMessageId=null;
 function setPinnedBanner(message){const banner=$('pinnedBanner'),label=$('pinnedBannerText'),conversation=$('conversation');if(!banner||!label||!conversation)return;if(!message){banner.hidden=true;conversation.classList.remove('has-pinned-banner');pinnedMessageId=null;return;}pinnedMessageId=message.id;const decoded=decodeReplyBody(message.body||'');label.textContent=(decoded?decoded.text:(message.body||'')).trim()||'Медиафайл или вложение';banner.hidden=false;conversation.classList.add('has-pinned-banner');}
-async function refreshPinnedBanner(chatId){try{const {data:pin,error}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(error)throw error;if(!pin?.message_id){setPinnedBanner(null);return;}const hidden=JSON.parse(localStorage.getItem('gidra_hidden_pins')||'{}');if(hidden[chatId]===pin.message_id){setPinnedBanner(null);return;}const {data:message,error:msgError}=await supabase.from('messages').select('id,body').eq('id',pin.message_id).maybeSingle();if(msgError)throw msgError;setPinnedBanner(message||null);}catch(e){console.warn('Pinned banner:',e.message||e);}}
+async function refreshPinnedBanner(chatId){try{const {data:pin,error}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(error)throw error;if(!pin?.message_id){setPinnedBanner(null);return;}const {data:message,error:msgError}=await supabase.from('messages').select('id,body').eq('id',pin.message_id).maybeSingle();if(msgError)throw msgError;setPinnedBanner(message||null);}catch(e){console.warn('Pinned banner:',e.message||e);}}
 window.dismissPinnedBanner=()=>{const banner=$('pinnedBanner');if(banner)banner.hidden=true;$('conversation')?.classList.remove('has-pinned-banner');};
 window.goToPinnedMessage=()=>{if(!pinnedMessageId)return;const box=$('messages');const target=box?.querySelector('[data-message-id="'+pinnedMessageId+'"]');if(!target){toast('Закреплённое сообщение не найдено в загруженной истории');return;}box.scrollTo({top:Math.max(0,target.offsetTop-box.offsetTop-24),behavior:'smooth'});target.classList.remove('pinned-flash');void target.offsetWidth;target.classList.add('pinned-flash');setTimeout(()=>target.classList.remove('pinned-flash'),1250);};
 window.pinMessageFromUI=async(messageId)=>{
@@ -449,33 +450,6 @@ window.pinMessageFromUI=async(messageId)=>{
   await refreshPinnedBanner(currentChatId);
   toast('Сообщение закреплено');
  }catch(e){console.error('GIDRA pin error:',e);toast('Не удалось закрепить: '+(e.message||'ошибка'));}
-};
-window.isPinnedMessageId=(id)=>pinnedMessageId===id;
-window.togglePinnedMessageFromUI=async(messageId)=>{
- try{
-  if(!currentUser||!currentChatId)throw new Error('Сначала открой переписку');
-  const {data:pin,error:readError}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',currentChatId).maybeSingle();
-  if(readError)throw readError;
-  if(pin?.message_id===messageId){
-   const choice=prompt('Открепить сообщение:
-1 — Только у меня
-2 — У всех участников
-
-Введи 1 или 2.');
-   if(choice===null)return;
-   if(choice.trim()==='1'){
-    const hidden=JSON.parse(localStorage.getItem('gidra_hidden_pins')||'{}');hidden[currentChatId]=messageId;localStorage.setItem('gidra_hidden_pins',JSON.stringify(hidden));
-    const banner=document.getElementById('pinnedBanner');if(banner)banner.hidden=true;document.getElementById('conversation')?.classList.remove('has-pinned-banner');
-    toast('Закреп скрыт только у тебя');return;
-   }
-   if(choice.trim()!=='2'){toast('Выбери 1 или 2');return;}
-   const {error}=await supabase.from('pinned_messages').delete().eq('chat_id',currentChatId).eq('message_id',messageId);
-   if(error)throw error;
-   const hidden=JSON.parse(localStorage.getItem('gidra_hidden_pins')||'{}');delete hidden[currentChatId];localStorage.setItem('gidra_hidden_pins',JSON.stringify(hidden));
-   await refreshPinnedBanner(currentChatId);await loadMessages(currentChatId);toast('Сообщение откреплено у всех');return;
-  }
-  await window.pinMessageFromUI(messageId);
- }catch(e){console.error('GIDRA unpin error:',e);toast('Не удалось открепить: '+(e.message||'ошибка'));}
 };
 async function openRealChat(chatId){const c=chatCache.find(x=>x.id===chatId);if(!c)return;currentChatId=chatId;loadChatWallpaper();const peerName=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');$('peerTitle').textContent=peerName;$('peerAvatar').textContent=(peerName.trim()[0]||'G').toUpperCase();$('peerAvatar').style.backgroundImage=c.person?.avatar_url?`url("${String(c.person.avatar_url).replace(/["\\]/g,'')}")`:'';const peerPresence=getPresence(c.person?.last_seen_at);$('peerStatus').textContent=c.type==='group'?'Группа':peerPresence.label;$('peerStatus').className='peer-status '+peerPresence.className;showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(currentChatChannel){supabase.removeChannel(currentChatChannel);currentChatChannel=null;}currentChatChannel=supabase.channel('gidra-messages-'+chatId).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},async payload=>{if(payload.eventType==='INSERT'){if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);}}else{await loadMessages(chatId);}await loadRealChats();}).on('postgres_changes',{event:'*',schema:'public',table:'chat_blocks',filter:'chat_id=eq.'+chatId},async()=>{await refreshChatBlockState(chatId);}).on('postgres_changes',{event:'*',schema:'public',table:'pinned_messages',filter:'chat_id=eq.'+chatId},async()=>{await loadMessages(chatId);}).subscribe();await loadMessages(chatId);await refreshChatBlockState(chatId);requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight;});await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);await loadRealChats();}
 async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const [{data,error},{data:member,error:memberError}]=await Promise.all([supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200),supabase.from('chat_members').select('cleared_at').eq('chat_id',chatId).eq('user_id',currentUser.id).maybeSingle()]);if(error)throw error;if(memberError)throw memberError;const visible=(data||[]).filter(m=>!member?.cleared_at||new Date(m.created_at)>new Date(member.cleared_at));box.innerHTML='';visible.forEach(appendMessage);const {data:pinned}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(pinned?.message_id){const pinnedEl=box.querySelector('[data-message-id=\"'+pinned.message_id+'\"]');if(pinnedEl)pinnedEl.classList.add('pinned');}await refreshPinnedBanner(chatId);if(!visible.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
