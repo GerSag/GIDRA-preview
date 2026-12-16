@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070b"><title>GIDRA — Prototype</title>
+<style>
+:root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+.app{max-width:480px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 17px calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -18%,#241333 0%,#0b0a10 40%,#07070b 72%)}
+header{height:66px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:5px;font-size:23px;background:linear-gradient(100deg,#f3efff,#a77ae6 60%,#6fabc4);-webkit-background-clip:text;color:transparent}
+.actions{display:flex;gap:9px}.roundbtn{width:39px;height:39px;border-radius:50%;border:1px solid #34283f;background:#15121d;color:#d9c9ed;font-size:18px}
+.heading{display:flex;justify-content:space-between;align-items:end;margin:12px 1px 18px}.heading h1{font-size:29px;letter-spacing:-.7px;margin:0;font-weight:750}.hint{font-size:11px;color:#777181;letter-spacing:1.1px;margin-top:6px}
+.profile-mini{width:42px;height:42px;border-radius:13px;border:1px solid #69438d;background:linear-gradient(145deg,#39234f,#14111b);display:grid;place-items:center;font-size:18px;box-shadow:0 0 18px #8d55d622}
+.search{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #2a2435;background:#111018;border-radius:13px;color:#898295;margin-bottom:16px}.search input{width:100%;border:0;outline:0;background:none;color:white;font-size:14px}
+.filters{display:flex;gap:8px;margin-bottom:20px}.filter{font-size:12px;color:#9991a6;background:#111018;border:1px solid #292333;padding:8px 13px;border-radius:10px}.filter.active{color:#e6d5ff;background:#241632;border-color:#76509d;box-shadow:inset 0 0 14px #9a5be51a}
+.section{display:flex;justify-content:space-between;align-items:center;margin:0 3px 9px;color:#827b8c;font-size:10px;letter-spacing:1.7px;font-weight:750}.section small{font-size:10px;color:#625b6e}
+.chat{height:76px;display:flex;align-items:center;gap:12px;padding:10px 11px;margin:8px 0;border-radius:13px;background:linear-gradient(105deg,#13111a,#0f0e15);border:1px solid #282333;position:relative;overflow:hidden}
+.chat.unread{border-color:#68458b;box-shadow:0 0 0 1px #8d55d610,0 5px 22px #0005}.chat.unread:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:2px;background:linear-gradient(#a56bff,#3b245c);border-radius:4px}
+.avatar{width:52px;height:52px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#39284e,#15111e);border:1px solid #654783;box-shadow:inset 0 0 12px #a36be51a;font-size:19px;color:#dfc7ff;position:relative}
+.avatar:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff13;border-radius:8px}
+.avatar.alt{background:linear-gradient(145deg,#243348,#111720);border-color:#435d7c;color:#b9d8f6}
+.avatar.gray{background:linear-gradient(145deg,#37313f,#17151b);border-color:#51485b}
+.chatinfo{flex:1;min-width:0}.topline{display:flex;align-items:center;gap:7px;margin-bottom:6px}.name{font-size:14px;font-weight:700;letter-spacing:.1px}.status{font-size:10px;color:#7f788b}.preview{font-size:12px;color:#898294;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{height:47px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:10px;color:#777182;padding:3px 0}.unread-count{min-width:19px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:6px;background:#56327c;border:1px solid #9564c6;color:#f1e4ff;font-size:10px}.read-dot,.unread-dot{width:6px;height:6px;border-radius:50%;display:inline-block}.read-dot{background:var(--green);box-shadow:0 0 8px #60e5a277}.unread-dot{background:#77717f}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;height:83px;padding:10px 13px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;background:#0b0a10ed;border-top:1px solid #282333;backdrop-filter:blur(22px)}
+nav button{border:0;background:none;color:#716b7c;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:66px}
+nav .navicon{width:37px;height:37px;border:1px solid #30283a;border-radius:50%;display:grid;place-items:center;background:#14121b;font-size:16px}
+nav button.active{color:#d8baff}nav button.active .navicon{color:#e6d5ff;border-color:#8156ae;background:linear-gradient(145deg,#302043,#17121f);box-shadow:0 0 17px #955ce52c}
+.view{display:none}.view.active{display:block}.back{border:1px solid var(--stroke);background:var(--surface2);color:#ddd;padding:10px 13px;border-radius:10px;margin:8px 0 15px}
+.msg{max-width:83%;padding:12px 14px;background:#17151f;border:1px solid #332a40;border-radius:5px 13px 13px 13px;margin:11px 0;font-size:14px;line-height:1.4}.msg.mine{margin-left:auto;background:#281a39;border-color:#60427f;border-radius:13px 5px 13px 13px}
+.composer{display:flex;gap:8px;padding:9px;margin-top:22px;border:1px solid #30263b;background:#121019;border-radius:12px}.composer input{flex:1;min-width:0;background:none;border:0;outline:0;color:white;padding:5px}.send{border:0;border-radius:9px;background:#5a367d;color:#f4eaff;padding:0 14px}
+.placeholder{padding:42px 12px;text-align:center;color:#81798d;font-size:13px;line-height:1.6}.settingsrow{padding:16px;border:1px solid #292333;background:#121019;border-radius:12px;margin:9px 0;font-size:14px}.settingsrow span{display:block;color:#81798d;font-size:12px;margin-top:5px}
+
+.voice{margin:12px 0 12px auto;width:88%;padding:12px;background:#21172e;border:1px solid #634482;border-radius:13px 5px 13px 13px}
+.voicehead{display:flex;align-items:center;gap:10px}.play{width:34px;height:34px;border:1px solid #8a5db2;border-radius:50%;background:#3a2450;color:#f0ddff}
+.wave{height:30px;display:flex;align-items:center;gap:3px;flex:1}.wave i{display:block;width:3px;border-radius:5px;background:#9c70c7;height:var(--h);opacity:.9}.voice.playing .wave i{animation:pulse .65s ease-in-out infinite alternate}.voice.playing .wave i:nth-child(2n){animation-delay:.2s}
+@keyframes pulse{to{height:5px;background:#65dca9}}
+.voicedata{display:flex;justify-content:space-between;color:#a89bb8;font-size:10px;margin:8px 2px 0}.voiceactions{display:flex;gap:12px;margin-top:9px;font-size:11px;color:#c5a7e2}.voiceactions button{border:0;background:none;color:inherit;padding:2px}
+.context{position:fixed;z-index:10;display:none;min-width:190px;padding:7px;background:#191520ee;border:1px solid #76529a;border-radius:13px;box-shadow:0 12px 40px #000b;backdrop-filter:blur(16px)}
+.context button{display:block;width:100%;text-align:left;padding:10px 11px;background:none;border:0;color:#eee;font-size:13px;border-radius:7px}.context button:active{background:#39244d}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#241a30;border:1px solid #654781;color:#eadcff;padding:9px 14px;border-radius:10px;font-size:12px;display:none;z-index:12}
+
+
+.profile-card{border:1px solid #392b49;background:#100e16;border-radius:15px;overflow:hidden;margin:5px 0 23px}
+.profile-cover{height:92px;background:radial-gradient(ellipse at 70% 20%,#7442a2 0%,#302044 32%,#100e16 75%);display:flex;align-items:flex-start;justify-content:flex-end;padding:12px;color:#c5a6e2;font-size:9px;letter-spacing:2px}
+.profile-main{display:flex;align-items:center;gap:11px;padding:0 13px 15px;margin-top:-27px}
+.profile-avatar{width:62px;height:62px;flex:none;border-radius:14px;background:linear-gradient(145deg,#493064,#15101d);border:2px solid #a477d0;display:grid;place-items:center;font-size:25px;font-weight:800;position:relative;box-shadow:0 0 20px #9a5be533}
+.online-ring{position:absolute;width:12px;height:12px;border-radius:50%;background:#60e5a2;border:2px solid #100e16;right:-3px;bottom:2px}
+.profile-details{min-width:0;flex:1;padding-top:29px}.profile-name{font-weight:800;font-size:16px;letter-spacing:.6px}.profile-tag{font-size:10px;color:#8d8498;margin-top:3px}.online-label{color:#60d99e}.profile-bio{font-size:11px;color:#b1a7bb;margin-top:7px}
+.edit-btn,.frame-preview button{border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:9px;padding:8px 10px;font-size:11px}
+.frame-preview{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid #33283f;background:#121019;border-radius:12px;margin:9px 0 22px}
+.frame-avatar{width:48px;height:48px;border-radius:12px;border:2px solid #a46bd1;outline:1px solid #573975;outline-offset:3px;background:linear-gradient(145deg,#3b2550,#15101b);display:grid;place-items:center;font-size:20px;font-weight:800}
+.frame-preview div:nth-child(2){flex:1}.frame-preview b{display:block;font-size:12px;letter-spacing:.7px}.frame-preview span{display:block;color:#81798d;font-size:10px;margin-top:4px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0 22px}.theme-card{min-height:91px;text-align:left;border:1px solid #30283a;border-radius:12px;background:#121019;color:#eee;padding:11px}.theme-card.selected{border-color:#8659b1;box-shadow:inset 0 0 16px #955ce51b}.theme-card b{display:block;font-size:10px;letter-spacing:.5px;margin-top:9px}.theme-card span{display:block;font-size:10px;color:#82798d;margin-top:4px}.swatch{display:block;width:35px;height:9px;border-radius:8px;background:linear-gradient(90deg,#09090d,#8d55d6)}.swatch.ice{background:linear-gradient(90deg,#09090d,#8bc8e8)}.swatch.emerald{background:linear-gradient(90deg,#09090d,#54c99b)}
+
+
+.custom-preview{border:1px solid #3b2b4a;border-radius:15px;overflow:hidden;background:#100e16;margin:7px 0 23px;padding-bottom:13px}
+.preview-cover{height:92px;background:radial-gradient(ellipse at 75% 15%,#8052aa,#2c1c3e 42%,#100e16 80%);display:flex;justify-content:flex-end;padding:12px;color:#d6b8f1;font-size:9px;letter-spacing:1.8px}
+.preview-chat-title{display:flex;align-items:center;gap:9px;padding:0 13px;margin-top:-22px}
+.preview-avatar{width:43px;height:43px;border:2px solid #9a6ac0;border-radius:11px;background:#281a38;display:grid;place-items:center;font-weight:800}
+.preview-chat-title div:nth-child(2){flex:1;padding-top:20px}.preview-chat-title b{display:block;font-size:13px}.preview-chat-title span{display:block;color:#60d99e;font-size:10px;margin-top:3px}
+.preview-bubble{margin:13px 12px 0;padding:10px 12px;width:max-content;max-width:85%;background:#191620;border:1px solid #393041;border-radius:5px 12px 12px 12px;font-size:12px}
+.preview-bubble.own{margin-left:auto;background:#291c38;border-color:var(--chat-accent,#67418b);border-radius:12px 5px 12px 12px}
+.upload-cover{display:block;padding:15px;border:1px dashed #755194;border-radius:11px;text-align:center;color:#d9c0ef;background:#17121e;font-size:12px;margin:9px 0 22px}
+.upload-cover input{display:none}
+.color-options{display:flex;gap:13px;padding:10px 2px 23px}.color-choice{width:34px;height:34px;border-radius:50%;border:3px solid #14111a;background:var(--c);box-shadow:0 0 0 1px #55435f}.color-choice.chosen{box-shadow:0 0 0 2px #e1c4ff,0 0 14px var(--c)}
+.frame-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 20px}.frame-option{padding:10px 4px;background:#121019;border:1px solid #30283a;border-radius:11px;color:#e6dced}.frame-option.selected{border-color:#9a6ac0;background:#20172b}.frame-sample{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 9px;border-radius:12px;background:#21172c;font-weight:800;font-size:17px}
+.violet-frame{border:2px solid #a477d0;outline:1px solid #644284;outline-offset:2px}.ice-frame{border:2px solid #8bc8e8;outline:1px solid #456b80;outline-offset:2px}.emerald-frame{border:2px solid #5cc69b;outline:1px solid #326c57;outline-offset:2px}
+.frame-option b{font-size:9px;letter-spacing:.3px}.save-style{width:100%;padding:14px;border:1px solid #895ab3;border-radius:11px;background:linear-gradient(100deg,#38234d,#21152f);color:#f2e7ff;font-weight:700;font-size:13px}
+.small-note{font-size:10px;color:#797184;line-height:1.5;margin:12px 3px}
+
+</style></head>
+<body><main class="app">
+<header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="document.getElementById('search').focus()">⌕</button><button class="roundbtn" onclick="alert('Создание чата добавим следующим этапом')">＋</button></div></header>
+<section id="chats" class="view active">
+<div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini">G</div></div>
+<div class="search">⌕ <input id="search" placeholder="Поиск по чатам…" oninput="filterChats()"></div>
+<div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
+<div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">04</small></div>
+<div id="list">
+<div class="chat unread" data-name="zero" data-type="person" data-unread="1" onclick="openChat('ZERO','Йо, ты где пропал?')"><div class="avatar">Z</div><div class="chatinfo"><div class="topline"><span class="name">ZERO</span><span class="status">· в сети</span></div><div class="preview">Йо, ты где пропал?</div></div><div class="meta"><span>19:42</span><span class="unread-count">2</span></div></div>
+<div class="chat" data-name="gidra team" data-type="group" data-unread="0" onclick="openChat('GIDRA TEAM','Макет главного экрана готов')"><div class="avatar alt">◇</div><div class="chatinfo"><div class="topline"><span class="name">GIDRA TEAM</span></div><div class="preview">Макет главного экрана готов</div></div><div class="meta"><span>18:16</span><span class="read-dot"></span></div></div>
+<div class="chat unread" data-name="артём" data-type="person" data-unread="1" onclick="openChat('Артём','Скинь потом фотку')"><div class="avatar gray">A</div><div class="chatinfo"><div class="topline"><span class="name">Артём</span><span class="status">· отошёл</span></div><div class="preview">Скинь потом фотку</div></div><div class="meta"><span>17:03</span><span class="unread-count">1</span></div></div>
+<div class="chat" data-name="ночной чат" data-type="group" data-unread="0" onclick="openChat('Ночной чат','Сегодня в 22:00 собираемся')"><div class="avatar">☾</div><div class="chatinfo"><div class="topline"><span class="name">Ночной чат</span></div><div class="preview">Сегодня в 22:00 собираемся</div></div><div class="meta"><span>Вчера</span><span class="read-dot"></span></div></div>
+</div></section>
+<section id="conversation" class="view"><button class="back" onclick="showView('chats')">← Все чаты</button><div class="section"><span id="peer">ДИАЛОГ</span><span class="read-dot"></span></div><div id="messages">
+<div class="msg" oncontextmenu="showContext(event,this)">Тестовый диалог GIDRA. <span class="status">19:40</span></div>
+<div class="msg mine" oncontextmenu="showContext(event,this)">Проверяем интерфейс. 🖤 <span class="read-dot"></span></div>
+<div class="voice" id="voice"><div class="voicehead"><button class="play" onclick="toggleVoice()">▶</button><div class="wave"><i style="--h:9px"></i><i style="--h:16px"></i><i style="--h:23px"></i><i style="--h:13px"></i><i style="--h:19px"></i><i style="--h:27px"></i><i style="--h:12px"></i><i style="--h:21px"></i><i style="--h:15px"></i><i style="--h:25px"></i><i style="--h:11px"></i><i style="--h:18px"></i><i style="--h:28px"></i><i style="--h:14px"></i><i style="--h:20px"></i><i style="--h:9px"></i><i style="--h:24px"></i><i style="--h:16px"></i><i style="--h:12px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:26px"></i><i style="--h:10px"></i><i style="--h:19px"></i></div></div><div class="voicedata"><span id="voiceTime">0:18 / 0:32</span><span>Голосовое</span></div><div class="voiceactions"><button onclick="voiceAction('Перемотка на 15 секунд')">↶ 15 сек.</button><button onclick="voiceAction('Скорость воспроизведения: 1.5×')">1.5×</button><button onclick="voiceAction('Расшифровка пока демонстрационная')">Текст</button></div></div>
+<div class="msg" oncontextmenu="showContext(event,this)">Долгое нажатие на сообщение откроет меню действий. <span class="status">19:41</span></div>
+</div><div class="composer"><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div></section>
+<section id="calls" class="view"><div class="heading"><div><h1>Звонки</h1><div class="hint">ИСТОРИЯ ВЫЗОВОВ</div></div></div><div class="placeholder">Здесь появятся аудио- и видеозвонки GIDRA.</div></section>
+<section id="contacts" class="view"><div class="heading"><div><h1>Контакты</h1><div class="hint">ТВОИ ЛЮДИ</div></div></div><div class="placeholder">Список контактов появится после подключения аккаунтов.</div></section>
+
+<section id="chatcustom" class="view">
+<button class="back" onclick="showView('settings')">← Назад в профиль</button>
+<div class="heading"><div><h1>Оформление</h1><div class="hint">СОЗДАЙ СВОЙ СТИЛЬ ЧАТА</div></div></div>
+<div class="custom-preview" id="customPreview">
+  <div class="preview-cover" id="previewCover"><span>GIDRA / YOUR SPACE</span></div>
+  <div class="preview-chat-title"><div class="preview-avatar">Z</div><div><b>ZERO</b><span>в сети</span></div><i class="read-dot"></i></div>
+  <div class="preview-bubble">Сообщения в твоём стиле.</div>
+  <div class="preview-bubble own" id="previewBubble">Это предпросмотр оформления. <span class="read-dot"></span></div>
+</div>
+<div class="section"><span>ОБЛОЖКА ЧАТА</span><small>ПРЕДПРОСМОТР</small></div>
+<label class="upload-cover">＋ Загрузить изображение обложки<input type="file" accept="image/*" onchange="loadCover(event)"></label>
+<div class="section"><span>ЦВЕТ СООБЩЕНИЙ</span><small>АКЦЕНТ</small></div>
+<div class="color-options">
+<button class="color-choice chosen" style="--c:#67418b" onclick="setChatColor('#67418b',this)" aria-label="Фиолетовый"></button>
+<button class="color-choice" style="--c:#477b9a" onclick="setChatColor('#477b9a',this)" aria-label="Ледяной голубой"></button>
+<button class="color-choice" style="--c:#347c61" onclick="setChatColor('#347c61',this)" aria-label="Изумрудный"></button>
+<button class="color-choice" style="--c:#8b5369" onclick="setChatColor('#8b5369',this)" aria-label="Бордовый"></button>
+</div>
+<div class="section"><span>РАМКА АВАТАРА</span><small>ВЫБОР СТИЛЯ</small></div>
+<div class="frame-options">
+<button class="frame-option selected" onclick="setFrameStyle('violet',this)"><span class="frame-sample violet-frame">Z</span><b>VIOLET CORE</b></button>
+<button class="frame-option" onclick="setFrameStyle('ice',this)"><span class="frame-sample ice-frame">Z</span><b>ICE EDGE</b></button>
+<button class="frame-option" onclick="setFrameStyle('emerald',this)"><span class="frame-sample emerald-frame">Z</span><b>EMERALD TRACE</b></button>
+</div>
+<button class="save-style" onclick="toast('Настройки сохранены в этом предпросмотре')">Сохранить оформление</button>
+<p class="small-note">Сейчас изменения сохраняются только в открытой демо-странице. После появления аккаунтов оформление будет храниться в профиле и синхронизироваться.</p>
+</section>
+
+<section id="settings" class="view">
+<div class="heading"><div><h1>Профиль</h1><div class="hint">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div></div><div class="profile-mini">G</div></div>
+<div class="profile-card">
+  <div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div>
+  <div class="profile-main"><div class="profile-avatar">Z<span class="online-ring"></span></div>
+    <div class="profile-details"><div class="profile-name">ZERO</div><div class="profile-tag">@zero · <span class="online-label">● В сети</span></div><div class="profile-bio">Своя территория. Свои правила.</div></div>
+    <button class="edit-btn" onclick="toast('Редактирование профиля добавим при подключении аккаунта')">Изменить</button>
+  </div>
+</div>
+<div class="section"><span>РАМКА АВАТАРА</span><small>ПРЕДПРОСМОТР</small></div>
+<div class="frame-preview"><div class="frame-avatar">Z</div><div><b>VIOLET CORE</b><span>Фирменная рамка GIDRA</span></div><button onclick="toast('Открыта галерея из 40 концептов рамок')">Выбрать</button></div>
+<div class="section"><span>СТИЛЬ ЧАТОВ</span><small>ПЕРСОНАЛИЗАЦИЯ</small></div>
+<div class="theme-grid">
+  <button class="theme-card selected" onclick="chooseTheme(this)"><i class="swatch violet"></i><b>GIDRA DEFAULT</b><span>Чёрный / фиолетовый</span></button>
+  <button class="theme-card" onclick="chooseTheme(this)"><i class="swatch ice"></i><b>ICE SHADOW</b><span>Чёрный / ледяной</span></button>
+  <button class="theme-card" onclick="chooseTheme(this)"><i class="swatch emerald"></i><b>DEEP EMERALD</b><span>Чёрный / изумрудный</span></button>
+</div>
+<div class="section"><span>НАСТРОЙКИ</span><small>АККАУНТ</small></div>
+<div class="settingsrow" onclick="showView('chatcustom')">Оформление чатов<span>Обложка, рамка и цвет сообщений · открыть редактор →</span></div>
+<div class="settingsrow" onclick="toast('Центр уведомлений — следующий шаг')">Уведомления<span>Звуки, вибрация и приоритет</span></div>
+<div class="settingsrow" onclick="toast('Раздел безопасности будет подключён отдельно')">Безопасность<span>Конфиденциальность и доступ</span></div>
+</section>
+</main>
+<nav><button class="active" onclick="navigate('chats',this)"><span class="navicon">▤</span>Чаты</button><button onclick="navigate('calls',this)"><span class="navicon">◉</span>Звонки</button><button onclick="navigate('contacts',this)"><span class="navicon">♙</span>Контакты</button><button onclick="navigate('settings',this)"><span class="navicon">⚙</span>Настройки</button></nav>
+<div class="context" id="contextMenu">
+<button onclick="messageAction('Ответить')">↩ Ответить</button>
+<button onclick="messageAction('Переслать')">➦ Переслать</button>
+<button onclick="messageAction('Закрепить')">⌑ Закрепить</button>
+<button onclick="messageAction('Копировать')">▢ Копировать</button>
+<button onclick="messageAction('Редактировать')">✎ Редактировать</button>
+<button onclick="messageAction('Удалить')">⌫ Удалить</button>
+</div><div class="toast" id="toast"></div>
+<script>
+let activeFilter='all';
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function navigate(id,b){showView(id);document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function setFilter(f,b){activeFilter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterChats()}
+function filterChats(){let q=document.getElementById('search').value.toLowerCase(),n=0;document.querySelectorAll('[data-name]').forEach(x=>{let ok=x.dataset.name.includes(q)&&(activeFilter==='all'||(activeFilter==='unread'&&x.dataset.unread==='1')||(activeFilter==='groups'&&x.dataset.type==='group'));x.style.display=ok?'flex':'none';if(ok)n++});document.getElementById('count').textContent=String(n).padStart(2,'0')}
+function openChat(name,preview){document.getElementById('peer').textContent=name.toUpperCase();document.getElementById('messages').innerHTML='<div class="msg">'+preview+'</div><div class="msg mine">Проверяем GIDRA. 🖤</div>';showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'))}
+function sendMessage(){let i=document.getElementById('message'),v=i.value.trim();if(!v)return;let d=document.createElement('div');d.className='msg mine';d.textContent=v;document.getElementById('messages').appendChild(d);i.value='';d.scrollIntoView({behavior:'smooth',block:'end'})}
+
+let selectedMessage=null;
+function showContext(e,el){e.preventDefault();selectedMessage=el;let m=document.getElementById('contextMenu');m.style.display='block';let x=Math.min(e.clientX,window.innerWidth-205),y=Math.min(e.clientY,window.innerHeight-300);m.style.left=x+'px';m.style.top=y+'px'}
+document.addEventListener('click',e=>{if(!e.target.closest('#contextMenu'))document.getElementById('contextMenu').style.display='none'});
+function messageAction(a){document.getElementById('contextMenu').style.display='none';if(a==='Удалить'&&selectedMessage){selectedMessage.remove();toast('Сообщение удалено в этом демо')}else toast(a+' — демонстрация интерфейса')}
+function chooseTheme(b){document.querySelectorAll('.theme-card').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');toast('Тема выбрана для предпросмотра')}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>x.style.display='none',1900)}
+function toggleVoice(){let v=document.getElementById('voice');v.classList.toggle('playing');let b=v.querySelector('.play');b.textContent=v.classList.contains('playing')?'Ⅱ':'▶';toast(v.classList.contains('playing')?'Демо-воспроизведение':'Пауза')}
+function voiceAction(t){toast(t)}
+
+
+function loadCover(e){let f=e.target.files&&e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.getElementById('previewCover').style.backgroundImage='linear-gradient(#0003,#0005),url('+r.result+')';document.getElementById('previewCover').style.backgroundSize='cover';document.getElementById('previewCover').style.backgroundPosition='center';toast('Обложка добавлена в предпросмотр')};r.readAsDataURL(f)}
+function setChatColor(c,b){document.querySelectorAll('.color-choice').forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen');document.getElementById('previewBubble').style.borderColor=c;document.getElementById('previewBubble').style.backgroundColor=c+'44';document.getElementById('customPreview').style.setProperty('--chat-accent',c)}
+function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');let a=document.querySelector('.preview-avatar');let colors={violet:'#9a6ac0',ice:'#8bc8e8',emerald:'#5cc69b'};a.style.borderColor=colors[style];a.style.boxShadow='0 0 13px '+colors[style]+'55';toast('Рамка изменена в предпросмотре')}
+
+</script></body></html>
