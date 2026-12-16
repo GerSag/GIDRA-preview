@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.15 Media Sharing</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.16 Chat Delete</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -214,6 +214,15 @@ html:has(body.chat-open){overflow:hidden;}
 .contact-option:active{background:#281b37;border-color:#9567bd}.contact-avatar{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#493064,#15101d);border:1px solid #79539b;font-weight:800}.contact-option b{display:block;font-size:13px}.contact-option small{display:block;margin-top:4px;color:#92879e;font-size:10px}.contact-empty{padding:20px 10px;text-align:center;color:#93899f;font-size:12px;line-height:1.5;border:1px dashed #493752;border-radius:12px}
 .contact-close{width:100%;margin-top:13px;padding:12px;border-radius:11px;background:#15121b;border:1px solid #493752;color:#d8c8e7;font-size:12px}
 
+
+/* GIDRA v13.17 — chat history deletion choices */
+.delete-chat-shade{position:fixed;inset:0;z-index:110;display:none;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom));background:#050409c8;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px)}
+.delete-chat-panel{width:min(100%,440px);padding:19px;border:1px solid #79539b;border-radius:22px;background:linear-gradient(150deg,#21182b,#0d0b12 78%);box-shadow:0 22px 75px #000c,0 0 34px #9a62c522;animation:mediaSheetIn .2s ease-out}
+.delete-chat-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:12px;border:1px solid #744c91;border-radius:14px;background:#301e40;color:#e4caff;font-size:20px}
+.delete-chat-title{margin:0 0 6px;color:#f5effa;font-size:17px;font-weight:800}.delete-chat-sub{margin:0 0 15px;color:#a89bb4;font-size:11px;line-height:1.55}
+.delete-chat-option{width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:13px;border:1px solid #493653;border-radius:13px;background:#17121e;color:#eee7f5;text-align:left}
+.delete-chat-option:active{background:#2a1b37;border-color:#a274c8}.delete-chat-option .delete-option-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:#30213d;color:#d9b8f5;font-size:17px}.delete-chat-option b{display:block;font-size:12px}.delete-chat-option small{display:block;margin-top:4px;color:#9e91aa;font-size:10px;line-height:1.35}.delete-chat-option.all{border-color:#68404f}.delete-chat-option.all .delete-option-icon{background:#3a202b;color:#ffb8c5}.delete-chat-option.all b{color:#ffdce2}.delete-chat-cancel{width:100%;margin-top:11px;padding:12px;border:1px solid #403447;border-radius:12px;background:#111017;color:#cfc3d9;font-size:12px}
+
 /* v13.14.6 — Telegram-like pinned message banner */
 #conversation .pinned-banner{position:absolute;top:72px;left:17px;right:17px;z-index:8;display:flex;align-items:center;gap:11px;min-height:62px;padding:9px 12px;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(110deg,#24202def,#17141eef);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 7px 22px #0007;color:#f5f0fa;cursor:pointer}
 #conversation .pinned-banner[hidden]{display:none!important}.pinned-banner-mark{width:4px;align-self:stretch;flex:none;border-radius:5px;background:#c49be8}.pinned-banner-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.pinned-banner-copy strong{font-size:13px;font-weight:750;line-height:1.2}.pinned-banner-copy span{font-size:12px;color:#c9c1d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.pinned-banner-close{width:30px;height:34px;flex:none;border:0;background:transparent;color:#d9d0e1;font-size:26px;line-height:1}
@@ -299,6 +308,9 @@ html:has(body.chat-open){overflow:hidden;}
 <button class="danger" onclick="messageAction('Удалить')"><span class="ctx-icon">▤</span>Удалить</button>
 </div><div class="toast" id="toast"></div><div id="mediaPicker" onclick="if(event.target===this)closeMediaPicker()"><div class="media-sheet" role="dialog" aria-modal="true" aria-label="Прикрепить"><div class="media-sheet-head"><div>Прикрепить<small>GIDRA / SHARING</small></div><button class="media-sheet-close" type="button" onclick="closeMediaPicker()" aria-label="Закрыть">×</button></div><button class="media-choice" type="button" onclick="chooseMediaSource('gallery')"><span class="media-choice-icon">▧</span><span><b>Галерея</b><small>Фото и видео с телефона</small></span></button><button class="media-choice" type="button" onclick="chooseMediaSource('file')"><span class="media-choice-icon">▤</span><span><b>Файлы</b><small>Документы и другие файлы</small></span></button></div></div>
 <div class="wallpaper-shade" id="wallpaperShade" onclick="if(event.target===this)closeWallpaperPicker()"><div class="wallpaper-panel" role="dialog" aria-modal="true" aria-label="Изменить обои чата"><h2 class="wallpaper-title">Обои переписки</h2><div class="wallpaper-sub">Фон будет изменён только в этом диалоге на этом устройстве.</div><div class="wallpaper-grid"><button class="wallpaper-choice" data-wallpaper="violet" onclick="chooseChatWallpaper('violet')" style="background:radial-gradient(ellipse at 75% 15%,#4c286b,#17121f 70%)"><span>VIOLET</span></button><button class="wallpaper-choice" data-wallpaper="midnight" onclick="chooseChatWallpaper('midnight')" style="background:linear-gradient(145deg,#111827,#09090d 70%)"><span>MIDNIGHT</span></button><button class="wallpaper-choice" data-wallpaper="nebula" onclick="chooseChatWallpaper('nebula')" style="background:radial-gradient(ellipse at 20% 20%,#3b1e50,#101018 65%)"><span>NEBULA</span></button><button class="wallpaper-choice" data-wallpaper="emerald" onclick="chooseChatWallpaper('emerald')" style="background:radial-gradient(ellipse at 80% 10%,#164b42,#0b1112 70%)"><span>EMERALD</span></button><button class="wallpaper-choice" data-wallpaper="ember" onclick="chooseChatWallpaper('ember')" style="background:radial-gradient(ellipse at 80% 10%,#663323,#171014 70%)"><span>EMBER</span></button><button class="wallpaper-choice" data-wallpaper="plain" onclick="chooseChatWallpaper('plain')" style="background:#09090d"><span>ЧЁРНЫЙ</span></button></div><label class="wallpaper-upload">＋ Загрузить фото из галереи<input id="wallpaperFile" type="file" accept="image/*" onchange="uploadChatWallpaper(event)"></label><button class="wallpaper-reset" onclick="resetChatWallpaper()">Сбросить обои</button><button class="wallpaper-close" onclick="closeWallpaperPicker()">Готово</button></div></div>
+
+<div class="delete-chat-shade" id="deleteChatShade" onclick="if(event.target===this)closeDeleteChatDialog()"><div class="delete-chat-panel" role="dialog" aria-modal="true" aria-labelledby="deleteChatTitle"><div class="delete-chat-mark">⌫</div><h2 class="delete-chat-title" id="deleteChatTitle">Удалить переписку?</h2><p class="delete-chat-sub" id="deleteChatSub">Выбери, где очистить историю. Сам диалог останется в списке чатов.</p><button class="delete-chat-option" type="button" onclick="confirmDeleteConversation('me')"><span class="delete-option-icon">◉</span><span><b>Только у меня</b><small>История исчезнет только у тебя. У собеседника всё останется.</small></span></button><button class="delete-chat-option all" type="button" onclick="confirmDeleteConversation('all')"><span class="delete-option-icon">⌫</span><span><b>У всех участников</b><small>История исчезнет у тебя и у собеседника. Вернуть её будет нельзя.</small></span></button><button class="delete-chat-cancel" type="button" onclick="closeDeleteChatDialog()">Отмена</button></div></div>
+<div class="delete-chat-shade" id="deleteMessageShade" onclick="if(event.target===this)closeDeleteMessageDialog()"><div class="delete-chat-panel" role="dialog" aria-modal="true" aria-labelledby="deleteMessageTitle"><div class="delete-chat-mark">⌫</div><h2 class="delete-chat-title" id="deleteMessageTitle">Удалить сообщение?</h2><p class="delete-chat-sub" id="deleteMessageSub">Выбери, у кого удалить это сообщение.</p><button class="delete-chat-option" type="button" onclick="confirmDeleteMessage('me')"><span class="delete-option-icon">◉</span><span><b>Только у меня</b><small>Сообщение исчезнет только у тебя.</small></span></button><button class="delete-chat-option all" id="deleteMessageAllOption" type="button" onclick="confirmDeleteMessage('all')"><span class="delete-option-icon">⌫</span><span><b>У всех участников</b><small>Сообщение исчезнет у всех участников чата.</small></span></button><button class="delete-chat-cancel" type="button" onclick="closeDeleteMessageDialog()">Отмена</button></div></div>
 <div class="contact-shade" id="contactShade" onclick="if(event.target===this)closeContactPicker()"><div class="contact-panel" role="dialog" aria-modal="true" aria-label="Отправить контакт"><h2 class="contact-title">Отправить контакт</h2><div class="contact-sub">Выбери человека из своих существующих диалогов GIDRA. Его имя и ник будут отправлены в текущую переписку.</div><div class="contact-list" id="contactList"></div><button class="contact-close" onclick="closeContactPicker()">Отмена</button></div></div>
 
 <script>
@@ -322,8 +334,37 @@ async function messageAction(action){const el=selectedMessage;if(!el)return;cons
  if(action==='Копировать'){try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(body);else{const t=document.createElement('textarea');t.value=body;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}toast('Сообщение скопировано');}catch(e){toast('Не удалось скопировать сообщение');}return;}
  if(action==='Закрепить'){if(window.pinMessageFromUI)await window.pinMessageFromUI(id);else toast('Функция закрепления пока недоступна');return;}
  if(action==='Переслать'){await forwardMessage(body);return;}
- if(action==='Удалить'){if(!mine){toast('Можно удалять только свои сообщения');return;}if(!confirm('Удалить это сообщение у всех участников?'))return;try{const {error}=await supabase.from('messages').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('sender_id',currentUser.id);if(error)throw error;await loadMessages(currentChatId);await loadRealChats();toast('Сообщение удалено');}catch(e){toast('Не удалось удалить: '+(e.message||'ошибка'));}return;}
+ if(action==='Удалить'){openDeleteMessageDialog(id,mine);return;}
 }
+let pendingDeleteMessageId=null,pendingDeleteMessageMine=false;
+function hiddenMessageStore(){try{return JSON.parse(localStorage.getItem('gidra_hidden_messages')||'{}')}catch(e){return {}}}
+function isMessageHiddenForMe(chatId,messageId){const store=hiddenMessageStore();return (store[String(currentUser?.id||'')+':'+String(chatId||'')]||[]).includes(String(messageId));}
+function openDeleteMessageDialog(messageId,mine){
+ if(!messageId||!currentChatId||!currentUser){toast('Не удалось определить сообщение');return;}
+ pendingDeleteMessageId=String(messageId);pendingDeleteMessageMine=!!mine;
+ const all=$('deleteMessageAllOption');if(all)all.style.display=mine?'flex':'none';
+ const sub=$('deleteMessageSub');if(sub)sub.textContent=mine?'Можно убрать сообщение только у себя или удалить его у всех участников.':'Это чужое сообщение: его можно убрать только из своей переписки.';
+ $('deleteMessageShade').style.display='flex';
+}
+window.closeDeleteMessageDialog=()=>{$('deleteMessageShade').style.display='none';pendingDeleteMessageId=null;pendingDeleteMessageMine=false;};
+window.confirmDeleteMessage=async(scope)=>{
+ const id=pendingDeleteMessageId,chatId=currentChatId;if(!id||!chatId||!currentUser)return;
+ if(scope==='all'&&!pendingDeleteMessageMine){toast('Чужое сообщение нельзя удалить у всех');return;}
+ const buttons=$('deleteMessageShade').querySelectorAll('.delete-chat-option');buttons.forEach(b=>b.disabled=true);
+ try{
+  if(scope==='me'){
+   const store=hiddenMessageStore(),key=String(currentUser.id)+':'+String(chatId),items=store[key]||[];
+   if(!items.includes(id))items.push(id);store[key]=items;localStorage.setItem('gidra_hidden_messages',JSON.stringify(store));
+   toast('Сообщение удалено только у тебя');
+  }else if(scope==='all'){
+   const {data,error}=await supabase.from('messages').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('chat_id',chatId).eq('sender_id',currentUser.id).select('id').maybeSingle();
+   if(error)throw error;if(!data)throw new Error('Сервер не подтвердил удаление.');
+   toast('Сообщение удалено у всех участников');
+  }else{return;}
+  window.closeDeleteMessageDialog();await loadMessages(chatId);await loadRealChats();
+ }catch(e){toast('Не удалось удалить сообщение: '+(e.message||'ошибка'));}
+ finally{$('deleteMessageShade').querySelectorAll('.delete-chat-option').forEach(b=>b.disabled=false);}
+};
 async function pinSelectedMessage(){
  const el=selectedMessage; const id=el?.dataset?.messageId;
  if(!id){closeMessageMenu();toast('Не удалось определить сообщение');return;}
@@ -492,7 +533,7 @@ window.togglePinnedMessageFromUI=async(messageId)=>{
  }catch(e){console.error('GIDRA unpin error:',e);toast('Не удалось открепить: '+(e.message||'ошибка'));}
 };
 async function openRealChat(chatId){const c=chatCache.find(x=>x.id===chatId);if(!c)return;currentChatId=chatId;loadChatWallpaper();const peerName=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');$('peerTitle').textContent=peerName;$('peerAvatar').textContent=(peerName.trim()[0]||'G').toUpperCase();$('peerAvatar').style.backgroundImage=c.person?.avatar_url?`url("${String(c.person.avatar_url).replace(/["\\]/g,'')}")`:'';const peerPresence=getPresence(c.person?.last_seen_at);$('peerStatus').textContent=c.type==='group'?'Группа':peerPresence.label;$('peerStatus').className='peer-status '+peerPresence.className;showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(currentChatChannel){supabase.removeChannel(currentChatChannel);currentChatChannel=null;}currentChatChannel=supabase.channel('gidra-messages-'+chatId).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},async payload=>{if(payload.eventType==='INSERT'){if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);}}else{await loadMessages(chatId);}await loadRealChats();}).on('postgres_changes',{event:'*',schema:'public',table:'chat_blocks',filter:'chat_id=eq.'+chatId},async()=>{await refreshChatBlockState(chatId);}).on('postgres_changes',{event:'*',schema:'public',table:'pinned_messages',filter:'chat_id=eq.'+chatId},async()=>{await loadMessages(chatId);}).subscribe();await loadMessages(chatId);await refreshChatBlockState(chatId);requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight;});await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);await loadRealChats();}
-async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const [{data,error},{data:member,error:memberError}]=await Promise.all([supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200),supabase.from('chat_members').select('cleared_at').eq('chat_id',chatId).eq('user_id',currentUser.id).maybeSingle()]);if(error)throw error;if(memberError)throw memberError;const visible=(data||[]).filter(m=>!member?.cleared_at||new Date(m.created_at)>new Date(member.cleared_at));box.innerHTML='';visible.forEach(appendMessage);const {data:pinned}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(pinned?.message_id){const pinnedEl=box.querySelector('[data-message-id=\"'+pinned.message_id+'\"]');if(pinnedEl)pinnedEl.classList.add('pinned');}await refreshPinnedBanner(chatId);if(!visible.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
+async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const [{data,error},{data:member,error:memberError}]=await Promise.all([supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200),supabase.from('chat_members').select('cleared_at').eq('chat_id',chatId).eq('user_id',currentUser.id).maybeSingle()]);if(error)throw error;if(memberError)throw memberError;const visible=(data||[]).filter(m=>(!member?.cleared_at||new Date(m.created_at)>new Date(member.cleared_at))&&!isMessageHiddenForMe(chatId,m.id));box.innerHTML='';visible.forEach(appendMessage);const {data:pinned}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(pinned?.message_id){const pinnedEl=box.querySelector('[data-message-id=\"'+pinned.message_id+'\"]');if(pinnedEl)pinnedEl.classList.add('pinned');}await refreshPinnedBanner(chatId);if(!visible.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
 const GIDRA_MEDIA_PREFIX='\u2063GIDRA_MEDIA:';
 function encodeMediaBody(meta){return GIDRA_MEDIA_PREFIX+encodeURIComponent(JSON.stringify(meta));}
 function decodeMediaBody(raw){if(!String(raw||'').startsWith(GIDRA_MEDIA_PREFIX))return null;try{return JSON.parse(decodeURIComponent(String(raw).slice(GIDRA_MEDIA_PREFIX.length)));}catch(e){return null;}}
@@ -595,30 +636,36 @@ async function sendContactCard(person){
  }catch(e){toast('Не удалось отправить контакт: '+(e.message||'ошибка'));}
 }
 window.openContactPicker=openContactPicker;window.closeContactPicker=closeContactPicker;
-async function deleteConversationForMe(){
+let pendingDeleteChatId=null;
+function openDeleteChatDialog(){
  if(!currentUser||!currentChatId){toast('Сначала открой переписку');return;}
- const chatId=currentChatId;
- const chat=chatCache.find(c=>c.id===chatId);
- const name=chat?.type==='group'?(chat.title||'группу'):(chat?.person?.display_name||chat?.person?.username||'этот диалог');
- const choice=window.prompt('Удаление переписки с «'+name+'»\\n\\n1 — только у меня\\n2 — у нас обоих\\n\\nВведи 1 или 2. Отмена — закрыть.');
- if(choice===null)return;
+ pendingDeleteChatId=currentChatId;
+ const chat=chatCache.find(c=>c.id===pendingDeleteChatId);
+ const name=chat?.type==='group'?(chat.title||'группе'):(chat?.person?.display_name||chat?.person?.username||'собеседнику');
+ const sub=$('deleteChatSub');if(sub)sub.textContent='Переписка с «'+name+'». Выбери, где очистить историю. Сам диалог останется в списке чатов.';
+ $('deleteChatShade').style.display='flex';
+}
+window.closeDeleteChatDialog=()=>{$('deleteChatShade').style.display='none';pendingDeleteChatId=null;};
+window.confirmDeleteConversation=async(scope)=>{
+ const chatId=pendingDeleteChatId;if(!chatId||!currentUser)return;
+ const buttons=document.querySelectorAll('.delete-chat-option');buttons.forEach(b=>b.disabled=true);
  try{
-  if(choice.trim()==='1'){
-   const {data,error}=await supabase.from('chat_members').update({cleared_at:new Date().toISOString(),last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id).select('chat_id').maybeSingle();
-   if(error)throw error;
-   if(!data)throw new Error('Не удалось очистить историю только у тебя.');
+  if(scope==='me'){
+   const now=new Date().toISOString();
+   const {data,error}=await supabase.from('chat_members').update({cleared_at:now,last_read_at:now}).eq('chat_id',chatId).eq('user_id',currentUser.id).select('chat_id').maybeSingle();
+   if(error)throw error;if(!data)throw new Error('Не удалось очистить историю только у тебя.');
    toast('История очищена только у тебя');
-  }else if(choice.trim()==='2'){
-   if(!window.confirm('Точно удалить всю историю у тебя и у собеседника? Это действие нельзя отменить.'))return;
+  }else if(scope==='all'){
    const {error}=await supabase.rpc('clear_chat_history_for_everyone',{p_chat_id:chatId});
-   if(error)throw error;
-   toast('История удалена у вас обоих');
-  }else{toast('Введи 1 или 2');return;}
-  await loadMessages(chatId);
+   if(error)throw error;toast('История удалена у всех участников');
+  }else{return;}
+  window.closeDeleteChatDialog();
+  if(currentChatId===chatId)await loadMessages(chatId);
   await loadRealChats();
  }catch(e){toast('Не удалось удалить переписку: '+(e.message||'ошибка'));}
-}
-window.chatMenuAction=(action)=>{window.closeChatMenu?.();if(action==='Изменить обои'){openWallpaperPicker();return;}if(action==='Отправить контакт'){openContactPicker();return;}if(action==='Удалить переписку'){deleteConversationForMe();return;}if(action==='Заблокировать'){toggleChatBlock();return;}toast(action+' — добавим функциональность отдельно');};
+ finally{document.querySelectorAll('.delete-chat-option').forEach(b=>b.disabled=false);}
+};
+window.chatMenuAction=(action)=>{window.closeChatMenu?.();if(action==='Изменить обои'){openWallpaperPicker();return;}if(action==='Отправить контакт'){openContactPicker();return;}if(action==='Удалить переписку'){openDeleteChatDialog();return;}if(action==='Заблокировать'){toggleChatBlock();return;}toast(action+' — добавим функциональность отдельно');};
 document.addEventListener('click',(event)=>{if(!event.target.closest('#chatActionsMenu')&&!event.target.closest('.head-more'))window.closeChatMenu?.();});
 window.openOwnProfile=openOwnProfile;
 window.closeProfileView=closeProfileView;
