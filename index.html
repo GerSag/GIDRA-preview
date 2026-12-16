@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — Prototype</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — Account Preview</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -69,10 +69,29 @@ nav button.active{color:#d8baff}nav button.active .navicon{color:#e6d5ff;border-
 .frame-option b{font-size:9px;letter-spacing:.3px}.save-style{width:100%;padding:14px;border:1px solid #895ab3;border-radius:11px;background:linear-gradient(100deg,#38234d,#21152f);color:#f2e7ff;font-weight:700;font-size:13px}
 .small-note{font-size:10px;color:#797184;line-height:1.5;margin:12px 3px}
 
+
+.auth-shade{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 12%,#28143b 0%,#09080e 46%,#050508 100%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.auth-card{width:100%;max-width:410px;border:1px solid #49345d;background:linear-gradient(155deg,#17111fef,#0c0b11f7 65%);border-radius:23px;padding:25px 21px;box-shadow:0 20px 70px #000b,0 0 38px #8d55d61c;backdrop-filter:blur(20px)}
+.auth-brand{text-align:center;font-size:30px;font-weight:950;letter-spacing:8px;background:linear-gradient(100deg,#eee4ff,#ae7de5 65%,#75b6d2);-webkit-background-clip:text;color:transparent;margin:3px 0 7px}.auth-sub{text-align:center;color:#8e849b;font-size:10px;letter-spacing:2px;margin-bottom:26px}.auth-title{font-size:23px;font-weight:800;margin:0 0 7px}.auth-copy{font-size:12px;color:#8d8498;line-height:1.55;margin-bottom:19px}.auth-tabs{display:flex;padding:4px;border:1px solid #30253c;border-radius:11px;background:#0d0b12;margin-bottom:18px}.auth-tabs button{flex:1;border:0;border-radius:8px;padding:10px;background:transparent;color:#8d8498;font-size:12px}.auth-tabs button.active{background:#30203f;color:#f0e2ff;box-shadow:inset 0 0 0 1px #68458b}.auth-field{display:block;margin:12px 0}.auth-field span{display:block;color:#a89bb8;font-size:11px;margin:0 0 7px 2px}.auth-field input{width:100%;height:46px;border:1px solid #342a40;border-radius:10px;background:#0b0a10;color:#f5efff;padding:0 13px;font-size:14px;outline:none}.auth-field input:focus{border-color:#8d55d6;box-shadow:0 0 0 3px #8d55d622}.auth-submit{width:100%;height:48px;margin-top:12px;border:1px solid #9866c4;border-radius:11px;background:linear-gradient(100deg,#563477,#2a1b3c);color:#f5eaff;font-weight:800;font-size:14px}.auth-message{min-height:20px;margin-top:13px;color:#a995bc;font-size:11px;line-height:1.5;text-align:center}.auth-message.error{color:#ff9baf}.auth-message.good{color:#70e1ac}.auth-foot{text-align:center;color:#655e6d;font-size:9px;line-height:1.5;margin-top:17px}.user-strip{display:none;align-items:center;gap:8px;padding:8px 11px;margin:0 0 13px;border:1px solid #34283f;border-radius:10px;background:#121019;color:#b8a9c7;font-size:11px}.user-strip button{margin-left:auto;border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:8px;padding:6px 9px;font-size:10px}
+body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;user-select:none}
+
+
+/* GIDRA cinematic welcome */
+.splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#28143b 0%,#100b18 34%,#050508 76%);transition:opacity .85s ease,visibility .85s ease}
+.splash:before,.splash:after{content:"";position:absolute;border:1px solid #9a6bd522;border-radius:50%;width:68vw;height:68vw;max-width:430px;max-height:430px;box-shadow:0 0 70px #8d55d612,inset 0 0 70px #8d55d60b;animation:orbit 12s linear infinite}
+.splash:after{width:88vw;height:88vw;max-width:560px;max-height:560px;border-color:#8c62b414;animation-direction:reverse;animation-duration:19s}
+.splash-logo{position:relative;z-index:1;font-size:clamp(48px,14vw,76px);font-weight:950;letter-spacing:.22em;padding-left:.22em;background:linear-gradient(105deg,#fff 5%,#c59bea 48%,#79bdd1 90%);-webkit-background-clip:text;color:transparent;text-shadow:0 0 38px #9b64d333;animation:logoIn 1.5s cubic-bezier(.2,.8,.2,1) both}
+.splash-line{position:relative;z-index:1;margin-top:18px;text-align:center;color:#b8a7c8;font-size:12px;letter-spacing:2.1px;line-height:1.9;opacity:0;animation:fadeUp 1.1s .8s forwards}
+.splash-line strong{display:block;color:#eee5f8;font-size:13px;font-weight:550;letter-spacing:1.4px}
+.splash-bottom{position:absolute;z-index:2;bottom:calc(30px + env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transition:opacity .6s}
+.splash-bottom.ready{opacity:1}.unlock-track{height:54px;width:min(84vw,340px);border:1px solid #76549488;border-radius:30px;background:#171020aa;display:flex;align-items:center;padding:5px;box-shadow:0 0 25px #9b5ce522;backdrop-filter:blur(14px);touch-action:pan-y;position:relative}.unlock-track span{position:absolute;left:0;right:0;text-align:center;color:#a99ab8;font-size:11px;letter-spacing:1.3px;pointer-events:none}.unlock-knob{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#a878d4,#56347a);border:1px solid #c9a5e8;box-shadow:0 0 18px #9b5ce566;display:grid;place-items:center;color:white;font-size:19px;z-index:1;touch-action:none;transition:transform .12s}.splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes logoIn{from{opacity:0;transform:scale(.88);filter:blur(12px)}to{opacity:1;transform:scale(1);filter:blur(0)}}@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash-logo,.splash-line,.splash:before,.splash:after{animation:none}.splash-line{opacity:1}}
+
 </style></head>
-<body><main class="app">
+<body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
 <header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="document.getElementById('search').focus()">⌕</button><button class="roundbtn" onclick="alert('Создание чата добавим следующим этапом')">＋</button></div></header>
-<section id="chats" class="view active">
+<section id="chats" class="view active"><div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 <div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini">G</div></div>
 <div class="search">⌕ <input id="search" placeholder="Поиск по чатам…" oninput="filterChats()"></div>
 <div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
@@ -175,4 +194,64 @@ function loadCover(e){let f=e.target.files&&e.target.files[0];if(!f)return;let r
 function setChatColor(c,b){document.querySelectorAll('.color-choice').forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen');document.getElementById('previewBubble').style.borderColor=c;document.getElementById('previewBubble').style.backgroundColor=c+'44';document.getElementById('customPreview').style.setProperty('--chat-accent',c)}
 function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');let a=document.querySelector('.preview-avatar');let colors={violet:'#9a6ac0',ice:'#8bc8e8',emerald:'#5cc69b'};a.style.borderColor=colors[style];a.style.boxShadow='0 0 13px '+colors[style]+'55';toast('Рамка изменена в предпросмотре')}
 
-</script></body></html>
+</script>
+<div class="auth-shade" id="authShade" style="display:none">
+ <div class="auth-card">
+  <div class="auth-brand">GIDRA</div><div class="auth-sub">ТВОЁ ПРОСТРАНСТВО</div>
+  <h1 class="auth-title" id="authTitle">Войти в GIDRA</h1>
+  <div class="auth-copy" id="authCopy">Твоя переписка начинается здесь. Войди в аккаунт или создай новый.</div>
+  <div class="auth-tabs"><button class="active" id="loginTab" type="button">Вход</button><button id="signupTab" type="button">Регистрация</button></div>
+  <form id="authForm">
+   <label class="auth-field" id="nameField" hidden><span>Имя в GIDRA</span><input id="displayName" maxlength="32" autocomplete="name" placeholder="Как тебя будут видеть"></label>
+   <label class="auth-field" id="usernameField" hidden><span>Уникальный ник</span><input id="username" minlength="3" maxlength="24" autocomplete="username" placeholder="например, zero_"></label>
+   <label class="auth-field"><span>Электронная почта</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label class="auth-field"><span>Пароль</span><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Минимум 8 символов"></label>
+   <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
+  </form>
+  <div class="auth-message" id="authMessage" aria-live="polite"></div>
+  <div class="auth-foot">GIDRA • ранняя тестовая версия<br>Никогда не сообщай пароль другим пользователям.</div>
+ </div>
+</div>
+<script>
+(()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(()=>{if(!document.body.dataset.loggedIn)auth.style.display='flex';},650)};setTimeout(()=>bottom.classList.add('ready'),1800);knob.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;knob.setPointerCapture(e.pointerId)});knob.addEventListener('pointermove',e=>{if(!dragging)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.78){dragging=false;finish()}});const reset=()=>{dragging=false;knob.style.transform='translateX(0)'};knob.addEventListener('pointerup',reset);knob.addEventListener('pointercancel',reset);})();
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
+const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_publishable_o_ng3pLuiDhL551sRgkKlQ_YZHXqvLS');
+const $ = id => document.getElementById(id);
+let mode='login';
+function message(text,type=''){ $('authMessage').textContent=text; $('authMessage').className='auth-message '+type; }
+function setMode(next){ mode=next; const signup=mode==='signup'; $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup); $('nameField').hidden=!signup; $('usernameField').hidden=!signup; $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA'; $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.'; $('authSubmit').textContent=signup?'Создать аккаунт':'Войти'; $('password').autocomplete=signup?'new-password':'current-password'; message(''); }
+$('loginTab').addEventListener('click',()=>setMode('login')); $('signupTab').addEventListener('click',()=>setMode('signup'));
+async function ensureProfile(user){
+ const {data:existing,error:readError}=await supabase.from('profiles').select('id,username,display_name').eq('id',user.id).maybeSingle();
+ if(readError) throw readError;
+ if(existing) return existing;
+ const meta=user.user_metadata||{}; const raw=(meta.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,24); const username=raw.length>=3?raw:'user_'+user.id.slice(0,6);
+ const profile={id:user.id,username,display_name:meta.display_name||username};
+ const {data,error}=await supabase.from('profiles').insert(profile).select('id,username,display_name').single();
+ if(error) throw error; return data;
+}
+function showApp(user,profile){ document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; }
+async function boot(){ document.body.classList.add('auth-locked'); const {data:{session},error}=await supabase.auth.getSession(); if(error){message(error.message,'error');return;} if(session){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message('Вход выполнен, но профиль не загрузился: '+e.message,'error');$('authShade').style.display='flex';}} }
+$('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
+ try{
+  if(mode==='signup'){
+   const username=$('username').value.trim().toLowerCase(); const display_name=$('displayName').value.trim()||username;
+   if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('Ник: 3–24 символа, только латиница, цифры и _.');
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,display_name}}}); if(error)throw error;
+   if(data.session){const profile=await ensureProfile(data.user);showApp(data.user,profile);message('Аккаунт создан. Добро пожаловать!','good');}
+   else message('Почти готово! Проверь почту и подтверди адрес, затем войди в GIDRA.','good');
+  } else {
+   const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error)throw error;
+   const profile=await ensureProfile(data.user);showApp(data.user,profile);message('Вход выполнен.','good');
+  }
+ }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
+ finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
+});
+$('signOutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
+supabase.auth.onAuthStateChange(async(_event,session)=>{if(session&&$('authShade').style.display!=='none'){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message(e.message,'error');}}});
+boot();
+</script>
+
+</body></html>
