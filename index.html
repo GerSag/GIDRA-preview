@@ -592,18 +592,20 @@ boot();
     const decoded = decodeReplyBody(raw);
     const body = decoded ? decoded.text : raw;
     const mine = el.classList.contains('mine');
-    const chat = (window.chatCache || chatCache || []).find(c => c.id === currentChatId);
-    const senderName = mine ? 'Вы' : (chat?.person?.display_name || chat?.person?.username || 'Собеседник');
-    replyTarget = { id: el.dataset.messageId, body, senderName };
+    // Do not access chatCache/currentChatId here: they belong to the ES module
+    // and are not visible to this classic-script handler. That ReferenceError
+    // previously stopped the action before the menu could close.
+    const senderName = mine ? 'Вы' : (el.dataset.senderName || 'Собеседник');
     const preview = document.getElementById('replyPreviewText');
     const panel = document.getElementById('replyPreview');
-    if(!preview || !panel) { toast('Не удалось открыть ответ'); return; }
+    if(!preview || !panel) { closeMessageMenu(); toast('Не удалось открыть панель ответа'); return; }
+    replyTarget = { id: el.dataset.messageId, body, senderName };
     preview.replaceChildren();
     const label = document.createElement('span'); label.className = 'reply-label'; label.textContent = senderName;
     const snippet = document.createElement('span'); snippet.className = 'reply-snippet'; snippet.textContent = body || 'Сообщение';
     preview.append(label, snippet);
-    closeMessageMenu();
     panel.classList.add('show');
+    closeMessageMenu();
     requestAnimationFrame(() => { const input=document.getElementById('message'); if(input){input.focus({preventScroll:true});} });
   };
   window.cancelReply = function(){ replyTarget=null; const panel=document.getElementById('replyPreview'); const preview=document.getElementById('replyPreviewText'); if(panel)panel.classList.remove('show'); if(preview)preview.textContent=''; };
