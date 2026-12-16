@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.5 Fixed Composer</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.6 Fixed Composer</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -171,6 +171,12 @@ html:has(body.chat-open){overflow:hidden;}
   #conversation #messages{left:calc(50% - 223px) !important;right:auto !important;width:446px !important;}
 }
 
+
+/* GIDRA v13.6 — per-message read receipts */
+.message-receipt{display:block;text-align:right;font-size:9px;line-height:1.25;margin-top:4px;letter-spacing:.1px}
+.message-receipt.unread{color:#ff647c}
+.message-receipt.read{color:#60d99e;text-shadow:0 0 8px #60d99e55}
+
 </style></head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
 <header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="document.getElementById('search').focus()">⌕</button><button class="roundbtn" onclick="openNewChat()" aria-label="Новый чат">＋</button></div></header>
@@ -296,7 +302,7 @@ function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEa
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_publishable_o_ng3pLuiDhL551sRgkKlQ_YZHXqvLS');
 const $ = id => document.getElementById(id);
-let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[], lastPresenceWrite=0, presenceTimer=null;
+let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[], lastPresenceWrite=0, presenceTimer=null, readReceiptTimer=null, currentPeerId=null, peerLastReadAt=null;
 let profileReturnView='chats', conversationScrollY=0, viewingProfile=null, currentProfile=null;
 const esc = value => String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 function timeLabel(value){if(!value)return '';const d=new Date(value);return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
@@ -313,7 +319,7 @@ async function loadRealChats(){
   const [{data:chats,error:ce},{data:msgs,error:me2},{data:allMembers,error:am}]=await Promise.all([
    supabase.from('chats').select('id,type,title,created_at,updated_at').in('id',ids).order('updated_at',{ascending:false}),
    supabase.from('messages').select('id,chat_id,sender_id,body,created_at').in('chat_id',ids).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000),
-   supabase.from('chat_members').select('chat_id,user_id').in('chat_id',ids)
+   supabase.from('chat_members').select('chat_id,user_id,last_read_at').in('chat_id',ids)
   ]);
   if(ce)throw ce;if(me2)throw me2;if(am)throw am;
   const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==currentUser.id).map(x=>x.user_id))];
@@ -321,7 +327,7 @@ async function loadRealChats(){
   const memberByChat={};(allMembers||[]).forEach(m=>(memberByChat[m.chat_id]??=[]).push(m));
   const profileById=Object.fromEntries(profiles.map(p=>[p.id,p]));
   const msgByChat={},unreadByChat={};(msgs||[]).forEach(m=>{if(!msgByChat[m.chat_id])msgByChat[m.chat_id]=m;const readAt=readByChat[m.chat_id];if(m.sender_id!==currentUser.id&&(!readAt||new Date(m.created_at)>new Date(readAt)))unreadByChat[m.chat_id]=(unreadByChat[m.chat_id]||0)+1;});
-  chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?profileById[other.user_id]:null;const last=msgByChat[c.id]||null;const unreadCount=unreadByChat[c.id]||0;const unread=unreadCount>0;return {...c,person,last,unread,unreadCount,memberCount:(memberByChat[c.id]||[]).length};}).sort((a,b)=>new Date(b.last?.created_at||b.updated_at)-new Date(a.last?.created_at||a.updated_at));
+  chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?({...profileById[other.user_id],last_read_at:other.last_read_at}):null;const last=msgByChat[c.id]||null;const unreadCount=unreadByChat[c.id]||0;const unread=unreadCount>0;return {...c,person,last,unread,unreadCount,memberCount:(memberByChat[c.id]||[]).length};}).sort((a,b)=>new Date(b.last?.created_at||b.updated_at)-new Date(a.last?.created_at||a.updated_at));
   renderChatList();subscribeToMyChats();
  }catch(e){showChatError('Не удалось загрузить чаты: '+(e.message||'ошибка доступа'));}
 }
@@ -333,9 +339,65 @@ function renderChatList(){
 }
 window.renderChatList=renderChatList;
 function subscribeToMyChats(){if(listChannel)supabase.removeChannel(listChannel);listChannel=supabase.channel('gidra-chat-list-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{if(chatCache.some(c=>c.id===payload.new?.chat_id||c.id===payload.old?.chat_id))loadRealChats();}).subscribe();}
-async function openRealChat(chatId){const c=chatCache.find(x=>x.id===chatId);if(!c)return;currentChatId=chatId;const peerName=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');$('peerTitle').textContent=peerName;$('peerAvatar').textContent=(peerName.trim()[0]||'G').toUpperCase();$('peerAvatar').style.backgroundImage=c.person?.avatar_url?`url("${String(c.person.avatar_url).replace(/["\\]/g,'')}")`:'';const peerPresence=getPresence(c.person?.last_seen_at);$('peerStatus').textContent=c.type==='group'?'Группа':peerPresence.label;$('peerStatus').className='peer-status '+peerPresence.className;showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(currentChatChannel){supabase.removeChannel(currentChatChannel);currentChatChannel=null;}currentChatChannel=supabase.channel('gidra-messages-'+chatId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},async payload=>{if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);}}).subscribe();await loadMessages(chatId);requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight;});await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);await loadRealChats();}
-async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const {data,error}=await supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200);if(error)throw error;box.innerHTML='';(data||[]).forEach(appendMessage);if(!data?.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
-function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');el.dataset.messageId=m.id;const body=document.createElement('div');body.textContent=m.body;const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(body,tm);el.addEventListener('contextmenu',e=>showContext(e,el));box.appendChild(el);requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
+async function openRealChat(chatId){
+ const c=chatCache.find(x=>x.id===chatId);if(!c)return;
+ currentChatId=chatId;currentPeerId=c.type==='direct'?c.person?.id:null;peerLastReadAt=c.person?.last_read_at||null;
+ const peerName=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');
+ $('peerTitle').textContent=peerName;$('peerAvatar').textContent=(peerName.trim()[0]||'G').toUpperCase();
+ $('peerAvatar').style.backgroundImage=c.person?.avatar_url?`url("${String(c.person.avatar_url).replace(/["\\]/g,'')}")`:'';
+ const peerPresence=getPresence(c.person?.last_seen_at);$('peerStatus').textContent=c.type==='group'?'Группа':peerPresence.label;$('peerStatus').className='peer-status '+peerPresence.className;
+ showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(readReceiptTimer){clearInterval(readReceiptTimer);readReceiptTimer=null;}
+ if(currentChatChannel){supabase.removeChannel(currentChatChannel);currentChatChannel=null;}
+ currentChatChannel=supabase.channel('gidra-messages-'+chatId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},async payload=>{
+   if(payload.new.sender_id!==currentUser.id){
+    appendMessage(payload.new);
+    await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);
+   }
+  }).subscribe();
+ await loadMessages(chatId);
+ await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);
+ await refreshPeerReadReceipt();
+ if(currentPeerId)readReceiptTimer=setInterval(refreshPeerReadReceipt,3000);
+ await loadRealChats();
+}
+async function refreshPeerReadReceipt(){
+ if(!currentChatId||!currentPeerId)return;
+ const {data,error}=await supabase.from('chat_members').select('last_read_at').eq('chat_id',currentChatId).eq('user_id',currentPeerId).maybeSingle();
+ if(error)return;
+ peerLastReadAt=data?.last_read_at||null;
+ document.querySelectorAll('#messages .msg.mine[data-created-at]').forEach(el=>{
+  const created=el.dataset.createdAt;
+  const read=!!(peerLastReadAt&&created&&new Date(peerLastReadAt)>=new Date(created));
+  const receipt=el.querySelector('.message-receipt');
+  if(receipt){receipt.className='message-receipt '+(read?'read':'unread');receipt.textContent=read?'✓ Прочитано':'● Не прочитано';}
+ });
+}
+async function loadMessages(chatId){
+ const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';
+ try{
+  const {data,error}=await supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200);
+  if(error)throw error;box.innerHTML='';(data||[]).forEach(appendMessage);
+  if(!data?.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';
+  requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});
+ }catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}
+}
+function appendMessage(m){
+ const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();
+ if(box.querySelector('[data-message-id="'+m.id+'"]'))return;
+ const own=m.sender_id===currentUser.id;
+ const el=document.createElement('div');el.className='msg'+(own?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';
+ const body=document.createElement('div');body.textContent=m.body;
+ const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);
+ el.append(body,tm);
+ if(own&&currentPeerId){
+  const read=!!(peerLastReadAt&&m.created_at&&new Date(peerLastReadAt)>=new Date(m.created_at));
+  const receipt=document.createElement('span');receipt.className='message-receipt '+(read?'read':'unread');receipt.textContent=read?'✓ Прочитано':'● Не прочитано';el.appendChild(receipt);
+ }
+ el.addEventListener('contextmenu',e=>showContext(e,el));box.appendChild(el);
+ requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});
+}
 
 function getPresence(lastSeen){const age=lastSeen?Date.now()-new Date(lastSeen).getTime():Infinity;if(age<90000)return {label:'● В сети',className:'presence-online',state:'online'};if(age<300000)return {label:'● Отошёл',className:'presence-away',state:'away'};return {label:'● Не в сети',className:'presence-offline',state:'offline'};}
 function openProfileScreen(profile,isOwn=false){
@@ -406,7 +468,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
-$('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
+$('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);if(readReceiptTimer){clearInterval(readReceiptTimer);readReceiptTimer=null;}const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
 supabase.auth.onAuthStateChange(async(_event,session)=>{if(!session){currentUser=null;chatCache=[];}if(session&&$('authShade').style.display!=='none'){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message(e.message,'error');}}});
 boot();
 </script>
