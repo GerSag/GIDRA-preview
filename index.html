@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.3 Chat Layout</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.4 Fixed Composer</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -100,13 +100,19 @@ body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;
 .profile-screen{padding-bottom:30px}.profile-screen .back{margin:8px 0 15px}.profile-screen .profile-card{margin-top:5px}.profile-screen .profile-avatar{width:72px;height:72px;font-size:28px}.profile-screen .profile-main{margin-top:-31px}.profile-screen .profile-details{padding-top:31px}.profile-status-line{font-size:12px;margin:14px 14px 18px;color:#aaa0b5}.profile-status-line.online{color:#60d99e}.profile-status-line.away{color:#e5b66b}.profile-status-line.offline{color:#8a8292}.profile-info-row{padding:14px;border-top:1px solid #292333}.profile-info-label{font-size:9px;letter-spacing:1.5px;color:#81798d}.profile-info-value{font-size:13px;color:#eee6f6;margin-top:6px;overflow-wrap:anywhere}
 .profile-mini{cursor:pointer}.peer-avatar,.profile-screen .profile-avatar{background-size:cover;background-position:center;background-repeat:no-repeat}
 
-/* GIDRA v13.3 — dedicated chat viewport: fixed top bar, scrollable messages, fixed composer */
-#conversation.view.active{position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(83px + env(safe-area-inset-bottom,0px));z-index:30;width:min(100%,480px);margin:0 auto;padding:0 17px 10px;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% -18%,#241333 0%,#0b0a10 40%,#07070b 72%);}
-#conversation .conversation-head{position:relative;inset:auto;left:auto;transform:none;width:auto;max-width:none;flex:0 0 66px;height:66px;margin:0 -17px 8px;padding:8px 17px;z-index:2;background:#0d0b12f5;border-bottom:1px solid #76509a;box-shadow:0 8px 24px #0008;}
-#conversation #messages{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0 14px;scrollbar-width:thin;}
-#conversation .composer{flex:0 0 auto;margin:8px 0 0;position:relative;z-index:2;padding:9px;background:#121019;border:1px solid #30263b;}
+/* GIDRA v13.4 — fixed composer and chat actions menu */
+#conversation.view.active{position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(83px + env(safe-area-inset-bottom,0px));z-index:30;width:min(100%,480px);height:auto;margin:0 auto;padding:0 17px;display:block;overflow:hidden;background:radial-gradient(ellipse at 50% -18%,#241333 0%,#0b0a10 40%,#07070b 72%);}
+/* Composer and header are anchored to the chat viewport; only messages scroll. */
+#conversation .conversation-head{position:absolute;top:0;left:0;right:0;transform:none;width:auto;height:66px;margin:0;padding:8px 17px;z-index:5;background:#0d0b12f5;border-bottom:1px solid #76509a;box-shadow:0 8px 24px #0008;}
+#conversation #messages{position:absolute;top:74px;left:17px;right:17px;bottom:78px;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0 14px;scrollbar-width:thin;}
+#conversation .composer{position:absolute;left:17px;right:17px;bottom:8px;margin:0;z-index:6;padding:9px;background:#121019;border:1px solid #30263b;}
 #conversation .composer input{font-size:16px;min-height:34px;}
-body.chat-open{overflow:hidden;overscroll-behavior:none;}
+#conversation .chat-actions-menu{display:none;position:absolute;right:14px;top:58px;z-index:20;min-width:190px;padding:7px;border:1px solid #76529a;border-radius:13px;background:#191520f5;box-shadow:0 12px 40px #000b;backdrop-filter:blur(16px);}
+#conversation .chat-actions-menu.open{display:block;}
+#conversation .chat-actions-menu button{display:block;width:100%;padding:11px;text-align:left;border:0;border-radius:8px;background:transparent;color:#eee;font-size:13px;}
+#conversation .chat-actions-menu button:active{background:#39244d;}
+body.chat-open{overflow:hidden;overscroll-behavior:none;height:100%;}
+html:has(body.chat-open){overflow:hidden;}
 #profileView.view.active{position:fixed;inset:env(safe-area-inset-top,0px) 0 calc(83px + env(safe-area-inset-bottom,0px));z-index:31;width:min(100%,480px);margin:0 auto;padding:10px 17px 24px;overflow-y:auto;background:radial-gradient(ellipse at 50% -18%,#241333 0%,#0b0a10 40%,#07070b 72%);}
 @media(min-width:481px){#conversation.view.active,#profileView.view.active{left:50%;right:auto;transform:translateX(-50%);}}
 
@@ -119,7 +125,7 @@ body.chat-open{overflow:hidden;overscroll-behavior:none;}
 <div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
 <div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">00</small></div>
 <div id="list"><div class="placeholder" id="chatLoading">Загружаем твои чаты…</div></div></div></section>
-<section id="conversation" class="view"><div class="conversation-head"><button class="back" onclick="showView('chats')">←</button><button class="peer-open" id="peerProfileButton" onclick="openPeerProfile()" aria-label="Открыть профиль собеседника" title="Открыть профиль собеседника"><span class="peer-avatar" id="peerAvatar">G</span><span class="peer-meta"><span class="peer-title" id="peerTitle">ДИАЛОГ</span><span class="peer-status" id="peerStatus">Профиль собеседника</span></span></button><button class="head-more" onclick="openOwnProfile()" aria-label="Мой профиль">⋯</button></div><div id="messages"><div class="placeholder">Загружаем переписку…</div></div><div class="composer"><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div></section>
+<section id="conversation" class="view"><div class="conversation-head"><button class="back" onclick="showView('chats')">←</button><button class="peer-open" id="peerProfileButton" onclick="openPeerProfile()" aria-label="Открыть профиль собеседника" title="Открыть профиль собеседника"><span class="peer-avatar" id="peerAvatar">G</span><span class="peer-meta"><span class="peer-title" id="peerTitle">ДИАЛОГ</span><span class="peer-status" id="peerStatus">Профиль собеседника</span></span></button><button class="head-more" onclick="toggleChatMenu(event)" aria-label="Действия чата" aria-expanded="false">⋯</button><div class="chat-actions-menu" id="chatActionsMenu"><button onclick="openPeerProfile();closeChatMenu()">Профиль собеседника</button><button onclick="showView('chats');closeChatMenu()">Закрыть переписку</button></div></div><div id="messages"><div class="placeholder">Загружаем переписку…</div></div><div class="composer"><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div></section>
 <section id="profileView" class="view profile-screen"><button class="back" id="profileBack" onclick="closeProfileView()">← Назад</button><div class="heading"><div><h1 id="profileScreenHeading">Профиль</h1><div class="hint">GIDRA / PERSONAL SPACE</div></div></div><div class="profile-card"><div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div><div class="profile-main"><div class="profile-avatar" id="viewProfileAvatar">G<span class="online-ring" id="viewProfileRing"></span></div><div class="profile-details"><div class="profile-name" id="viewProfileName">Пользователь</div><div class="profile-tag" id="viewProfileTag">@username</div><div class="profile-bio" id="viewProfileBio">Описание пока не добавлено</div></div></div><div class="profile-status-line" id="viewProfileStatus">● Статус неизвестен</div><div class="profile-info-row"><div class="profile-info-label">НИКНЕЙМ</div><div class="profile-info-value" id="viewProfileUsername">—</div></div><div class="profile-info-row"><div class="profile-info-label">О СЕБЕ</div><div class="profile-info-value" id="viewProfileAbout">Описание пока не добавлено</div></div></div></section>
 <section id="calls" class="view"><div class="heading"><div><h1>Звонки</h1><div class="hint">ИСТОРИЯ ВЫЗОВОВ</div></div></div><div class="placeholder">Здесь появятся аудио- и видеозвонки GIDRA.</div></section>
 <section id="contacts" class="view"><div class="heading"><div><h1>Контакты</h1><div class="hint">ТВОИ ЛЮДИ</div></div></div><div class="placeholder">Список контактов появится после подключения аккаунтов.</div></section>
@@ -304,6 +310,9 @@ function closeProfileView(){showView(profileReturnView||'chats');if(profileRetur
 
 // Inline HTML handlers cannot see functions declared inside type=module unless exposed on window.
 window.openPeerProfile=openPeerProfile;
+window.toggleChatMenu=(event)=>{event?.stopPropagation();const menu=$('chatActionsMenu');const button=document.querySelector('.head-more');const opened=menu.classList.toggle('open');button?.setAttribute('aria-expanded',String(opened));};
+window.closeChatMenu=()=>{const menu=$('chatActionsMenu');menu?.classList.remove('open');document.querySelector('.head-more')?.setAttribute('aria-expanded','false');};
+document.addEventListener('click',(event)=>{if(!event.target.closest('#chatActionsMenu')&&!event.target.closest('.head-more'))window.closeChatMenu?.();});
 window.openOwnProfile=openOwnProfile;
 window.closeProfileView=closeProfileView;
 window.openRealChat=openRealChat;
