@@ -570,4 +570,42 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{if(!session){currentUser
 boot();
 </script>
 
-</body></html>
+</body></html><style id="gidra-reply-preview-fix">
+/* v13.14.4 — reply bar stays visible above the fixed composer on iPhone */
+#conversation #messages{bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px) + 116px) !important;}
+#conversation #replyPreview{
+  display:none; position:fixed !important; left:50% !important; right:auto !important;
+  transform:translateX(-50%) !important; bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px) + 58px) !important;
+  width:min(calc(100% - 34px),446px) !important; min-height:48px !important;
+  margin:0 !important; z-index:74 !important; box-sizing:border-box !important;
+}
+#conversation #replyPreview.show{display:block !important;}
+</style>
+<script id="gidra-reply-action-fix">
+(function(){
+  const originalMessageAction = window.messageAction || messageAction;
+  window.messageAction = async function(action){
+    if(action !== 'Ответить') return originalMessageAction(action);
+    const el = selectedMessage;
+    if(!el || !el.dataset.messageId) { toast('Не удалось выбрать сообщение'); return; }
+    const raw = el.dataset.rawBody || '';
+    const decoded = decodeReplyBody(raw);
+    const body = decoded ? decoded.text : raw;
+    const mine = el.classList.contains('mine');
+    const chat = (window.chatCache || chatCache || []).find(c => c.id === currentChatId);
+    const senderName = mine ? 'Вы' : (chat?.person?.display_name || chat?.person?.username || 'Собеседник');
+    replyTarget = { id: el.dataset.messageId, body, senderName };
+    const preview = document.getElementById('replyPreviewText');
+    const panel = document.getElementById('replyPreview');
+    if(!preview || !panel) { toast('Не удалось открыть ответ'); return; }
+    preview.replaceChildren();
+    const label = document.createElement('span'); label.className = 'reply-label'; label.textContent = senderName;
+    const snippet = document.createElement('span'); snippet.className = 'reply-snippet'; snippet.textContent = body || 'Сообщение';
+    preview.append(label, snippet);
+    closeMessageMenu();
+    panel.classList.add('show');
+    requestAnimationFrame(() => { const input=document.getElementById('message'); if(input){input.focus({preventScroll:true});} });
+  };
+  window.cancelReply = function(){ replyTarget=null; const panel=document.getElementById('replyPreview'); const preview=document.getElementById('replyPreviewText'); if(panel)panel.classList.remove('show'); if(preview)preview.textContent=''; };
+})();
+</script>
