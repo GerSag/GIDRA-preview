@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — Account Preview</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v9 Chats</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -88,26 +88,17 @@ body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;
 @keyframes logoIn{from{opacity:0;transform:scale(.88);filter:blur(12px)}to{opacity:1;transform:scale(1);filter:blur(0)}}@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.splash-logo,.splash-line,.splash:before,.splash:after{animation:none}.splash-line{opacity:1}}
 
+.chat-empty{padding:42px 18px;text-align:center;color:#81798d;border:1px dashed #34283f;border-radius:14px;margin-top:12px;font-size:13px;line-height:1.6}.chat-empty b{display:block;color:#d9c8ec;font-size:15px;margin-bottom:7px}.chat-row{cursor:pointer}.chat-row:active{transform:scale(.99)}.chat-error{color:#ff9b9b}.message-time{display:block;text-align:right;font-size:9px;color:#8f879b;margin-top:5px}.new-chat-note{font-size:11px;color:#8c8498;margin-top:10px}
 </style></head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
-<header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="document.getElementById('search').focus()">⌕</button><button class="roundbtn" onclick="alert('Создание чата добавим следующим этапом')">＋</button></div></header>
+<header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="document.getElementById('search').focus()">⌕</button><button class="roundbtn" onclick="openNewChat()" aria-label="Новый чат">＋</button></div></header>
 <section id="chats" class="view active"><div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 <div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini">G</div></div>
 <div class="search">⌕ <input id="search" placeholder="Поиск по чатам…" oninput="filterChats()"></div>
 <div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
-<div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">04</small></div>
-<div id="list">
-<div class="chat unread" data-name="zero" data-type="person" data-unread="1" onclick="openChat('ZERO','Йо, ты где пропал?')"><div class="avatar">Z</div><div class="chatinfo"><div class="topline"><span class="name">ZERO</span><span class="status">· в сети</span></div><div class="preview">Йо, ты где пропал?</div></div><div class="meta"><span>19:42</span><span class="unread-count">2</span></div></div>
-<div class="chat" data-name="gidra team" data-type="group" data-unread="0" onclick="openChat('GIDRA TEAM','Макет главного экрана готов')"><div class="avatar alt">◇</div><div class="chatinfo"><div class="topline"><span class="name">GIDRA TEAM</span></div><div class="preview">Макет главного экрана готов</div></div><div class="meta"><span>18:16</span><span class="read-dot"></span></div></div>
-<div class="chat unread" data-name="артём" data-type="person" data-unread="1" onclick="openChat('Артём','Скинь потом фотку')"><div class="avatar gray">A</div><div class="chatinfo"><div class="topline"><span class="name">Артём</span><span class="status">· отошёл</span></div><div class="preview">Скинь потом фотку</div></div><div class="meta"><span>17:03</span><span class="unread-count">1</span></div></div>
-<div class="chat" data-name="ночной чат" data-type="group" data-unread="0" onclick="openChat('Ночной чат','Сегодня в 22:00 собираемся')"><div class="avatar">☾</div><div class="chatinfo"><div class="topline"><span class="name">Ночной чат</span></div><div class="preview">Сегодня в 22:00 собираемся</div></div><div class="meta"><span>Вчера</span><span class="read-dot"></span></div></div>
-</div></section>
-<section id="conversation" class="view"><button class="back" onclick="showView('chats')">← Все чаты</button><div class="section"><span id="peer">ДИАЛОГ</span><span class="read-dot"></span></div><div id="messages">
-<div class="msg" oncontextmenu="showContext(event,this)">Тестовый диалог GIDRA. <span class="status">19:40</span></div>
-<div class="msg mine" oncontextmenu="showContext(event,this)">Проверяем интерфейс. 🖤 <span class="read-dot"></span></div>
-<div class="voice" id="voice"><div class="voicehead"><button class="play" onclick="toggleVoice()">▶</button><div class="wave"><i style="--h:9px"></i><i style="--h:16px"></i><i style="--h:23px"></i><i style="--h:13px"></i><i style="--h:19px"></i><i style="--h:27px"></i><i style="--h:12px"></i><i style="--h:21px"></i><i style="--h:15px"></i><i style="--h:25px"></i><i style="--h:11px"></i><i style="--h:18px"></i><i style="--h:28px"></i><i style="--h:14px"></i><i style="--h:20px"></i><i style="--h:9px"></i><i style="--h:24px"></i><i style="--h:16px"></i><i style="--h:12px"></i><i style="--h:22px"></i><i style="--h:17px"></i><i style="--h:26px"></i><i style="--h:10px"></i><i style="--h:19px"></i></div></div><div class="voicedata"><span id="voiceTime">0:18 / 0:32</span><span>Голосовое</span></div><div class="voiceactions"><button onclick="voiceAction('Перемотка на 15 секунд')">↶ 15 сек.</button><button onclick="voiceAction('Скорость воспроизведения: 1.5×')">1.5×</button><button onclick="voiceAction('Расшифровка пока демонстрационная')">Текст</button></div></div>
-<div class="msg" oncontextmenu="showContext(event,this)">Долгое нажатие на сообщение откроет меню действий. <span class="status">19:41</span></div>
-</div><div class="composer"><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div></section>
+<div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">00</small></div>
+<div id="list"><div class="placeholder" id="chatLoading">Загружаем твои чаты…</div></div></div></section>
+<section id="conversation" class="view"><button class="back" onclick="showView('chats')">← Все чаты</button><div class="section"><span id="peer">ДИАЛОГ</span><span class="read-dot"></span></div><div id="messages"><div class="placeholder">Загружаем переписку…</div></div><div class="composer"><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div></section>
 <section id="calls" class="view"><div class="heading"><div><h1>Звонки</h1><div class="hint">ИСТОРИЯ ВЫЗОВОВ</div></div></div><div class="placeholder">Здесь появятся аудио- и видеозвонки GIDRA.</div></section>
 <section id="contacts" class="view"><div class="heading"><div><h1>Контакты</h1><div class="hint">ТВОИ ЛЮДИ</div></div></div><div class="placeholder">Список контактов появится после подключения аккаунтов.</div></section>
 
@@ -163,6 +154,7 @@ body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;
 </section>
 </main>
 <nav><button class="active" onclick="navigate('chats',this)"><span class="navicon">▤</span>Чаты</button><button onclick="navigate('calls',this)"><span class="navicon">◉</span>Звонки</button><button onclick="navigate('contacts',this)"><span class="navicon">♙</span>Контакты</button><button onclick="navigate('settings',this)"><span class="navicon">⚙</span>Настройки</button></nav>
+<div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="например, zero_" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
 <div class="context" id="contextMenu">
 <button onclick="messageAction('Ответить')">↩ Ответить</button>
 <button onclick="messageAction('Переслать')">➦ Переслать</button>
@@ -176,9 +168,11 @@ let activeFilter='all';
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active')}
 function navigate(id,b){showView(id);document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
 function setFilter(f,b){activeFilter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterChats()}
-function filterChats(){let q=document.getElementById('search').value.toLowerCase(),n=0;document.querySelectorAll('[data-name]').forEach(x=>{let ok=x.dataset.name.includes(q)&&(activeFilter==='all'||(activeFilter==='unread'&&x.dataset.unread==='1')||(activeFilter==='groups'&&x.dataset.type==='group'));x.style.display=ok?'flex':'none';if(ok)n++});document.getElementById('count').textContent=String(n).padStart(2,'0')}
-function openChat(name,preview){document.getElementById('peer').textContent=name.toUpperCase();document.getElementById('messages').innerHTML='<div class="msg">'+preview+'</div><div class="msg mine">Проверяем GIDRA. 🖤</div>';showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'))}
-function sendMessage(){let i=document.getElementById('message'),v=i.value.trim();if(!v)return;let d=document.createElement('div');d.className='msg mine';d.textContent=v;document.getElementById('messages').appendChild(d);i.value='';d.scrollIntoView({behavior:'smooth',block:'end'})}
+function filterChats(){window.activeFilter=activeFilter; if(window.renderChatList)window.renderChatList();}
+function openChat(chatId){window.openRealChat?.(chatId)}
+function sendMessage(){window.sendRealMessage?.() }
+function openNewChat(){document.getElementById('newChatShade').style.display='flex';document.getElementById('newChatUsername').focus()}
+function closeNewChat(){document.getElementById('newChatShade').style.display='none'}
 
 let selectedMessage=null;
 function showContext(e,el){e.preventDefault();selectedMessage=el;let m=document.getElementById('contextMenu');m.style.display='block';let x=Math.min(e.clientX,window.innerWidth-205),y=Math.min(e.clientY,window.innerHeight-300);m.style.left=x+'px';m.style.top=y+'px'}
@@ -219,6 +213,48 @@ function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEa
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_publishable_o_ng3pLuiDhL551sRgkKlQ_YZHXqvLS');
 const $ = id => document.getElementById(id);
+let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[];
+const esc = value => String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+function timeLabel(value){if(!value)return '';const d=new Date(value);return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
+function showChatError(text){const box=$('list');box.innerHTML='<div class="chat-empty chat-error">'+esc(text)+'</div>';}
+async function loadRealChats(){
+ if(!currentUser)return;
+ const list=$('list');list.innerHTML='<div class="placeholder">Загружаем чаты…</div>';
+ try{
+  const {data:members,error:me}=await supabase.from('chat_members').select('chat_id,last_read_at').eq('user_id',currentUser.id);
+  if(me)throw me;
+  if(!members?.length){chatCache=[];renderChatList();subscribeToMyChats();return;}
+  const ids=members.map(x=>x.chat_id);
+  const readByChat=Object.fromEntries(members.map(x=>[x.chat_id,x.last_read_at]));
+  const [{data:chats,error:ce},{data:msgs,error:me2},{data:allMembers,error:am}]=await Promise.all([
+   supabase.from('chats').select('id,type,title,created_at,updated_at').in('id',ids).order('updated_at',{ascending:false}),
+   supabase.from('messages').select('id,chat_id,sender_id,body,created_at').in('chat_id',ids).is('deleted_at',null).order('created_at',{ascending:false}).limit(150),
+   supabase.from('chat_members').select('chat_id,user_id').in('chat_id',ids)
+  ]);
+  if(ce)throw ce;if(me2)throw me2;if(am)throw am;
+  const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==currentUser.id).map(x=>x.user_id))];
+  let profiles=[];if(otherIds.length){const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url,last_seen_at').in('id',otherIds);if(error)throw error;profiles=data||[];}
+  const memberByChat={};(allMembers||[]).forEach(m=>(memberByChat[m.chat_id]??=[]).push(m));
+  const profileById=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  const msgByChat={};(msgs||[]).forEach(m=>{if(!msgByChat[m.chat_id])msgByChat[m.chat_id]=m;});
+  chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?profileById[other.user_id]:null;const last=msgByChat[c.id]||null;const unread=!!(last&&last.sender_id!==currentUser.id&&(!readByChat[c.id]||new Date(last.created_at)>new Date(readByChat[c.id])));return {...c,person,last,unread,memberCount:(memberByChat[c.id]||[]).length};});
+  renderChatList();subscribeToMyChats();
+ }catch(e){showChatError('Не удалось загрузить чаты: '+(e.message||'ошибка доступа'));}
+}
+function renderChatList(){
+ const list=$('list');if(!chatCache.length){list.innerHTML='<div class="chat-empty"><b>Пока здесь тихо</b>Начни новый диалог: нажми «＋» сверху и введи ник собеседника.</div>';$('count').textContent='00';return;}
+ const q=$('search').value.trim().toLowerCase();const f=window.activeFilter||'all';const items=chatCache.filter(c=>{const n=(c.person?.display_name||c.person?.username||c.title||'Группа').toLowerCase();return n.includes(q)&&(f!=='groups'||c.type==='group')&&(f!=='unread'||c.unread);});
+ list.innerHTML=items.map(c=>{const n=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');const preview=c.last?(c.last.sender_id===currentUser.id?'Вы: ':'')+c.last.body:'Нет сообщений';const initial=(n.trim()[0]||'G').toUpperCase();const status=c.person?.last_seen_at&&Date.now()-new Date(c.person.last_seen_at).getTime()<3600000?'· недавно':'· не в сети';return `<div class="chat chat-row" data-name="${esc(n.toLowerCase())}" data-type="${esc(c.type)}" onclick="openChat('${c.id}')"><div class="avatar">${esc(initial)}</div><div class="chatinfo"><div class="topline"><span class="name">${esc(n)}</span><span class="status">${c.type==='group'?'· группа':status}</span></div><div class="preview">${esc(preview)}</div></div><div class="meta"><span>${timeLabel(c.last?.created_at||c.updated_at)}</span><span class="read-dot"></span></div></div>`;}).join('')||'<div class="chat-empty">Ничего не найдено.</div>';
+ $('count').textContent=String(items.length).padStart(2,'0');
+}
+window.renderChatList=renderChatList;
+function subscribeToMyChats(){if(listChannel)supabase.removeChannel(listChannel);listChannel=supabase.channel('gidra-chat-list-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{if(chatCache.some(c=>c.id===payload.new?.chat_id||c.id===payload.old?.chat_id))loadRealChats();}).subscribe();}
+async function openRealChat(chatId){const c=chatCache.find(x=>x.id===chatId);if(!c)return;currentChatId=chatId;$('peer').textContent=(c.type==='group'?(c.title||'ГРУППА'):(c.person?.display_name||c.person?.username||'ДИАЛОГ')).toUpperCase();showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));await loadMessages(chatId);await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);if(currentChatChannel)supabase.removeChannel(currentChatChannel);currentChatChannel=supabase.channel('gidra-messages-'+chatId).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},payload=>{if(payload.new.sender_id!==currentUser.id)appendMessage(payload.new);}).subscribe();}
+async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const {data,error}=await supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200);if(error)throw error;box.innerHTML='';(data||[]).forEach(appendMessage);if(!data?.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';box.scrollTop=box.scrollHeight;}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
+function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');el.className='msg'+(m.sender_id===currentUser.id?' mine':'');el.dataset.messageId=m.id;const body=document.createElement('div');body.textContent=m.body;const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(body,tm);el.addEventListener('contextmenu',e=>showContext(e,el));box.appendChild(el);box.scrollTop=box.scrollHeight;}
+window.openRealChat=openRealChat;
+window.sendRealMessage=async()=>{const input=$('message'),body=input.value.trim();if(!body||!currentChatId||!currentUser)return;input.disabled=true;try{const {data,error}=await supabase.from('messages').insert({chat_id:currentChatId,sender_id:currentUser.id,body}).select('id,chat_id,sender_id,body,created_at').single();if(error)throw error;appendMessage(data);input.value='';loadRealChats();}catch(e){toast('Не отправлено: '+(e.message||'ошибка'));}finally{input.disabled=false;input.focus();}};
+$('newChatForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const username=$('newChatUsername').value.trim().replace(/^@/,'').toLowerCase();const btn=$('newChatSubmit'),msg=$('newChatMessage');btn.disabled=true;btn.textContent='Ищем…';msg.textContent='';try{const {data:person,error}=await supabase.from('profiles').select('id,username,display_name').eq('username',username).maybeSingle();if(error)throw error;if(!person)throw new Error('Пользователь с таким ником не найден.');if(person.id===currentUser.id)throw new Error('Нельзя создать диалог с самим собой.');const {data:existing,error:ex}=await supabase.from('chat_members').select('chat_id').eq('user_id',currentUser.id);if(ex)throw ex;let found=null;if(existing?.length){const ids=existing.map(x=>x.chat_id);const {data:chs,error:chErr}=await supabase.from('chats').select('id,type').in('id',ids).eq('type','direct');if(chErr)throw chErr;for(const ch of (chs||[])){const {data:ms}=await supabase.from('chat_members').select('user_id').eq('chat_id',ch.id);if(ms?.some(x=>x.user_id===person.id)&&ms.some(x=>x.user_id===currentUser.id)){found=ch;break;}}}if(found){closeNewChat();await loadRealChats();await openRealChat(found.id);return;}const {data:chat,error:chatErr}=await supabase.from('chats').insert({type:'direct',created_by:currentUser.id}).select('id').single();if(chatErr)throw chatErr;const {error:memErr}=await supabase.from('chat_members').insert([{chat_id:chat.id,user_id:currentUser.id,role:'member'},{chat_id:chat.id,user_id:person.id,role:'member'}]);if(memErr)throw memErr;closeNewChat();$('newChatUsername').value='';await loadRealChats();await openRealChat(chat.id);}catch(err){msg.textContent=err.message||'Не удалось создать диалог.';}finally{btn.disabled=false;btn.textContent='Найти и открыть';}});
 let mode='login';
 function message(text,type=''){ $('authMessage').textContent=text; $('authMessage').className='auth-message '+type; }
 function setMode(next){ mode=next; const signup=mode==='signup'; $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup); $('nameField').hidden=!signup; $('usernameField').hidden=!signup; $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA'; $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.'; $('authSubmit').textContent=signup?'Создать аккаунт':'Войти'; $('password').autocomplete=signup?'new-password':'current-password'; message(''); }
@@ -232,7 +268,7 @@ async function ensureProfile(user){
  const {data,error}=await supabase.from('profiles').insert(profile).select('id,username,display_name').single();
  if(error) throw error; return data;
 }
-function showApp(user,profile){ document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; }
+function showApp(user,profile){ currentUser=user; document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
 async function boot(){ document.body.classList.add('auth-locked'); const {data:{session},error}=await supabase.auth.getSession(); if(error){message(error.message,'error');return;} if(session){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message('Вход выполнен, но профиль не загрузился: '+e.message,'error');$('authShade').style.display='flex';}} }
 $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
  try{
@@ -249,8 +285,8 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
-$('signOutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
-supabase.auth.onAuthStateChange(async(_event,session)=>{if(session&&$('authShade').style.display!=='none'){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message(e.message,'error');}}});
+$('signOutBtn').addEventListener('click',async()=>{currentUser=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
+supabase.auth.onAuthStateChange(async(_event,session)=>{if(!session){currentUser=null;chatCache=[];}if(session&&$('authShade').style.display!=='none'){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message(e.message,'error');}}});
 boot();
 </script>
 
