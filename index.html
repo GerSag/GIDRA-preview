@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.5 Fixed Composer</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.7 Chat Menu</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -107,9 +107,9 @@ body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;
 #conversation #messages{position:absolute;top:74px;left:17px;right:17px;bottom:78px;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0 14px;scrollbar-width:thin;}
 #conversation .composer{position:absolute;left:17px;right:17px;bottom:8px;margin:0;z-index:6;padding:9px;background:#121019;border:1px solid #30263b;}
 #conversation .composer input{font-size:16px;min-height:34px;}
-#conversation .chat-actions-menu{display:none;position:absolute;right:10px;top:58px;z-index:20;width:min(292px,calc(100vw - 42px));padding:10px 9px;border:1px solid #76529a88;border-radius:19px;background:linear-gradient(145deg,#21182df7,#100e17f7 72%);box-shadow:0 16px 48px #000c,0 0 28px #965bd51c,inset 0 1px #ffffff12;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
+#conversation .chat-actions-menu{display:none;position:absolute;right:10px;top:58px;z-index:90;width:min(292px,calc(100vw - 42px));padding:10px 9px;border:1px solid #76529a88;border-radius:19px;background:linear-gradient(145deg,#21182df7,#100e17f7 72%);box-shadow:0 16px 48px #000c,0 0 28px #965bd51c,inset 0 1px #ffffff12;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);}
 #conversation .chat-actions-menu.open{display:block;animation:gidraMenuIn .16s ease-out both;}
-#conversation .chat-actions-menu .menu-action{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:10px 12px;text-align:left;border:0;border-radius:11px;background:transparent;color:#eee8f6;font-size:14px;font-weight:520;letter-spacing:.05px;}
+#conversation .chat-actions-menu .menu-action{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:10px 12px;text-align:left;border:0;border-radius:11px;background:transparent;color:#eee8f6;font-size:14px;font-weight:520;letter-spacing:.05px;-webkit-tap-highlight-color:transparent;}
 #conversation .chat-actions-menu .menu-action:active{background:#39244d;}
 #conversation .chat-actions-menu .menu-icon{width:24px;flex:none;text-align:center;color:#c39be9;font-size:21px;line-height:1;text-shadow:0 0 13px #9b63d855;}
 #conversation .chat-actions-menu .menu-divider{height:1px;margin:8px 7px;background:linear-gradient(90deg,transparent,#765a8caa,transparent);}
