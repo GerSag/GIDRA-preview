@@ -336,35 +336,9 @@ async function messageAction(action){const el=selectedMessage;if(!el)return;cons
  if(action==='Переслать'){await forwardMessage(body);return;}
  if(action==='Удалить'){openDeleteMessageDialog(id,mine);return;}
 }
-let pendingDeleteMessageId=null,pendingDeleteMessageMine=false;
-function hiddenMessageStore(){try{return JSON.parse(localStorage.getItem('gidra_hidden_messages')||'{}')}catch(e){return {}}}
-function isMessageHiddenForMe(chatId,messageId){const store=hiddenMessageStore();return (store[String(currentUser?.id||'')+':'+String(chatId||'')]||[]).includes(String(messageId));}
-function openDeleteMessageDialog(messageId,mine){
- if(!messageId||!currentChatId||!currentUser){toast('Не удалось определить сообщение');return;}
- pendingDeleteMessageId=String(messageId);pendingDeleteMessageMine=!!mine;
- const all=$('deleteMessageAllOption');if(all)all.style.display=mine?'flex':'none';
- const sub=$('deleteMessageSub');if(sub)sub.textContent=mine?'Можно убрать сообщение только у себя или удалить его у всех участников.':'Это чужое сообщение: его можно убрать только из своей переписки.';
- $('deleteMessageShade').style.display='flex';
-}
-window.closeDeleteMessageDialog=()=>{$('deleteMessageShade').style.display='none';pendingDeleteMessageId=null;pendingDeleteMessageMine=false;};
-window.confirmDeleteMessage=async(scope)=>{
- const id=pendingDeleteMessageId,chatId=currentChatId;if(!id||!chatId||!currentUser)return;
- if(scope==='all'&&!pendingDeleteMessageMine){toast('Чужое сообщение нельзя удалить у всех');return;}
- const buttons=$('deleteMessageShade').querySelectorAll('.delete-chat-option');buttons.forEach(b=>b.disabled=true);
- try{
-  if(scope==='me'){
-   const store=hiddenMessageStore(),key=String(currentUser.id)+':'+String(chatId),items=store[key]||[];
-   if(!items.includes(id))items.push(id);store[key]=items;localStorage.setItem('gidra_hidden_messages',JSON.stringify(store));
-   toast('Сообщение удалено только у тебя');
-  }else if(scope==='all'){
-   const {data,error}=await supabase.from('messages').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('chat_id',chatId).eq('sender_id',currentUser.id).select('id').maybeSingle();
-   if(error)throw error;if(!data)throw new Error('Сервер не подтвердил удаление.');
-   toast('Сообщение удалено у всех участников');
-  }else{return;}
-  window.closeDeleteMessageDialog();await loadMessages(chatId);await loadRealChats();
- }catch(e){toast('Не удалось удалить сообщение: '+(e.message||'ошибка'));}
- finally{$('deleteMessageShade').querySelectorAll('.delete-chat-option').forEach(b=>b.disabled=false);}
-};
+function openDeleteMessageDialog(messageId,mine){window.gidraOpenDeleteMessageDialog?.(messageId,mine);}
+window.closeDeleteMessageDialog=()=>window.gidraCloseDeleteMessageDialog?.();
+window.confirmDeleteMessage=async(scope)=>window.gidraConfirmDeleteMessage?.(scope);
 async function pinSelectedMessage(){
  const el=selectedMessage; const id=el?.dataset?.messageId;
  if(!id){closeMessageMenu();toast('Не удалось определить сообщение');return;}
@@ -413,6 +387,30 @@ const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_pub
 const $ = id => document.getElementById(id);
 let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[], lastPresenceWrite=0, presenceTimer=null, currentBlockState=null;
 let profileReturnView='chats', conversationScrollY=0, viewingProfile=null, currentProfile=null;
+// GIDRA v13.18: message deletion lives in the module scope with currentUser/currentChatId.
+let pendingDeleteMessageId=null,pendingDeleteMessageMine=false;
+function hiddenMessageStore(){try{return JSON.parse(localStorage.getItem('gidra_hidden_messages')||'{}')}catch(e){return {}}}
+window.isMessageHiddenForMe=(chatId,messageId)=>{const store=hiddenMessageStore();const key=String(currentUser?.id||'')+':'+String(chatId||'');return (store[key]||[]).includes(String(messageId));};
+window.gidraOpenDeleteMessageDialog=(messageId,mine)=>{
+ if(!messageId||!currentChatId||!currentUser){window.toast?.('Не удалось определить сообщение');return;}
+ pendingDeleteMessageId=String(messageId);pendingDeleteMessageMine=!!mine;
+ const all=$('deleteMessageAllOption');if(all)all.style.display=mine?'flex':'none';
+ const sub=$('deleteMessageSub');if(sub)sub.textContent=mine?'Можно убрать сообщение только у себя или удалить его у всех участников.':'Это чужое сообщение: его можно убрать только из своей переписки.';
+ $('deleteMessageShade').style.display='flex';
+};
+window.gidraCloseDeleteMessageDialog=()=>{$('deleteMessageShade').style.display='none';pendingDeleteMessageId=null;pendingDeleteMessageMine=false;};
+window.gidraConfirmDeleteMessage=async(scope)=>{
+ const id=pendingDeleteMessageId,chatId=currentChatId;if(!id||!chatId||!currentUser)return;
+ if(scope==='all'&&!pendingDeleteMessageMine){window.toast?.('Чужое сообщение нельзя удалить у всех');return;}
+ const buttons=$('deleteMessageShade').querySelectorAll('.delete-chat-option');buttons.forEach(b=>b.disabled=true);
+ try{
+  if(scope==='me'){const store=hiddenMessageStore(),key=String(currentUser.id)+':'+String(chatId),items=store[key]||[];if(!items.includes(id))items.push(id);store[key]=items;localStorage.setItem('gidra_hidden_messages',JSON.stringify(store));window.toast?.('Сообщение удалено только у тебя');}
+  else if(scope==='all'){const {data,error}=await supabase.from('messages').update({deleted_at:new Date().toISOString()}).eq('id',id).eq('chat_id',chatId).eq('sender_id',currentUser.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Сервер не подтвердил удаление.');window.toast?.('Сообщение удалено у всех участников');}
+  else return;
+  window.gidraCloseDeleteMessageDialog();await loadMessages(chatId);await loadRealChats();
+ }catch(e){window.toast?.('Не удалось удалить сообщение: '+(e.message||'ошибка'));}
+ finally{$('deleteMessageShade').querySelectorAll('.delete-chat-option').forEach(b=>b.disabled=false);}
+};
 const esc = value => String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 function timeLabel(value){if(!value)return '';const d=new Date(value);return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
 function showChatError(text){const box=$('list');box.innerHTML='<div class="chat-empty chat-error">'+esc(text)+'</div>';}
@@ -533,7 +531,7 @@ window.togglePinnedMessageFromUI=async(messageId)=>{
  }catch(e){console.error('GIDRA unpin error:',e);toast('Не удалось открепить: '+(e.message||'ошибка'));}
 };
 async function openRealChat(chatId){const c=chatCache.find(x=>x.id===chatId);if(!c)return;currentChatId=chatId;loadChatWallpaper();const peerName=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');$('peerTitle').textContent=peerName;$('peerAvatar').textContent=(peerName.trim()[0]||'G').toUpperCase();$('peerAvatar').style.backgroundImage=c.person?.avatar_url?`url("${String(c.person.avatar_url).replace(/["\\]/g,'')}")`:'';const peerPresence=getPresence(c.person?.last_seen_at);$('peerStatus').textContent=c.type==='group'?'Группа':peerPresence.label;$('peerStatus').className='peer-status '+peerPresence.className;showView('conversation');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(currentChatChannel){supabase.removeChannel(currentChatChannel);currentChatChannel=null;}currentChatChannel=supabase.channel('gidra-messages-'+chatId).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'chat_id=eq.'+chatId},async payload=>{if(payload.eventType==='INSERT'){if(payload.new.sender_id!==currentUser.id){appendMessage(payload.new);await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);}}else{await loadMessages(chatId);}await loadRealChats();}).on('postgres_changes',{event:'*',schema:'public',table:'chat_blocks',filter:'chat_id=eq.'+chatId},async()=>{await refreshChatBlockState(chatId);}).on('postgres_changes',{event:'*',schema:'public',table:'pinned_messages',filter:'chat_id=eq.'+chatId},async()=>{await loadMessages(chatId);}).subscribe();await loadMessages(chatId);await refreshChatBlockState(chatId);requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight;});await supabase.from('chat_members').update({last_read_at:new Date().toISOString()}).eq('chat_id',chatId).eq('user_id',currentUser.id);await loadRealChats();}
-async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const [{data,error},{data:member,error:memberError}]=await Promise.all([supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200),supabase.from('chat_members').select('cleared_at').eq('chat_id',chatId).eq('user_id',currentUser.id).maybeSingle()]);if(error)throw error;if(memberError)throw memberError;const visible=(data||[]).filter(m=>(!member?.cleared_at||new Date(m.created_at)>new Date(member.cleared_at))&&!isMessageHiddenForMe(chatId,m.id));box.innerHTML='';visible.forEach(appendMessage);const {data:pinned}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(pinned?.message_id){const pinnedEl=box.querySelector('[data-message-id=\"'+pinned.message_id+'\"]');if(pinnedEl)pinnedEl.classList.add('pinned');}await refreshPinnedBanner(chatId);if(!visible.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
+async function loadMessages(chatId){const box=$('messages');box.innerHTML='<div class="placeholder">Загружаем переписку…</div>';try{const [{data,error},{data:member,error:memberError}]=await Promise.all([supabase.from('messages').select('id,chat_id,sender_id,body,created_at').eq('chat_id',chatId).is('deleted_at',null).order('created_at',{ascending:true}).limit(200),supabase.from('chat_members').select('cleared_at').eq('chat_id',chatId).eq('user_id',currentUser.id).maybeSingle()]);if(error)throw error;if(memberError)throw memberError;const visible=(data||[]).filter(m=>(!member?.cleared_at||new Date(m.created_at)>new Date(member.cleared_at))&&!window.isMessageHiddenForMe(chatId,m.id));box.innerHTML='';visible.forEach(appendMessage);const {data:pinned}=await supabase.from('pinned_messages').select('message_id').eq('chat_id',chatId).maybeSingle();if(pinned?.message_id){const pinnedEl=box.querySelector('[data-message-id=\"'+pinned.message_id+'\"]');if(pinnedEl)pinnedEl.classList.add('pinned');}await refreshPinnedBanner(chatId);if(!visible.length)box.innerHTML='<div class="placeholder">Это начало вашей переписки. Напиши первое сообщение. 🖤</div>';requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}catch(e){box.innerHTML='<div class="chat-empty chat-error">Не удалось загрузить сообщения: '+esc(e.message)+'</div>';}}
 const GIDRA_MEDIA_PREFIX='\u2063GIDRA_MEDIA:';
 function encodeMediaBody(meta){return GIDRA_MEDIA_PREFIX+encodeURIComponent(JSON.stringify(meta));}
 function decodeMediaBody(raw){if(!String(raw||'').startsWith(GIDRA_MEDIA_PREFIX))return null;try{return JSON.parse(decodeURIComponent(String(raw).slice(GIDRA_MEDIA_PREFIX.length)));}catch(e){return null;}}
