@@ -405,7 +405,7 @@ html:has(body.chat-open){overflow:hidden;}
   <button class="profile-edit-btn" id="settingsProfileEdit" style="display:block;margin:12px 14px 14px;width:calc(100% - 28px)" onclick="openProfileEditor()">✦ Редактировать профиль</button>
 </div>
 <div class="section"><span>РАМКА АВАТАРА</span><small>ПРЕДПРОСМОТР</small></div>
-<div class="frame-preview"><div class="frame-avatar avatar-frame frame-violet" id="settingsFramePreview" data-frame-mark="✦">Z</div><div><b id="settingsFrameName">VIOLET CORE</b><span id="settingsFrameDesc">Фирменная рамка GIDRA</span></div><button type="button" onclick="openAvatarFrameGallery()">Выбрать</button></div>
+<div class="frame-preview"><div class="frame-avatar avatar-frame frame-violet" id="settingsFramePreview" data-frame-mark="✦">Z</div><div><b id="settingsFrameName">VIOLET CORE</b><span id="settingsFrameDesc">Фирменная рамка GIDRA</span></div><button type="button" onclick="window.openAvatarFrameGallery()">Выбрать</button></div>
 <div class="section"><span>СТИЛЬ ЧАТОВ</span><small>ПЕРСОНАЛИЗАЦИЯ</small></div>
 <div class="theme-grid">
   <button class="theme-card selected" onclick="chooseTheme(this)"><i class="swatch violet"></i><b>GIDRA DEFAULT</b><span>Чёрный / фиолетовый</span></button>
@@ -420,7 +420,7 @@ html:has(body.chat-open){overflow:hidden;}
 <div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 </section>
 </main>
-<div class="frame-gallery-shade" id="frameGalleryShade" onclick="if(event.target===this)closeAvatarFrameGallery()"><div class="frame-gallery" role="dialog" aria-modal="true" aria-label="Коллекция рамок аватара"><h2>Коллекция рамок</h2><div class="frame-gallery-sub">ВЫБЕРИ СВОЙ СТИЛЬ GIDRA</div><div class="frame-gallery-grid" id="frameGalleryGrid"></div><div class="frame-gallery-actions"><button type="button" onclick="closeAvatarFrameGallery()">Отмена</button><button type="button" class="primary" id="saveAvatarFrameBtn" onclick="saveAvatarFrame()">Применить рамку</button></div></div></div>
+<div class="frame-gallery-shade" id="frameGalleryShade" onclick="if(event.target===this)closeAvatarFrameGallery()"><div class="frame-gallery" role="dialog" aria-modal="true" aria-label="Коллекция рамок аватара"><h2>Коллекция рамок</h2><div class="frame-gallery-sub">ВЫБЕРИ СВОЙ СТИЛЬ GIDRA</div><div class="frame-gallery-grid" id="frameGalleryGrid"></div><div class="frame-gallery-actions"><button type="button" onclick="window.closeAvatarFrameGallery()">Отмена</button><button type="button" class="primary" id="saveAvatarFrameBtn" onclick="window.saveAvatarFrame()">Применить рамку</button></div></div></div>
 <div class="avatar-crop-modal" id="avatarCropModal" role="dialog" aria-modal="true" aria-label="Обрезка аватара">
  <div class="avatar-crop-card"><h2>Настроить аватар</h2><div class="avatar-crop-sub">ПЕРЕТАЩИ ФОТО ИЛИ ИЗМЕНИ МАСШТАБ</div>
   <div class="avatar-crop-stage" id="avatarCropStage"><img id="avatarCropImage" alt="Предпросмотр аватара"><div class="avatar-crop-guide"></div></div>
@@ -818,6 +818,45 @@ function refreshSettingsProfile(){
  if(a){setAvatarElement(a,p.avatar_url,name.trim()[0].toUpperCase());applyAvatarFrame(a,p.avatar_frame);}
  const fp=$('settingsFramePreview');if(fp){applyAvatarFrame(fp,p.avatar_frame);const meta=AVATAR_FRAMES[p.avatar_frame||'violet'];$('settingsFrameName').textContent=meta.name;$('settingsFrameDesc').textContent=meta.desc;}
 }
+// v13.49: avatar frame controls run inside the Supabase module scope,
+// so they can access currentUser/currentProfile/supabase reliably.
+let modulePendingAvatarFrame='violet';
+window.openAvatarFrameGallery=()=>{
+ if(!currentUser){toast('Сначала войди в аккаунт');return;}
+ modulePendingAvatarFrame=currentProfile?.avatar_frame||'violet';
+ const grid=$('frameGalleryGrid');
+ if(!grid){toast('Не найдено окно коллекции рамок');return;}
+ grid.innerHTML=Object.entries(AVATAR_FRAMES).map(([key,f])=>`<button type="button" class="frame-choice ${key===modulePendingAvatarFrame?'selected':''}" data-frame="${key}" onclick="window.selectAvatarFrame('${key}')"><span class="frame-demo" style="--frame-color:${f.color}">${f.mark}</span><b>${f.name}</b><small>${f.desc}</small></button>`).join('');
+ $('frameGalleryShade').classList.add('open');
+};
+window.selectAvatarFrame=(key)=>{
+ if(!AVATAR_FRAMES[key])return;
+ modulePendingAvatarFrame=key;
+ document.querySelectorAll('.frame-choice').forEach(b=>b.classList.toggle('selected',b.dataset.frame===key));
+};
+window.closeAvatarFrameGallery=()=>{$('frameGalleryShade')?.classList.remove('open');};
+window.saveAvatarFrame=async()=>{
+ const btn=$('saveAvatarFrameBtn');
+ if(!currentUser){toast('Сначала войди в аккаунт');return;}
+ if(!btn)return;
+ btn.disabled=true;btn.textContent='Сохраняем…';
+ try{
+  const {data,error}=await supabase.from('profiles').update({avatar_frame:modulePendingAvatarFrame}).eq('id',currentUser.id).select('id,username,display_name,avatar_url,last_seen_at,bio,avatar_frame').single();
+  if(error)throw error;
+  currentProfile={...(currentProfile||{}),...data};
+  refreshSettingsProfile();
+  chatCache=chatCache.map(c=>c.person?.id===currentUser.id?({...c,person:{...c.person,avatar_frame:modulePendingAvatarFrame}}):c);
+  renderChatList();
+  if($('profileView')?.classList.contains('active')){
+   const n=currentProfile.display_name||currentProfile.username||'G';
+   setAvatarElement($('viewProfileAvatar'),currentProfile.avatar_url,(n[0]||'G').toUpperCase());
+   applyAvatarFrame($('viewProfileAvatar'),modulePendingAvatarFrame);
+  }
+  window.closeAvatarFrameGallery();toast('Рамка сохранена');
+ }catch(e){toast('Не удалось сохранить рамку: '+(e?.message||'ошибка Supabase'));}
+ finally{btn.disabled=false;btn.textContent='Применить рамку';}
+};
+
 function openOwnProfile(){
  const metadata=currentUser?.user_metadata||{};
  // Данные profiles из БД должны иметь приоритет над metadata Auth:
