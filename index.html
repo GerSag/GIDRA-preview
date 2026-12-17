@@ -880,6 +880,47 @@ supabase.auth.onAuthStateChange((event,session)=>{console.info('GIDRA auth event
 boot();
 </script>
 
+
+<script id="gidra-auth-tabs-emergency-fix">
+/* Independent auth-tab handler: remains available even if the main app module fails. */
+(function(){
+  function applyMode(mode){
+    var signup=mode==='signup';
+    var title=document.getElementById('authTitle');
+    var copy=document.getElementById('authCopy');
+    var submit=document.getElementById('authSubmit');
+    var name=document.getElementById('nameField');
+    var username=document.getElementById('usernameField');
+    var login=document.getElementById('loginTab');
+    var register=document.getElementById('signupTab');
+    var password=document.getElementById('password');
+    if(name) name.hidden=!signup;
+    if(username) username.hidden=!signup;
+    if(login) login.classList.toggle('active',!signup);
+    if(register) register.classList.toggle('active',signup);
+    if(title) title.textContent=signup?'Создать аккаунт':'Войти в GIDRA';
+    if(copy) copy.textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.';
+    if(submit) submit.textContent=signup?'Создать аккаунт':'Войти';
+    if(password) password.autocomplete=signup?'new-password':'current-password';
+    var msg=document.getElementById('authMessage');
+    if(msg){msg.textContent='';msg.className='auth-message';}
+    document.documentElement.dataset.gidraAuthMode=mode;
+    if(typeof window.gidraSetAuthMode==='function') window.gidraSetAuthMode(mode);
+  }
+  document.addEventListener('click',function(e){
+    var tab=e.target&&e.target.closest?e.target.closest('#loginTab,#signupTab'):null;
+    if(!tab)return;
+    e.preventDefault();
+    e.stopPropagation();
+    applyMode(tab.id==='signupTab'?'signup':'login');
+  },true);
+  document.addEventListener('touchend',function(e){
+    var tab=e.target&&e.target.closest?e.target.closest('#loginTab,#signupTab'):null;
+    if(!tab)return;
+    applyMode(tab.id==='signupTab'?'signup':'login');
+  },{capture:true,passive:true});
+})();
+</script>
 </body></html><style id="gidra-reply-preview-fix">
 /* v13.14.4 — reply bar stays visible above the fixed composer on iPhone */
 #conversation #messages{bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px) + 116px) !important;}
