@@ -385,7 +385,7 @@ function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEa
  </div>
 </div>
 <script>
-(()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(()=>{if(!document.body.dataset.loggedIn)auth.style.display='flex';},650)};setTimeout(()=>bottom.classList.add('ready'),1800);knob.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;knob.setPointerCapture(e.pointerId)});knob.addEventListener('pointermove',e=>{if(!dragging)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.78){dragging=false;finish()}});const reset=()=>{dragging=false;knob.style.transform='translateX(0)'};knob.addEventListener('pointerup',reset);knob.addEventListener('pointercancel',reset);})();
+(()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const revealAuth=()=>{if(document.body.dataset.authReady==='1'&&!document.body.dataset.loggedIn)auth.style.display='flex'};const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(revealAuth,650)};window.gidraRevealAuth=revealAuth;setTimeout(()=>bottom.classList.add('ready'),1800);knob.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;knob.setPointerCapture(e.pointerId)});knob.addEventListener('pointermove',e=>{if(!dragging)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.78){dragging=false;finish()}});const reset=()=>{dragging=false;knob.style.transform='translateX(0)'};knob.addEventListener('pointerup',reset);knob.addEventListener('pointercancel',reset);})();
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
@@ -706,7 +706,7 @@ window.beginUnifiedRecordPress=async(event)=>{
   const mime=preferredRecorderMime(kind);gidraRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);gidraRecorderChunks=[];
   gidraRecorder.ondataavailable=e=>{if(e.data&&e.data.size)gidraRecorderChunks.push(e.data);};gidraRecorder.onstop=()=>finishGidraRecording();
   gidraRecorder.start(250);gidraRecordStartedAt=Date.now();setupGidraLivePanel(kind);
-  $('unifiedRecordBtn?.classList.add('recording');$('conversation')?.querySelector('.composer')?.classList.add('recording-state');
+  $('unifiedRecordBtn')?.classList.add('recording');$('conversation')?.querySelector('.composer')?.classList.add('recording-state');
   toast(kind==='voice'?'Запись голосового… отпусти для отправки':'Запись видеокружка… отпусти для отправки');
   gidraRecordLimit=setTimeout(()=>{if(gidraRecorder?.state==='recording'){toast('Достигнут лимит записи 60 секунд');window.stopGidraRecording();}},60000);
   if(gidraRecordReleased)window.stopGidraRecording();
@@ -750,24 +750,26 @@ async function writePresence(){if(!currentUser)return;const now=Date.now();if(no
 async function refreshPresence(){if(!currentUser||!chatCache.length)return;const ids=[...new Set(chatCache.map(c=>c.person?.id).filter(Boolean))];if(!ids.length)return;const {data,error}=await supabase.from('profiles').select('id,last_seen_at').in('id',ids);if(error)return;const byId=Object.fromEntries((data||[]).map(p=>[p.id,p.last_seen_at]));chatCache=chatCache.map(c=>c.person&&byId[c.person.id]?({...c,person:{...c.person,last_seen_at:byId[c.person.id]}}):c);renderChatList();const active=chatCache.find(c=>c.id===currentChatId);if(active&&active.type!=='group'){const ps=getPresence(active.person?.last_seen_at);$('peerStatus').textContent=ps.label;$('peerStatus').className='peer-status '+ps.className;}}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);lastPresenceWrite=0;writePresence();const activity=()=>writePresence();['pointerdown','touchstart','keydown','scroll'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)writePresence();});presenceTimer=setInterval(refreshPresence,20000);}
 function showApp(user,profile){ currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
-async function boot(){ document.body.classList.add('auth-locked'); const {data:{session},error}=await supabase.auth.getSession(); if(error){message(error.message,'error');return;} if(session){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message('Вход выполнен, но профиль не загрузился: '+e.message,'error');$('authShade').style.display='flex';}} }
+let authProfileTask=null,authProfileUserId=null;
+async function applyAuthSession(user){if(!user)return;if(currentUser?.id===user.id&&document.body.dataset.loggedIn==='1')return;if(authProfileTask&&authProfileUserId===user.id)return authProfileTask;authProfileUserId=user.id;authProfileTask=(async()=>{try{const profile=await ensureProfile(user);showApp(user,profile);}catch(e){currentUser=null;document.body.dataset.loggedIn='';document.body.classList.add('auth-locked');$('authShade').style.display='flex';message('Вход выполнен, но профиль не загрузился: '+(e.message||'ошибка профиля'),'error');}finally{authProfileTask=null;authProfileUserId=null;}})();return authProfileTask;}
+async function boot(){document.body.classList.add('auth-locked');try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)await applyAuthSession(session.user);}catch(e){message('Не удалось восстановить вход: '+(e.message||'ошибка'),'error');}finally{document.body.dataset.authReady='1';window.gidraRevealAuth?.();}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
  try{
   if(mode==='signup'){
    const username=$('username').value.trim().toLowerCase(); const display_name=$('displayName').value.trim()||username;
    if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('Ник: 3–24 символа, только латиница, цифры и _.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,display_name}}}); if(error)throw error;
-   if(data.session){const profile=await ensureProfile(data.user);showApp(data.user,profile);message('Аккаунт создан. Добро пожаловать!','good');}
+   if(data.session){await applyAuthSession(data.user);message('Аккаунт создан. Добро пожаловать!','good');}
    else message('Почти готово! Проверь почту и подтверди адрес, затем войди в GIDRA.','good');
   } else {
    const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error)throw error;
-   const profile=await ensureProfile(data.user);showApp(data.user,profile);message('Вход выполнен.','good');
+   await applyAuthSession(data.user);message('Вход выполнен.','good');
   }
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
-supabase.auth.onAuthStateChange(async(_event,session)=>{if(!session){currentUser=null;chatCache=[];}if(session&&$('authShade').style.display!=='none'){try{const profile=await ensureProfile(session.user);showApp(session.user,profile);}catch(e){message(e.message,'error');}}});
+supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){setTimeout(()=>{applyAuthSession(session.user);},0);}});
 boot();
 </script>
 
