@@ -518,14 +518,7 @@ function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEa
 (()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const revealAuth=()=>{if(!document.body.dataset.loggedIn){auth.style.display='flex';document.body.classList.add('auth-locked')}};const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(revealAuth,650)};window.gidraRevealAuth=revealAuth;setTimeout(()=>{if(!document.body.dataset.loggedIn){splash.classList.add('hide');revealAuth()}},9000);setTimeout(()=>bottom.classList.add('ready'),1800);track.addEventListener('pointerdown',e=>{if(done)return;dragging=true;startX=e.clientX;try{track.setPointerCapture(e.pointerId)}catch(_){}});track.addEventListener('pointermove',e=>{if(!dragging||done)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}});const reset=()=>{dragging=false;if(!done)knob.style.transform='translateX(0)'};track.addEventListener('pointerup',reset);track.addEventListener('pointercancel',reset);track.addEventListener('touchmove',e=>{if(!dragging||done)return;const t=e.touches[0];if(!t)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,t.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}},{passive:true});})();
 </script>
 <script type="module">
-// GIDRA v13.45: резервный CDN для случаев, когда основной модуль esm.sh недоступен на устройстве.
-let createClient;
-try {
-  ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2.57.0'));
-} catch (primaryImportError) {
-  console.warn('GIDRA: основной CDN недоступен, пробуем резервный.', primaryImportError);
-  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-}
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_publishable_o_ng3pLuiDhL551sRgkKlQ_YZHXqvLS');
 const $ = id => document.getElementById(id);
 let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[], lastPresenceWrite=0, presenceTimer=null, currentBlockState=null, peerLastReadAt=null;
@@ -750,6 +743,17 @@ function updateReadIndicators(){const box=$('messages');if(!box)return;box.query
 function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓ Отправлено';el.append(read);}if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
 
 function getPresence(lastSeen){const age=lastSeen?Date.now()-new Date(lastSeen).getTime():Infinity;if(age<90000)return {label:'● В сети',className:'presence-online',state:'online'};if(age<300000)return {label:'● Отошёл',className:'presence-away',state:'away'};return {label:'● Не в сети',className:'presence-offline',state:'offline'};}
+function avatarCssUrl(url){
+ if(!url)return 'none';
+ const clean=String(url).replace(/["\\]/g,'');
+ return `url("${clean}${clean.includes('?')?'&':'?'}gidra_avatar=${Date.now()}")`;
+}
+function setAvatarElement(el,url,initial='G'){
+ if(!el)return;
+ el.textContent=url?'':initial;
+ el.style.backgroundImage=url?avatarCssUrl(url):'none';
+ el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';
+}
 function openProfileScreen(profile,isOwn=false){
  profileReturnView=document.querySelector('.view.active')?.id||'chats';
  if(profileReturnView==='conversation')conversationScrollY=$('messages').scrollTop;
@@ -764,11 +768,7 @@ function openProfileScreen(profile,isOwn=false){
  $('viewProfileTag').textContent='@'+username;
  const profileAvatar=$('viewProfileAvatar');
  const profileAvatarUrl=profile?.avatar_url||'';
- profileAvatar.textContent=profileAvatarUrl?'':initial;
- profileAvatar.style.backgroundImage=profileAvatarUrl?`url("${String(profileAvatarUrl).replace(/["\\]/g,'')}")`:'none';
- profileAvatar.style.backgroundSize='cover';
- profileAvatar.style.backgroundPosition='center';
- profileAvatar.style.backgroundRepeat='no-repeat';
+ setAvatarElement(profileAvatar,profileAvatarUrl,initial);
  const ring=$('viewProfileRing');if(ring)ring.style.display=presence.state==='online'?'block':'none';
  $('viewProfileBio').textContent=profile?.bio||profile?.about||profile?.description||'Описание пока не добавлено';
  $('viewProfileStatus').textContent=presence.label;
@@ -784,7 +784,7 @@ function refreshSettingsProfile(){
  const n=$('settingsProfileName'),t=$('settingsProfileTag'),b=$('settingsProfileBio'),a=$('settingsProfileAvatar');
  if(n)n.textContent=name;if(t)t.innerHTML='@'+username+' · <span class="online-label">● В сети</span>';
  if(b)b.textContent=p.bio||'Добавь немного информации о себе';
- if(a){a.textContent=p.avatar_url?'':name.trim()[0].toUpperCase();a.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';}
+ if(a)setAvatarElement(a,p.avatar_url,name.trim()[0].toUpperCase());
 }
 function openOwnProfile(){
  const metadata=currentUser?.user_metadata||{};
@@ -801,7 +801,7 @@ function openProfileEditor(){
  $('profileEditName').value=p.display_name||p.username||'';
  $('profileEditUsername').value=p.username||'';
  $('profileEditBio').value=p.bio||'';
- const preview=$('profileEditAvatarPreview');preview.textContent=p.avatar_url?'':(p.display_name||p.username||'G').trim()[0].toUpperCase();preview.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';
+ const preview=$('profileEditAvatarPreview');setAvatarElement(preview,p.avatar_url,(p.display_name||p.username||'G').trim()[0].toUpperCase());
  $('profileAvatarFile').value='';croppedAvatarBlob=null;$('profileEditorMessage').textContent='';$('profileEditor').classList.add('open');
 }
 function closeProfileEditor(){$('profileEditor').classList.remove('open');}
@@ -829,7 +829,7 @@ function applyAvatarCrop(){
  const scale=st.baseScale*st.zoom,ratio=768/st.size;
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(st.image,(-st.x/scale),(-st.y/scale),st.size/scale,st.size/scale,0,0,768,768);
- canvas.toBlob(blob=>{if(!blob){$('profileEditorMessage').textContent='Не удалось обработать фото.';return;}croppedAvatarBlob=blob;if(croppedAvatarUrl)URL.revokeObjectURL(croppedAvatarUrl);croppedAvatarUrl=URL.createObjectURL(blob);const p=$('profileEditAvatarPreview');p.textContent='';p.style.backgroundImage=`url("${croppedAvatarUrl}")`;p.style.backgroundSize='cover';p.style.backgroundPosition='center';$('avatarCropModal').classList.remove('open');if(st.sourceUrl)URL.revokeObjectURL(st.sourceUrl);avatarCropState=null;},'image/jpeg',0.94);
+ canvas.toBlob(blob=>{if(!blob){$('profileEditorMessage').textContent='Не удалось обработать фото.';return;}croppedAvatarBlob=blob;if(croppedAvatarUrl)URL.revokeObjectURL(croppedAvatarUrl);croppedAvatarUrl=URL.createObjectURL(blob);const p=$('profileEditAvatarPreview');setAvatarElement(p,croppedAvatarUrl,'G');$('avatarCropModal').classList.remove('open');if(st.sourceUrl)URL.revokeObjectURL(st.sourceUrl);avatarCropState=null;},'image/jpeg',0.94);
 }
 $('avatarCropZoom').addEventListener('input',e=>{if(!avatarCropState)return;const st=avatarCropState,old=st.zoom;st.zoom=Number(e.target.value);const factor=st.zoom/old,cx=st.size/2,cy=st.size/2;st.x=cx-(cx-st.x)*factor;st.y=cy-(cy-st.y)*factor;updateAvatarCrop();});
 $('avatarCropStage').addEventListener('pointerdown',e=>{if(!avatarCropState)return;const st=avatarCropState;st.pointer=true;st.startX=e.clientX;st.startY=e.clientY;st.originX=st.x;st.originY=st.y;$('avatarCropStage').setPointerCapture(e.pointerId);});
@@ -849,11 +849,11 @@ async function saveProfileChanges(){
   const {data:duplicate,error:dupErr}=await supabase.from('profiles').select('id').eq('username',username).neq('id',currentUser.id).maybeSingle();
   if(dupErr)throw dupErr;if(duplicate)throw new Error('Этот никнейм уже занят.');
   const updates={display_name,username,bio};
-  const file=$('profileAvatarFile').files?.[0];
-  if(file){
-   if(!croppedAvatarBlob)throw new Error('Сначала настрой и подтверди обрезку аватара.');
-   const path=`avatars/${currentUser.id}/${Date.now()}.jpg`;
-   const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,croppedAvatarBlob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  // Источник истины — готовый Blob после обрезки. На iOS Safari input.files
+  // может сбрасываться после работы с модальным окном, поэтому не проверяем его здесь.
+  if(croppedAvatarBlob){
+   const path=`avatars/${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+   const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,croppedAvatarBlob,{upsert:false,contentType:'image/jpeg',cacheControl:'0'});
    if(uploadErr)throw uploadErr;
    const {data:publicData}=supabase.storage.from('gidra-media').getPublicUrl(path);
    updates.avatar_url=publicData.publicUrl;
@@ -1215,7 +1215,6 @@ boot();
 <script id="gidra-auth-module-fallback-diagnostic">
 (function(){
   var form=document.getElementById('authForm');
-  var lastModuleError='';
   function showDiagnostic(text){
     var splash=document.getElementById('splashScreen');
     var auth=document.getElementById('authShade');
@@ -1226,19 +1225,15 @@ boot();
     if(msg){msg.textContent=text;msg.className='auth-message error';}
   }
   window.addEventListener('error',function(e){
-    var detail=(e.message||e.error?.message||'Ошибка загрузки скрипта')+(e.filename?' | '+e.filename.split('/').pop():'')+(e.lineno?' | строка '+e.lineno:'');
-    lastModuleError=detail;
     console.error('GIDRA global script error:',e.message||e.error||'unknown');
   });
   window.addEventListener('unhandledrejection',function(e){
-    var reason=e.reason;
-    lastModuleError=(reason&&(reason.message||String(reason)))||'Неизвестная ошибка загрузки модуля';
-    console.error('GIDRA unhandled rejection:',reason||'unknown');
+    console.error('GIDRA unhandled rejection:',e.reason||'unknown');
   });
   if(form)form.addEventListener('submit',function(e){
     if(window.gidraAuthHandlerReady)return;
     e.preventDefault();e.stopImmediatePropagation();
-    showDiagnostic('Модуль GIDRA не запустился. Причина: '+(lastModuleError||'браузер не передал подробности ошибки')+'. Сделай скрин этого сообщения и пришли мне.');
+    showDiagnostic('Основной модуль GIDRA не запустился. Вход остановлен, чтобы страница не перезагружалась. Обнови страницу; если повторится — пришли этот экран.');
     console.error('GIDRA auth handler is not ready; module likely failed before initialization.');
   },true);
 })();
