@@ -796,9 +796,11 @@ function updateAvatarCrop(){
  $('avatarCropZoom').value=st.zoom;
 }
 function startAvatarCrop(file){
- const url=URL.createObjectURL(file),img=$('avatarCropImage'),stage=$('avatarCropStage');
- img.onload=()=>{const size=stage.clientWidth,base=Math.max(size/img.naturalWidth,size/img.naturalHeight);avatarCropState={image:img,size,baseScale:base,zoom:1,x:(size-img.naturalWidth*base)/2,y:(size-img.naturalHeight*base)/2,startX:0,startY:0,pointer:false,sourceUrl:url};updateAvatarCrop();$('avatarCropModal').classList.add('open');};
- img.onerror=()=>{$('profileEditorMessage').textContent='Не удалось открыть это изображение.';URL.revokeObjectURL(url);};img.src=url;
+ const url=URL.createObjectURL(file),img=$('avatarCropImage'),stage=$('avatarCropStage'),modal=$('avatarCropModal');
+ // Открываем модалку до измерения: у скрытого stage clientWidth равен нулю на iOS Safari.
+ modal.classList.add('open');
+ img.onload=()=>{requestAnimationFrame(()=>{const size=stage.getBoundingClientRect().width;if(!size){modal.classList.remove('open');$('profileEditorMessage').textContent='Не удалось открыть область обрезки. Попробуй ещё раз.';URL.revokeObjectURL(url);return;}const base=Math.max(size/img.naturalWidth,size/img.naturalHeight);avatarCropState={image:img,size,baseScale:base,zoom:1,x:(size-img.naturalWidth*base)/2,y:(size-img.naturalHeight*base)/2,startX:0,startY:0,pointer:false,sourceUrl:url};updateAvatarCrop();});};
+ img.onerror=()=>{modal.classList.remove('open');$('profileEditorMessage').textContent='Не удалось открыть это изображение.';URL.revokeObjectURL(url);};img.src=url;
 }
 function cancelAvatarCrop(){ $('avatarCropModal').classList.remove('open');if(avatarCropState?.sourceUrl)URL.revokeObjectURL(avatarCropState.sourceUrl);avatarCropState=null;$('profileAvatarFile').value=''; }
 function applyAvatarCrop(){
