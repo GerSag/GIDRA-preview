@@ -680,13 +680,39 @@ window.openMediaPicker=()=>{if(!currentUser||!currentChatId){toast('Сначал
 window.closeMediaPicker=()=>{$('mediaPicker')?.classList.remove('show');};
 window.chooseMediaSource=(kind)=>{window.closeMediaPicker();const input=kind==='gallery'?$('galleryInput'):$('filesInput');if(input)input.click();};
 window.handleMediaSelection=async(event,source)=>{const input=event.target;const files=Array.from(input.files||[]);input.value='';if(!files.length)return;if(!currentUser||!currentChatId)return;if(currentBlockState){toast('Переписка заблокирована');return;}const chatId=currentChatId;const uploadBtn=document.querySelector('.attach-trigger');if(uploadBtn)uploadBtn.disabled=true;let sent=0;try{for(const file of files){if(file.size>50*1024*1024){toast('Файл «'+file.name+'» больше 50 МБ — пропущен');continue;}const mime=file.type||'application/octet-stream';const kind=mime.startsWith('image/')?'image':mime.startsWith('video/')?'video':'file';if(source==='gallery'&&!['image','video'].includes(kind)){toast('В галерее можно отправлять только фото и видео');continue;}toast('Отправляем: '+file.name);const safeName=(file.name||'file').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(-90)||'file';const unique=(window.crypto?.randomUUID?.()||Date.now()+'_'+Math.random().toString(36).slice(2));const path=chatId+'/'+currentUser.id+'/'+unique+'_'+safeName;const {error:uploadError}=await supabase.storage.from('gidra-media').upload(path,file,{contentType:mime,upsert:false});if(uploadError)throw uploadError;const meta={path,name:file.name||safeName,mime,size:file.size,kind};const body=encodeMediaBody(meta);const {data,error}=await supabase.from('messages').insert({chat_id:chatId,sender_id:currentUser.id,body}).select('id,chat_id,sender_id,body,created_at').single();if(error){await supabase.storage.from('gidra-media').remove([path]);throw error;}if(currentChatId===chatId)appendMessage(data);sent++;}if(sent){toast(sent===1?'Вложение отправлено':'Отправлено файлов: '+sent);await loadRealChats();}}catch(e){toast('Не удалось отправить файл: '+(e.message||'ошибка'));}finally{if(uploadBtn)uploadBtn.disabled=false;}};
-let gidraRecorder=null,gidraRecorderStream=null,gidraRecorderChunks=[],gidraRecordKind=null,gidraRecordStartedAt=0,gidraRecordLimit=null,gidraRecordReleased=false,gidraRecordCancelled=false;
+let gidraRecorder=null,gidraRecorderStream=null,gidraCameraStream=null,gidraCircleCanvas=null,gidraCircleDrawFrame=0,gidraRecorderChunks=[],gidraRecordKind=null,gidraRecordStartedAt=0,gidraRecordLimit=null,gidraRecordReleased=false,gidraRecordCancelled=false;
 let gidraCaptureMode='voice',gidraPressStartedAt=0,gidraPressActive=false,gidraPressPointer=null,gidraPressPending=false,gidraLiveTimer=null,gidraActiveChatId=null,gidraCameraFacing='user';
-function preferredRecorderMime(kind){const types=kind==='voice'?['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/webm','audio/mp4']:['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm','video/mp4'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+function preferredRecorderMime(kind){const types=kind==='voice'?['audio/mp4','audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/webm']:['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm','video/mp4'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
 function updateUnifiedRecordButton(){const b=$('unifiedRecordBtn'),i=$('unifiedRecordIcon');if(!b||!i)return;i.textContent=gidraCaptureMode==='voice'?'🎙':'📷';b.setAttribute('aria-label',gidraCaptureMode==='voice'?'Голосовое: удерживай для записи, нажми для камеры':'Видеокружок: удерживай для записи, нажми для микрофона');}
-function setupGidraLivePanel(kind){const panel=$('gidraLivePanel'),wrap=$('gidraLiveVideoWrap'),flip=$('gidraFlipCamera'),wave=$('gidraLiveWave');if(!panel)return;panel.classList.add('show');$('gidraLiveTitle').textContent=kind==='voice'?'Записывается голосовое':'Записывается видеокружок';$('gidraLiveTime').textContent='0:00';wrap.hidden=kind!=='circle';flip.hidden=kind!=='circle';wave.innerHTML='';for(let i=0;i<34;i++){const bar=document.createElement('i');bar.style.setProperty('--bar',(5+Math.round(Math.random()*19))+'px');wave.append(bar);}const video=$('gidraLiveVideo');if(kind==='circle'&&gidraRecorderStream){video.srcObject=gidraRecorderStream;video.play().catch(()=>{});}if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=setInterval(()=>{const sec=Math.max(0,Math.floor((Date.now()-gidraRecordStartedAt)/1000));$('gidraLiveTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},250);}
+function setupGidraLivePanel(kind){const panel=$('gidraLivePanel'),wrap=$('gidraLiveVideoWrap'),flip=$('gidraFlipCamera'),wave=$('gidraLiveWave');if(!panel)return;panel.classList.add('show');$('gidraLiveTitle').textContent=kind==='voice'?'Записывается голосовое':'Записывается видеокружок';$('gidraLiveTime').textContent='0:00';wrap.hidden=kind!=='circle';flip.hidden=kind!=='circle';wave.innerHTML='';for(let i=0;i<34;i++){const bar=document.createElement('i');bar.style.setProperty('--bar',(5+Math.round(Math.random()*19))+'px');wave.append(bar);}const video=$('gidraLiveVideo');if(kind==='circle'&&gidraCameraStream){video.srcObject=gidraCameraStream;video.style.transform='scaleX(-1)';video.play().catch(()=>{});}if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=setInterval(()=>{const sec=Math.max(0,Math.floor((Date.now()-gidraRecordStartedAt)/1000));$('gidraLiveTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},250);}
 function hideGidraLivePanel(){if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=null;$('gidraLivePanel')?.classList.remove('show');const v=$('gidraLiveVideo');if(v){v.pause();v.srcObject=null;}}
-window.flipGidraCamera=async()=>{if(gidraRecordKind!=='circle'||!gidraRecorderStream)return;const next=gidraCameraFacing==='user'?'environment':'user';try{const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next},width:{ideal:480},height:{ideal:480}},audio:false});const newTrack=fresh.getVideoTracks()[0],oldTrack=gidraRecorderStream.getVideoTracks()[0];if(oldTrack)gidraRecorderStream.removeTrack(oldTrack);gidraRecorderStream.addTrack(newTrack);if(oldTrack)oldTrack.stop();gidraCameraFacing=next;const preview=$('gidraLiveVideo');preview.srcObject=gidraRecorderStream;preview.style.transform=next==='user'?'scaleX(-1)':'none';preview.play().catch(()=>{});}catch(e){toast('Не удалось переключить камеру: '+(e.message||'ошибка'));}};
+window.flipGidraCamera=async()=>{
+ if(gidraRecordKind!=='circle'||!gidraCameraStream)return;
+ const next=gidraCameraFacing==='user'?'environment':'user';
+ try{
+  let fresh=null;
+  try{fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next},width:{ideal:480},height:{ideal:480}},audio:false});}catch(_){}
+  if(!fresh||!fresh.getVideoTracks().length){
+   const devices=await navigator.mediaDevices.enumerateDevices();
+   const cams=devices.filter(d=>d.kind==='videoinput');
+   const chosen=next==='environment'?cams[cams.length-1]:cams[0];
+   if(!chosen)throw new Error('Камера не найдена');
+   fresh=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:chosen.deviceId}},audio:false});
+  }
+  const old=gidraCameraStream;
+  gidraCameraStream=fresh;
+  const preview=$('gidraLiveVideo');preview.srcObject=fresh;preview.style.transform=next==='user'?'scaleX(-1)':'none';await preview.play().catch(()=>{});
+  gidraCameraFacing=next;
+  old.getTracks().forEach(t=>t.stop());
+ }catch(e){toast('Не удалось переключить камеру: '+(e.message||'ошибка'));}
+};
+function startGidraCircleCanvas(cameraStream,audioTracks){
+ const video=$('gidraLiveVideo'),canvas=document.createElement('canvas');canvas.width=480;canvas.height=480;gidraCircleCanvas=canvas;
+ const ctx=canvas.getContext('2d');
+ const draw=()=>{if(!gidraCircleCanvas)return;try{const w=video.videoWidth||480,h=video.videoHeight||480,side=Math.min(w,h),sx=(w-side)/2,sy=(h-side)/2;ctx.save();if(gidraCameraFacing==='user'){ctx.translate(480,0);ctx.scale(-1,1);}ctx.drawImage(video,sx,sy,side,side,0,0,480,480);ctx.restore();}catch(_){}gidraCircleDrawFrame=requestAnimationFrame(draw);};
+ draw();const out=canvas.captureStream(24);audioTracks.forEach(t=>out.addTrack(t));return out;
+}
+function stopGidraCircleCanvas(){if(gidraCircleDrawFrame)cancelAnimationFrame(gidraCircleDrawFrame);gidraCircleDrawFrame=0;gidraCircleCanvas=null;}
 window.beginUnifiedRecordPress=async(event)=>{
  if(event){event.preventDefault();try{event.currentTarget.setPointerCapture(event.pointerId);}catch(_){}gidraPressPointer=event.pointerId;}
  if(gidraPressActive||gidraRecorder||!currentUser||!currentChatId)return;
@@ -697,7 +723,7 @@ window.beginUnifiedRecordPress=async(event)=>{
  try{
   const constraints=kind==='voice'?{audio:{echoCancellation:true,noiseSuppression:true}}:{audio:true,video:{facingMode:{ideal:gidraCameraFacing},width:{ideal:480},height:{ideal:480}}};
   const stream=await navigator.mediaDevices.getUserMedia(constraints);
-  gidraRecorderStream=stream;gidraPressPending=false;
+  gidraPressPending=false;if(kind==='circle'){gidraCameraStream=new MediaStream(stream.getVideoTracks());const pv=$('gidraLiveVideo');pv.srcObject=gidraCameraStream;pv.style.transform='scaleX(-1)';await pv.play().catch(()=>{});gidraRecorderStream=startGidraCircleCanvas(gidraCameraStream,stream.getAudioTracks());}else{gidraRecorderStream=stream;}
   const elapsed=Date.now()-gidraPressStartedAt;if(elapsed<300)await new Promise(resolve=>setTimeout(resolve,300-elapsed));
   if(gidraRecordCancelled){stream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;gidraPressActive=false;return;}
   // A short tap changes the mode; a long press records.
@@ -717,12 +743,12 @@ window.stopGidraRecording=(event)=>{if(event)event.preventDefault();gidraRecordR
 window.cancelGidraRecording=(event)=>{if(event)event.preventDefault();gidraRecordCancelled=true;gidraPressActive=false;if(gidraRecorder?.state==='recording'){gidraRecorder.ondataavailable=null;gidraRecorder.onstop=()=>{stopGidraStream();resetGidraRecorderUI();};gidraRecorder.stop();}else if(gidraRecorderStream){gidraRecorderStream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;resetGidraRecorderUI();}};
 document.addEventListener('pointerup',(e)=>{if(gidraPressPointer!==null&&e.pointerId===gidraPressPointer){gidraPressPointer=null;window.stopGidraRecording(e);}},true);
 document.addEventListener('pointercancel',(e)=>{if(gidraPressPointer!==null&&e.pointerId===gidraPressPointer){gidraPressPointer=null;window.cancelGidraRecording(e);}},true);
-function stopGidraStream(){if(gidraRecordLimit)clearTimeout(gidraRecordLimit);gidraRecordLimit=null;if(gidraRecorderStream){gidraRecorderStream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;}}
+function stopGidraStream(){if(gidraRecordLimit)clearTimeout(gidraRecordLimit);gidraRecordLimit=null;stopGidraCircleCanvas();if(gidraRecorderStream){gidraRecorderStream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;}if(gidraCameraStream){gidraCameraStream.getTracks().forEach(t=>t.stop());gidraCameraStream=null;}}
 function resetGidraRecorderUI(){hideGidraLivePanel();$('unifiedRecordBtn')?.classList.remove('recording');$('conversation')?.querySelector('.composer')?.classList.remove('recording-state');gidraRecorder=null;gidraRecorderChunks=[];gidraRecorderStream=null;gidraRecordKind=null;gidraRecordReleased=false;gidraRecordCancelled=false;gidraPressActive=false;gidraPressPending=false;gidraPressPointer=null;}
 async function finishGidraRecording(){
- const kind=gidraRecordKind,chatId=gidraActiveChatId||currentChatId,rec=gidraRecorder,chunks=gidraRecorderChunks.slice(),duration=Math.max(1,Math.round((Date.now()-gidraRecordStartedAt)/1000));const mime=chunks.find(c=>c.type)?.type||rec?.mimeType||(kind==='voice'?'audio/mp4':'video/mp4');stopGidraStream();resetGidraRecorderUI();
+ const kind=gidraRecordKind,chatId=gidraActiveChatId||currentChatId,rec=gidraRecorder,chunks=gidraRecorderChunks.slice(),duration=Math.max(1,Math.round((Date.now()-gidraRecordStartedAt)/1000));const rawMime=chunks.find(c=>c.type)?.type||rec?.mimeType||(kind==='voice'?'audio/mp4':'video/mp4');const mime=(rawMime||'').split(';')[0].trim()||(kind==='voice'?'audio/mp4':'video/mp4');stopGidraStream();resetGidraRecorderUI();
  if(!chunks.length||!chatId||!currentUser){toast('Запись не получена. Попробуй ещё раз');return;}
- const blob=new Blob(chunks,{type:mime});const minBytes=kind==='voice'?256:800;if(blob.size<minBytes){toast('Запись слишком короткая или микрофон не передал звук');return;}if(blob.size>50*1024*1024){toast('Запись больше 50 МБ');return;}
+ const blob=new Blob(chunks,{type:mime});console.info('GIDRA recorded media',kind,{mime,size:blob.size,chunks:chunks.length});const minBytes=kind==='voice'?256:800;if(blob.size<minBytes){toast('Запись слишком короткая или микрофон не передал звук');return;}if(blob.size>50*1024*1024){toast('Запись больше 50 МБ');return;}
  const ext=mime.includes('mp4')?'mp4':'webm',mediaKind=kind==='voice'?'voice':'video_note',safeKind=mediaKind==='voice'?'voice':'circle';
  const path=chatId+'/'+currentUser.id+'/'+(window.crypto?.randomUUID?.()||Date.now())+'_'+safeKind+'.'+ext;
  try{toast('Отправляем '+(kind==='voice'?'голосовое…':'видеокружок…'));const {error:upErr}=await supabase.storage.from('gidra-media').upload(path,blob,{contentType:mime,upsert:false});if(upErr)throw upErr;
