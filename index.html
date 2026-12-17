@@ -761,7 +761,8 @@ window.stopGidraRecording=(event)=>{if(event)event.preventDefault();gidraRecordR
 window.sendLockedGidraRecording=(event)=>{if(event){event.preventDefault();event.stopPropagation();}if(!gidraRecordingLocked)return;gidraRecordingLocked=false;window.stopGidraRecording(event);};
 window.cancelLockedGidraRecording=(event)=>{if(event){event.preventDefault();event.stopPropagation();}gidraRecordingLocked=false;window.cancelGidraRecording(event);};
 window.cancelGidraRecording=(event)=>{if(event)event.preventDefault();gidraRecordCancelled=true;gidraPressActive=false;if(gidraRecorder?.state==='recording'){gidraRecorder.ondataavailable=null;gidraRecorder.onstop=()=>{stopGidraStream();resetGidraRecorderUI();};gidraRecorder.stop();}else if(gidraRecorderStream){gidraRecorderStream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;resetGidraRecorderUI();}};
-document.addEventListener('pointermove',(e)=>{if(gidraPressPointer===null||e.pointerId!==gidraPressPointer||gidraRecordingLocked||!gidraPressActive)return;const dy=e.clientY-gidraPressStartY;if(dy<-55){gidraRecordingLocked=true;$('gidraLivePanel')?.classList.add('is-locked');const badge=$('gidraLockBadge'),controls=$('gidraLockedControls');if(badge)badge.hidden=false;if(controls)controls.hidden=false;const hint=$('gidraLivePanel')?.querySelector('.gidra-live-hint');if(hint)hint.textContent='Запись закреплена — нажми «Отправить» или «Отмена»';toast('Запись закреплена 🔒');}},true);\ndocument.addEventListener('pointerup',(e)=>{if(gidraPressPointer!==null&&e.pointerId===gidraPressPointer){gidraPressPointer=null;if(!gidraRecordingLocked)window.stopGidraRecording(e);}},true);
+document.addEventListener('pointermove',(e)=>{if(gidraPressPointer===null||e.pointerId!==gidraPressPointer||gidraRecordingLocked||!gidraPressActive)return;const dy=e.clientY-gidraPressStartY;if(dy<-55){gidraRecordingLocked=true;$('gidraLivePanel')?.classList.add('is-locked');const badge=$('gidraLockBadge'),controls=$('gidraLockedControls');if(badge)badge.hidden=false;if(controls)controls.hidden=false;const hint=$('gidraLivePanel')?.querySelector('.gidra-live-hint');if(hint)hint.textContent='Запись закреплена — нажми «Отправить» или «Отмена»';toast('Запись закреплена 🔒');}},true);
+document.addEventListener('pointerup',(e)=>{if(gidraPressPointer!==null&&e.pointerId===gidraPressPointer){gidraPressPointer=null;if(!gidraRecordingLocked)window.stopGidraRecording(e);}},true);
 document.addEventListener('pointercancel',(e)=>{if(gidraPressPointer!==null&&e.pointerId===gidraPressPointer){gidraPressPointer=null;window.cancelGidraRecording(e);}},true);
 function stopGidraStream(){if(gidraRecordLimit)clearTimeout(gidraRecordLimit);gidraRecordLimit=null;stopGidraCircleCanvas();if(gidraRecorderStream){gidraRecorderStream.getTracks().forEach(t=>t.stop());gidraRecorderStream=null;}if(gidraCameraStream){gidraCameraStream.getTracks().forEach(t=>t.stop());gidraCameraStream=null;}}
 function resetGidraRecorderUI(){hideGidraLivePanel();$('unifiedRecordBtn')?.classList.remove('recording');$('conversation')?.querySelector('.composer')?.classList.remove('recording-state');gidraRecorder=null;gidraRecorderChunks=[];gidraRecorderStream=null;gidraRecordKind=null;gidraRecordReleased=false;gidraRecordCancelled=false;gidraPressActive=false;gidraPressPending=false;gidraPressPointer=null;gidraRecordingLocked=false;}
@@ -875,6 +876,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
+window.gidraAuthHandlerReady=true;
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
 supabase.auth.onAuthStateChange((event,session)=>{console.info('GIDRA auth event:',event,!!session);if(event==='SIGNED_OUT'){console.warn('GIDRA SIGNED_OUT event');currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';if($('authShade').style.display==='none'){ $('authShade').style.display='flex'; document.body.classList.add('auth-locked'); message('Сессия Supabase завершилась событием SIGNED_OUT. Проверь настройки Auth и сохранение сессии.','error');}return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
 boot();
@@ -921,6 +923,34 @@ boot();
   },{capture:true,passive:true});
 })();
 </script>
+
+<script id="gidra-auth-module-fallback-diagnostic">
+(function(){
+  var form=document.getElementById('authForm');
+  function showDiagnostic(text){
+    var splash=document.getElementById('splashScreen');
+    var auth=document.getElementById('authShade');
+    var msg=document.getElementById('authMessage');
+    if(splash)splash.classList.add('hide');
+    if(auth)auth.style.display='flex';
+    document.body.classList.add('auth-locked');
+    if(msg){msg.textContent=text;msg.className='auth-message error';}
+  }
+  window.addEventListener('error',function(e){
+    console.error('GIDRA global script error:',e.message||e.error||'unknown');
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    console.error('GIDRA unhandled rejection:',e.reason||'unknown');
+  });
+  if(form)form.addEventListener('submit',function(e){
+    if(window.gidraAuthHandlerReady)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    showDiagnostic('Основной модуль GIDRA не запустился. Вход остановлен, чтобы страница не перезагружалась. Обнови страницу; если повторится — пришли этот экран.');
+    console.error('GIDRA auth handler is not ready; module likely failed before initialization.');
+  },true);
+})();
+</script>
+
 </body></html><style id="gidra-reply-preview-fix">
 /* v13.14.4 — reply bar stays visible above the fixed composer on iPhone */
 #conversation #messages{bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px) + 116px) !important;}
