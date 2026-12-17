@@ -343,7 +343,7 @@ html:has(body.chat-open){overflow:hidden;}
 </head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
 <header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="window.gidraOpenGlobalSearch?.()">⌕</button><button class="roundbtn" onclick="openNewChat()" aria-label="Новый чат">＋</button></div></header>
-<section id="chats" class="view active"><div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini" onclick="openOwnProfile()" role="button" aria-label="Мой профиль">G</div></div>
+<section id="chats" class="view active"><div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div></div>
 <div class="search">⌕ <input id="search" placeholder="Поиск по чатам…" oninput="filterChats()"></div>
 <div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
 <div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">00</small></div>
@@ -388,7 +388,7 @@ html:has(body.chat-open){overflow:hidden;}
 </section>
 
 <section id="settings" class="view">
-<div class="heading"><div><h1>Профиль</h1><div class="hint">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div></div><div class="profile-mini" onclick="openOwnProfile()" role="button" aria-label="Мой профиль">G</div></div>
+<div class="heading"><div><h1>Профиль</h1><div class="hint">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div></div></div>
 <div class="profile-card" id="settingsProfileCard">
   <div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div>
   <div class="profile-main"><div class="profile-avatar" id="settingsProfileAvatar" onclick="openOwnProfile()" role="button" aria-label="Посмотреть мой профиль">G<span class="online-ring"></span></div>
