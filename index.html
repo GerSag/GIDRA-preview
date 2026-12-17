@@ -778,19 +778,19 @@ async function saveProfileChanges(){
  btn.disabled=true;btn.textContent='Сохраняем…';msg.textContent='';
  try{
   const {data:duplicate,error:dupErr}=await supabase.from('profiles').select('id').eq('username',username).neq('id',currentUser.id).maybeSingle();
-  if(dupErr)throw dupErr;if(duplicate)throw new Error('Этот никнейм уже занят.');
+  if(dupErr)throw new Error('Проверка никнейма: '+dupErr.message);if(duplicate)throw new Error('Этот никнейм уже занят.');
   const updates={display_name,username,bio};
   const file=$('profileAvatarFile').files?.[0];
   if(file){
    const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
    const path=`avatars/${currentUser.id}/${Date.now()}.${ext}`;
    const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
-   if(uploadErr)throw uploadErr;
+   if(uploadErr)throw new Error('ЗАГРУЗКА АВАТАРА: '+uploadErr.message+' [code: '+(uploadErr.statusCode||uploadErr.status||'—')+']');
    const {data:publicData}=supabase.storage.from('gidra-media').getPublicUrl(path);
    updates.avatar_url=publicData.publicUrl;
   }
   const {data:saved,error}=await supabase.from('profiles').update(updates).eq('id',currentUser.id).select('id,username,display_name,avatar_url,last_seen_at,bio').single();
-  if(error)throw error;
+  if(error)throw new Error('СОХРАНЕНИЕ ПРОФИЛЯ: '+error.message+' [code: '+(error.code||'—')+']');
   currentProfile={...(currentProfile||{}),...saved};refreshSettingsProfile();chatCache=chatCache.map(c=>c.person?.id===currentUser.id?{...c,person:{...c.person,...saved}}:c);
   $('userLabel').textContent=(saved.display_name||saved.username)+' · '+(currentUser.email||'');
   document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=(saved.display_name||saved.username||'G').slice(0,1).toUpperCase());
