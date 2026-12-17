@@ -270,6 +270,17 @@ html:has(body.chat-open){overflow:hidden;}
 
 /* v13.39 profile editor */
 .profile-edit-btn{display:none;margin:0 0 14px;width:100%;padding:13px;border:1px solid #79539b;border-radius:12px;background:linear-gradient(100deg,#291b39,#17111f);color:#e8d5fa;font-weight:700}
+
+.avatar-crop-modal{display:none;position:fixed;inset:0;z-index:230;background:#050408f2;backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+.avatar-crop-modal.open{display:flex}
+.avatar-crop-card{width:min(100%,430px);border:1px solid #62477a;border-radius:22px;background:linear-gradient(155deg,#21182c,#100e16 72%);padding:18px;box-shadow:0 18px 60px #000b}
+.avatar-crop-card h2{font-size:19px;margin:0 0 5px}.avatar-crop-sub{font-size:11px;color:#9588a3;margin-bottom:16px}
+.avatar-crop-stage{position:relative;width:min(78vw,310px);height:min(78vw,310px);margin:0 auto 15px;overflow:hidden;border-radius:18px;background:#08070b;touch-action:none;user-select:none;border:1px solid #765394}
+.avatar-crop-stage img{position:absolute;max-width:none;max-height:none;pointer-events:none;user-select:none}
+.avatar-crop-guide{position:absolute;inset:0;border:1px solid #ffffff99;box-shadow:inset 0 0 0 999px #0002;pointer-events:none}
+.avatar-crop-hint{text-align:center;color:#b8a9c5;font-size:12px;margin:0 0 14px}
+.avatar-crop-zoom{display:flex;align-items:center;gap:12px;color:#cdb9dd;font-size:12px;margin:0 2px 16px}.avatar-crop-zoom input{flex:1;accent-color:#a66bd0}
+.avatar-crop-actions{display:flex;gap:9px}.avatar-crop-actions button{flex:1;padding:12px;border-radius:11px;border:1px solid #4b3b5d;background:#17121e;color:#d9c5eb}.avatar-crop-actions .primary{background:linear-gradient(110deg,#704493,#39224f);border-color:#986bc0;color:white;font-weight:750}
 .profile-editor{display:none;position:fixed;inset:0;z-index:190;background:#050408d9;backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 .profile-editor.open{display:flex}
 .profile-editor-card{width:min(100%,460px);max-height:88vh;overflow-y:auto;border:1px solid #62477a;border-radius:20px;background:linear-gradient(155deg,#21182c,#100e16 72%);padding:17px;box-shadow:0 18px 60px #000b}
@@ -401,6 +412,14 @@ html:has(body.chat-open){overflow:hidden;}
 <div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 </section>
 </main>
+<div class="avatar-crop-modal" id="avatarCropModal" role="dialog" aria-modal="true" aria-label="Обрезка аватара">
+ <div class="avatar-crop-card"><h2>Настроить аватар</h2><div class="avatar-crop-sub">ПЕРЕТАЩИ ФОТО ИЛИ ИЗМЕНИ МАСШТАБ</div>
+  <div class="avatar-crop-stage" id="avatarCropStage"><img id="avatarCropImage" alt="Предпросмотр аватара"><div class="avatar-crop-guide"></div></div>
+  <p class="avatar-crop-hint">Двигай фотографию пальцем, чтобы выбрать область</p>
+  <label class="avatar-crop-zoom"><span>−</span><input id="avatarCropZoom" type="range" min="1" max="3" step="0.01" value="1"><span>＋</span></label>
+  <div class="avatar-crop-actions"><button type="button" onclick="cancelAvatarCrop()">Отмена</button><button type="button" class="primary" onclick="applyAvatarCrop()">Готово</button></div>
+ </div>
+</div>
 <div class="profile-editor" id="profileEditor" role="dialog" aria-modal="true" aria-labelledby="profileEditorTitle">
  <div class="profile-editor-card">
   <h2 id="profileEditorTitle">Редактировать профиль</h2><div class="sub">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div>
@@ -763,10 +782,38 @@ function openProfileEditor(){
  $('profileEditUsername').value=p.username||'';
  $('profileEditBio').value=p.bio||'';
  const preview=$('profileEditAvatarPreview');preview.textContent=p.avatar_url?'':(p.display_name||p.username||'G').trim()[0].toUpperCase();preview.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';
- $('profileAvatarFile').value='';$('profileEditorMessage').textContent='';$('profileEditor').classList.add('open');
+ $('profileAvatarFile').value='';croppedAvatarBlob=null;$('profileEditorMessage').textContent='';$('profileEditor').classList.add('open');
 }
 function closeProfileEditor(){$('profileEditor').classList.remove('open');}
-$('profileAvatarFile').addEventListener('change',()=>{const f=$('profileAvatarFile').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){ $('profileEditorMessage').textContent='Выбери изображение.';return;}if(f.size>5*1024*1024){$('profileEditorMessage').textContent='Размер аватара — до 5 МБ.';return;}const url=URL.createObjectURL(f);const p=$('profileEditAvatarPreview');p.textContent='';p.style.backgroundImage=`url("${url}")`;});
+let avatarCropState=null, croppedAvatarBlob=null, croppedAvatarUrl=null;
+function updateAvatarCrop(){
+ if(!avatarCropState)return;
+ const st=avatarCropState,scale=st.baseScale*st.zoom;
+ st.x=Math.min(0,Math.max(st.size-st.image.naturalWidth*scale,st.x));
+ st.y=Math.min(0,Math.max(st.size-st.image.naturalHeight*scale,st.y));
+ st.image.style.width=(st.image.naturalWidth*scale)+'px';st.image.style.height=(st.image.naturalHeight*scale)+'px';
+ st.image.style.left=st.x+'px';st.image.style.top=st.y+'px';
+ $('avatarCropZoom').value=st.zoom;
+}
+function startAvatarCrop(file){
+ const url=URL.createObjectURL(file),img=$('avatarCropImage'),stage=$('avatarCropStage');
+ img.onload=()=>{const size=stage.clientWidth,base=Math.max(size/img.naturalWidth,size/img.naturalHeight);avatarCropState={image:img,size,baseScale:base,zoom:1,x:(size-img.naturalWidth*base)/2,y:(size-img.naturalHeight*base)/2,startX:0,startY:0,pointer:false,sourceUrl:url};updateAvatarCrop();$('avatarCropModal').classList.add('open');};
+ img.onerror=()=>{$('profileEditorMessage').textContent='Не удалось открыть это изображение.';URL.revokeObjectURL(url);};img.src=url;
+}
+function cancelAvatarCrop(){ $('avatarCropModal').classList.remove('open');if(avatarCropState?.sourceUrl)URL.revokeObjectURL(avatarCropState.sourceUrl);avatarCropState=null;$('profileAvatarFile').value=''; }
+function applyAvatarCrop(){
+ const st=avatarCropState;if(!st)return;
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=768;const ctx=canvas.getContext('2d');
+ const scale=st.baseScale*st.zoom,ratio=768/st.size;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(st.image,(-st.x/scale),(-st.y/scale),st.size/scale,st.size/scale,0,0,768,768);
+ canvas.toBlob(blob=>{if(!blob){$('profileEditorMessage').textContent='Не удалось обработать фото.';return;}croppedAvatarBlob=blob;if(croppedAvatarUrl)URL.revokeObjectURL(croppedAvatarUrl);croppedAvatarUrl=URL.createObjectURL(blob);const p=$('profileEditAvatarPreview');p.textContent='';p.style.backgroundImage=`url("${croppedAvatarUrl}")`;p.style.backgroundSize='cover';p.style.backgroundPosition='center';$('avatarCropModal').classList.remove('open');if(st.sourceUrl)URL.revokeObjectURL(st.sourceUrl);avatarCropState=null;},'image/jpeg',0.94);
+}
+$('avatarCropZoom').addEventListener('input',e=>{if(!avatarCropState)return;const st=avatarCropState,old=st.zoom;st.zoom=Number(e.target.value);const factor=st.zoom/old,cx=st.size/2,cy=st.size/2;st.x=cx-(cx-st.x)*factor;st.y=cy-(cy-st.y)*factor;updateAvatarCrop();});
+$('avatarCropStage').addEventListener('pointerdown',e=>{if(!avatarCropState)return;const st=avatarCropState;st.pointer=true;st.startX=e.clientX;st.startY=e.clientY;st.originX=st.x;st.originY=st.y;$('avatarCropStage').setPointerCapture(e.pointerId);});
+$('avatarCropStage').addEventListener('pointermove',e=>{const st=avatarCropState;if(!st?.pointer)return;st.x=st.originX+e.clientX-st.startX;st.y=st.originY+e.clientY-st.startY;updateAvatarCrop();});
+$('avatarCropStage').addEventListener('pointerup',()=>{if(avatarCropState)avatarCropState.pointer=false;});$('avatarCropStage').addEventListener('pointercancel',()=>{if(avatarCropState)avatarCropState.pointer=false;});
+$('profileAvatarFile').addEventListener('change',()=>{const f=$('profileAvatarFile').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){$('profileEditorMessage').textContent='Выбери изображение.';return;}if(f.size>15*1024*1024){$('profileEditorMessage').textContent='Размер исходного фото — до 15 МБ.';return;}croppedAvatarBlob=null;startAvatarCrop(f);});
 async function saveProfileChanges(){
  if(!currentUser)return;
  const btn=$('profileEditorSave'),msg=$('profileEditorMessage');
@@ -782,9 +829,9 @@ async function saveProfileChanges(){
   const updates={display_name,username,bio};
   const file=$('profileAvatarFile').files?.[0];
   if(file){
-   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-   const path=`avatars/${currentUser.id}/${Date.now()}.${ext}`;
-   const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+   if(!croppedAvatarBlob)throw new Error('Сначала настрой и подтверди обрезку аватара.');
+   const path=`avatars/${currentUser.id}/${Date.now()}.jpg`;
+   const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,croppedAvatarBlob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
    if(uploadErr)throw uploadErr;
    const {data:publicData}=supabase.storage.from('gidra-media').getPublicUrl(path);
    updates.avatar_url=publicData.publicUrl;
@@ -799,7 +846,7 @@ async function saveProfileChanges(){
  }catch(e){msg.textContent=e.message||'Не удалось сохранить профиль.';}
  finally{btn.disabled=false;btn.textContent='Сохранить';}
 }
-window.refreshSettingsProfile=refreshSettingsProfile;window.openProfileEditor=openProfileEditor;window.closeProfileEditor=closeProfileEditor;window.saveProfileChanges=saveProfileChanges;
+window.refreshSettingsProfile=refreshSettingsProfile;window.openProfileEditor=openProfileEditor;window.closeProfileEditor=closeProfileEditor;window.saveProfileChanges=saveProfileChanges;window.cancelAvatarCrop=cancelAvatarCrop;window.applyAvatarCrop=applyAvatarCrop;
 
 // Inline HTML handlers cannot see functions declared inside type=module unless exposed on window.
 window.openPeerProfile=openPeerProfile;
