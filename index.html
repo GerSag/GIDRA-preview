@@ -664,7 +664,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
 const supabase = createClient('https://szexzddasdstanpnwdml.supabase.co','sb_publishable_o_ng3pLuiDhL551sRgkKlQ_YZHXqvLS'); window.gidraSupabase=supabase;
 const $ = id => document.getElementById(id);
 let currentUser=null, currentChatId=null, currentChatChannel=null, listChannel=null, chatCache=[], lastPresenceWrite=0, presenceTimer=null, currentBlockState=null, peerLastReadAt=null;
-window.gidraCallContext=()=>({userId:currentUser?.id||null,chatId:currentChatId||null,chat:chatCache.find(c=>c.id===currentChatId)||null});
+window.gidraCallContext=()=>({userId:currentUser?.id||null,chatId:currentChatId||null,chat:chatCache.find(c=>c.id===currentChatId)||null,chats:chatCache});
+window.gidraReloadMessages=async chatId=>{if(chatId===currentChatId)await loadMessages(chatId);};
 let profileReturnView='chats', conversationScrollY=0, viewingProfile=null, currentProfile=null;
 // GIDRA v13.18: message deletion lives in the module scope with currentUser/currentChatId.
 let pendingDeleteMessageId=null,pendingDeleteMessageMine=false;
@@ -703,7 +704,7 @@ async function loadRealChats(){
  try{
   const {data:members,error:me}=await supabase.from('chat_members').select('chat_id,last_read_at,cleared_at').eq('user_id',currentUser.id);
   if(me)throw me;
-  if(!members?.length){chatCache=[];renderChatList();subscribeToMyChats();return;}
+  if(!members?.length){chatCache=[];renderChatList();subscribeToMyChats();window.gidraCallRefreshChats?.();return;}
   const ids=members.map(x=>x.chat_id);
   const readByChat=Object.fromEntries(members.map(x=>[x.chat_id,x.last_read_at]));
   const clearedByChat=Object.fromEntries(members.map(x=>[x.chat_id,x.cleared_at]));
@@ -719,7 +720,7 @@ async function loadRealChats(){
   const profileById=Object.fromEntries(profiles.map(p=>[p.id,p]));
   const msgByChat={},unreadByChat={};(msgs||[]).forEach(m=>{const clearedAt=clearedByChat[m.chat_id];if(clearedAt&&new Date(m.created_at)<=new Date(clearedAt))return;if(!msgByChat[m.chat_id])msgByChat[m.chat_id]=m;const readAt=readByChat[m.chat_id];if(m.sender_id!==currentUser.id&&(!readAt||new Date(m.created_at)>new Date(readAt)))unreadByChat[m.chat_id]=(unreadByChat[m.chat_id]||0)+1;});
   chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?profileById[other.user_id]:null;const last=msgByChat[c.id]||null;const unreadCount=unreadByChat[c.id]||0;const unread=unreadCount>0;return {...c,person,last,peerLastReadAt:other?.last_read_at||null,unread,unreadCount,memberCount:(memberByChat[c.id]||[]).length};}).sort((a,b)=>new Date(b.last?.created_at||b.updated_at)-new Date(a.last?.created_at||a.updated_at));
-  renderChatList();subscribeToMyChats();
+  renderChatList();subscribeToMyChats();window.gidraCallRefreshChats?.();
  }catch(e){showChatError('Не удалось загрузить чаты: '+(e.message||'ошибка доступа'));}
 }
 function renderChatList(){
@@ -1515,38 +1516,42 @@ boot();
  const $=id=>document.getElementById(id);
  const client=()=>window.gidraSupabase||null;
  const ctx=()=>window.gidraCallContext?.()||{};
- let channel=null,channelChatId=null,pc=null,localStream=null,activeCall=null,pendingIce=[],muted=false,subscribed=false;
+ const channels=new Map();
+ let pc=null,localStream=null,activeCall=null,pendingIce=[],muted=false;
  const overlay=$('gidraCallOverlay'),audio=$('gidraCallAudio');
+ const chatFor=id=>(ctx().chats||[]).find(c=>c.id===id)||((ctx().chat?.id===id)?ctx().chat:null);
+ const nameFor=id=>{const c=chatFor(id);return c?.person?.display_name||c?.person?.username||'Собеседник';};
  const show=(name,status,mode='incoming')=>{ $('gidraCallName').textContent=name||'Собеседник';$('gidraCallStatus').textContent=status||'';overlay.classList.add('open');$('gidraCallAccept').hidden=mode!=='incoming';$('gidraCallReject').hidden=mode!=='incoming';$('gidraCallMute').hidden=mode!=='active';$('gidraCallHangup').hidden=mode==='incoming';};
  const hide=()=>overlay.classList.remove('open');
- const chatName=()=>{const c=ctx().chat;return c?.person?.display_name||c?.person?.username||'Собеседник';};
  const setStatus=t=>{if($('gidraCallStatus'))$('gidraCallStatus').textContent=t;};
- const send=async(type,data={})=>{if(!channel||!subscribed)throw new Error('Нет соединения с сервером звонков');const res=await channel.send({type:'broadcast',event:'gidra-call',payload:{type,from:ctx().userId,chatId:channelChatId,...data}});if(res!=='ok')throw new Error('Не удалось отправить сигнал звонка');};
- async function ensureChannel(chatId){if(channel&&channelChatId===chatId&&subscribed)return;if(channel){await client()?.removeChannel(channel);channel=null;subscribed=false;}channelChatId=chatId;const sb=client();if(!sb)throw new Error('GIDRA ещё подключается');channel=sb.channel('gidra-call:'+chatId,{config:{private:true}}).on('broadcast',{event:'gidra-call'},({payload})=>onSignal(payload));await new Promise((resolve,reject)=>{let settled=false;channel.subscribe(status=>{if(status==='SUBSCRIBED'&&!settled){settled=true;subscribed=true;resolve();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){if(!settled){settled=true;reject(new Error('Не удалось подключиться к каналу звонков: '+status));}}});setTimeout(()=>{if(!settled){settled=true;reject(new Error('Тайм-аут подключения звонков'));}},12000);});}
+ const send=async(type,data={})=>{const chatId=data.chatId||activeCall?.chatId;const ch=channels.get(chatId);if(!ch?.ready)throw new Error('Нет соединения с каналом звонков');const res=await ch.channel.send({type:'broadcast',event:'gidra-call',payload:{type,from:ctx().userId,chatId,...data}});if(res!=='ok')throw new Error('Не удалось отправить сигнал звонка');};
+ async function ensureChannel(chatId){if(!chatId)return;const existing=channels.get(chatId);if(existing?.ready)return;if(existing?.promise)return existing.promise;const sb=client();if(!sb)throw new Error('GIDRA ещё подключается');const entry={channel:null,ready:false,promise:null};channels.set(chatId,entry);entry.promise=(async()=>{try{if(sb.realtime?.setAuth)await sb.realtime.setAuth();const ch=sb.channel('gidra-call:'+chatId,{config:{private:true}}).on('broadcast',{event:'gidra-call'},({payload})=>onSignal(payload));entry.channel=ch;await new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('Тайм-аут подключения канала звонков'));}},15000);ch.subscribe((status,err)=>{if(status==='SUBSCRIBED'&&!settled){settled=true;clearTimeout(timer);entry.ready=true;resolve();}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&!settled){settled=true;clearTimeout(timer);reject(err||new Error('Канал звонков: '+status));}});});}catch(e){channels.delete(chatId);throw e;}})();return entry.promise;}
+ async function refreshChannels(){const c=ctx();if(!c.userId)return;const chats=(c.chats||[]).filter(x=>x.type==='direct'&&x.person?.id);await Promise.allSettled(chats.map(x=>ensureChannel(x.id)));}
  async function getPeerConnection(){pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});pc.onicecandidate=e=>{if(e.candidate)send('ice',{candidate:e.candidate.toJSON()}).catch(err=>console.warn('GIDRA call ICE:',err.message));};pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{});};pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;if(st==='connected')setStatus('На связи');else if(st==='connecting')setStatus('Соединяем…');else if(st==='disconnected')setStatus('Связь прервалась, пытаемся восстановить…');else if(st==='failed'){setStatus('Не удалось соединиться. Попробуй ещё раз.');setTimeout(()=>cleanup(false),1800);}else if(st==='closed')setStatus('Звонок завершён');};return pc;}
  async function applyPendingIce(){if(!pc?.remoteDescription)return;const q=pendingIce.splice(0);for(const c of q){try{await pc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('GIDRA ICE candidate:',e.message);}}}
- async function onSignal(p){if(!p||p.chatId!==channelChatId||p.from===ctx().userId)return;
+ async function addCallLog(chatId,text){try{const userId=ctx().userId;if(!userId||!chatId)return;const {error}=await client().from('messages').insert({chat_id:chatId,sender_id:userId,body:text});if(error)throw error;if(ctx().chatId===chatId)window.gidraReloadMessages?.(chatId); }catch(e){console.warn('GIDRA call log:',e.message);}}
+ async function onSignal(p){if(!p||p.from===ctx().userId||!p.chatId||p.to!==ctx().userId)return;
   if(p.type==='invite'){
-   if(activeCall){send('busy',{to:p.from,callId:p.callId}).catch(()=>{});return;}
-   const c=ctx();if(c.chat?.type!=='direct')return;
-   activeCall={role:'callee',callId:p.callId,peerId:p.from,offer:p.offer};show(chatName(),'Входящий голосовой вызов','incoming');return;
+   if(activeCall){const old=activeCall;activeCall={...old,chatId:p.chatId};send('busy',{to:p.from,callId:p.callId,chatId:p.chatId}).catch(()=>{});activeCall=old;return;}
+   const chat=chatFor(p.chatId);if(!chat||chat.type!=='direct'||chat.person?.id!==p.from)return;
+   activeCall={role:'callee',callId:p.callId,peerId:p.from,chatId:p.chatId,offer:p.offer};show(nameFor(p.chatId),'Входящий голосовой вызов','incoming');return;
   }
-  if(!activeCall||p.callId!==activeCall.callId||p.from!==activeCall.peerId)return;
+  if(!activeCall||p.callId!==activeCall.callId||p.from!==activeCall.peerId||p.chatId!==activeCall.chatId)return;
   if(p.type==='answer'&&activeCall.role==='caller'){await pc.setRemoteDescription(new RTCSessionDescription(p.answer));await applyPendingIce();setStatus('Соединяем…');}
-  else if(p.type==='ice'){if(pc?.remoteDescription){try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.warn('GIDRA ICE:',e.message);}}else pendingIce.push(p.candidate);}
-  else if(p.type==='reject'||p.type==='busy'){setStatus(p.type==='busy'?'Собеседник уже разговаривает':'Вызов отклонён');setTimeout(()=>cleanup(false),1300);}
-  else if(p.type==='end'){setStatus('Собеседник завершил звонок');setTimeout(()=>cleanup(false),900);}
+  else if(p.type==='ice'){if(pc?.remoteDescription){try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.warn('GIDRA ICE candidate:',e.message);}}else pendingIce.push(p.candidate);}
+  else if(p.type==='reject'||p.type==='busy'){setStatus(p.type==='busy'?'Собеседник уже разговаривает':'Вызов отклонён');if(activeCall.role==='caller')addCallLog(activeCall.chatId,p.type==='busy'?'☎ Не удалось дозвониться: собеседник занят':'☎ Пропущенный вызов');setTimeout(()=>cleanup(false),1300);}
+  else if(p.type==='end'){setStatus('Собеседник завершил звонок');if(activeCall.role==='caller')addCallLog(activeCall.chatId,'☎ Голосовой вызов завершён');setTimeout(()=>cleanup(false),900);}
  }
  async function start(){const c=ctx();if(!c.userId||!c.chatId||c.chat?.type!=='direct'){window.toast?.('Голосовые звонки доступны в личных диалогах');return;}if(activeCall){window.toast?.('Сначала заверши текущий звонок');return;}
-  try{await ensureChannel(c.chatId);activeCall={role:'caller',callId:crypto.randomUUID(),peerId:c.chat.person?.id||null};if(!activeCall.peerId)throw new Error('Не удалось определить собеседника');show(chatName(),'Запрашиваем доступ к микрофону…','active');localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});const conn=await getPeerConnection();localStream.getTracks().forEach(t=>conn.addTrack(t,localStream));const offer=await conn.createOffer();await conn.setLocalDescription(offer);await send('invite',{to:activeCall.peerId,callId:activeCall.callId,offer:conn.localDescription.toJSON()});setStatus('Вызов… ожидаем ответа');
+  try{await ensureChannel(c.chatId);activeCall={role:'caller',callId:crypto.randomUUID(),peerId:c.chat.person?.id||null,chatId:c.chatId};if(!activeCall.peerId)throw new Error('Не удалось определить собеседника');show(nameFor(c.chatId),'Запрашиваем доступ к микрофону…','active');localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});const conn=await getPeerConnection();localStream.getTracks().forEach(t=>conn.addTrack(t,localStream));const offer=await conn.createOffer();await conn.setLocalDescription(offer);await send('invite',{to:activeCall.peerId,callId:activeCall.callId,chatId:activeCall.chatId,offer:conn.localDescription.toJSON()});setStatus('Вызов… ожидаем ответа');
   }catch(e){window.toast?.('Не удалось начать звонок: '+(e.message||e));cleanup(false);}}
- async function accept(){if(!activeCall||activeCall.role!=='callee')return;try{const c=ctx();await ensureChannel(c.chatId);show(chatName(),'Подключаем микрофон…','active');localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});const conn=await getPeerConnection();localStream.getTracks().forEach(t=>conn.addTrack(t,localStream));await conn.setRemoteDescription(new RTCSessionDescription(activeCall.offer));await applyPendingIce();const answer=await conn.createAnswer();await conn.setLocalDescription(answer);await send('answer',{to:activeCall.peerId,callId:activeCall.callId,answer:conn.localDescription.toJSON()});setStatus('Соединяем…');}catch(e){window.toast?.('Не удалось принять звонок: '+(e.message||e));cleanup(true);}}
- async function reject(){if(activeCall){try{await send('reject',{to:activeCall.peerId,callId:activeCall.callId});}catch(_){}}cleanup(false);}
- async function end(){if(activeCall){try{await send('end',{to:activeCall.peerId,callId:activeCall.callId});}catch(_){}}cleanup(false);}
- function cleanup(notify){if(notify&&activeCall)send('end',{to:activeCall.peerId,callId:activeCall.callId}).catch(()=>{});if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}audio.srcObject=null;activeCall=null;pendingIce=[];muted=false;hide();}
+ async function accept(){if(!activeCall||activeCall.role!=='callee')return;try{await ensureChannel(activeCall.chatId);show(nameFor(activeCall.chatId),'Подключаем микрофон…','active');localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});const conn=await getPeerConnection();localStream.getTracks().forEach(t=>conn.addTrack(t,localStream));await conn.setRemoteDescription(new RTCSessionDescription(activeCall.offer));await applyPendingIce();const answer=await conn.createAnswer();await conn.setLocalDescription(answer);await send('answer',{to:activeCall.peerId,callId:activeCall.callId,chatId:activeCall.chatId,answer:conn.localDescription.toJSON()});setStatus('Соединяем…');}catch(e){window.toast?.('Не удалось принять звонок: '+(e.message||e));cleanup(true);}}
+ async function reject(){if(activeCall){const a=activeCall;try{await send('reject',{to:a.peerId,callId:a.callId,chatId:a.chatId});}catch(_){}}cleanup(false);}
+ async function end(){if(activeCall){const a=activeCall;try{await send('end',{to:a.peerId,callId:a.callId,chatId:a.chatId});}catch(_){}if(a.role==='caller')addCallLog(a.chatId,'☎ Голосовой вызов завершён');}cleanup(false);}
+ function cleanup(notify){if(notify&&activeCall){const a=activeCall;send('end',{to:a.peerId,callId:a.callId,chatId:a.chatId}).catch(()=>{});}if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close();pc=null;}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}audio.srcObject=null;activeCall=null;pendingIce=[];muted=false;hide();}
  function toggleMute(){if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);$('gidraCallMute').innerHTML=muted?'<span>🔇</span>Включить':'<span>🎙</span>Микрофон';}
- window.gidraCallChatChanged=chatId=>{const c=ctx();if(c.chat?.type!=='direct'||!chatId)return;ensureChannel(chatId).catch(e=>console.warn('GIDRA call channel:',e.message));};
+ window.gidraCallRefreshChats=refreshChannels;window.gidraCallChatChanged=async chatId=>{const c=ctx();if(c.chat?.type==='direct'&&chatId)try{await ensureChannel(chatId);}catch(e){console.warn('GIDRA call channel:',e.message);}};
  window.gidraStartAudioCall=start;window.gidraAcceptAudioCall=accept;window.gidraRejectAudioCall=reject;window.gidraEndAudioCall=end;window.gidraToggleCallMute=toggleMute;
- window.addEventListener('beforeunload',()=>cleanup(false));
+ window.addEventListener('beforeunload',()=>{for(const x of channels.values())if(x.channel)client()?.removeChannel(x.channel);cleanup(false);});
 })();
 </script>
