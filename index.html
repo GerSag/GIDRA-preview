@@ -626,6 +626,8 @@ async function renderMediaAttachment(container,meta){
 const GIDRA_REACTION_SET=['👍','❤️','😂','😮','😢'];
 function reactionRowFor(messageId){
  const row=document.createElement('div');row.className='msg-reactions';row.dataset.reactionRow=messageId;
+ // Render the add-reaction control immediately; do not hide the whole row while Supabase loads.
+ drawReactionRow(row,[]);
  return row;
 }
 function drawReactionRow(row,items){
