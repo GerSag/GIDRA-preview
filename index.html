@@ -267,6 +267,17 @@ html:has(body.chat-open){overflow:hidden;}
 .gidra-search-panel{width:min(100%,560px);max-height:calc(100dvh - 40px);background:#121019;border:1px solid #34283f;border-radius:20px;padding:17px;display:flex;flex-direction:column;gap:13px;box-shadow:0 20px 70px #000b}
 .gidra-search-head{display:flex;align-items:center;justify-content:space-between;color:#f5efff;font-weight:800;letter-spacing:.08em}.gidra-search-close{border:0;background:#292332;color:#fff;border-radius:10px;width:36px;height:36px;font-size:22px}
 .gidra-search-field{display:flex;align-items:center;gap:9px;background:#09080e;border:1px solid #49345d;border-radius:13px;padding:0 13px}.gidra-search-field input{width:100%;height:48px;background:none;border:0;outline:0;color:white;font-size:16px}.gidra-search-results{overflow:auto;min-height:80px;max-height:60dvh;display:flex;flex-direction:column;gap:8px}.gidra-search-result{border:1px solid #2c2635;background:#191520;border-radius:12px;padding:12px;text-align:left;color:#eee;display:flex;flex-direction:column;gap:5px}.gidra-search-result strong{color:#d7b4ff;font-size:13px}.gidra-search-result span{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.gidra-search-result small{color:#8f8799}.gidra-search-empty{color:#9e96a9;text-align:center;padding:22px 8px;font-size:14px}
+
+/* v13.39 profile editor */
+.profile-edit-btn{display:none;margin:0 0 14px;width:100%;padding:13px;border:1px solid #79539b;border-radius:12px;background:linear-gradient(100deg,#291b39,#17111f);color:#e8d5fa;font-weight:700}
+.profile-editor{display:none;position:fixed;inset:0;z-index:190;background:#050408d9;backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.profile-editor.open{display:flex}
+.profile-editor-card{width:min(100%,460px);max-height:88vh;overflow-y:auto;border:1px solid #62477a;border-radius:20px;background:linear-gradient(155deg,#21182c,#100e16 72%);padding:17px;box-shadow:0 18px 60px #000b}
+.profile-editor-card h2{font-size:19px;margin:2px 0 5px}.profile-editor-card .sub{font-size:11px;color:#9588a3;margin-bottom:16px}
+.profile-field{display:block;margin:12px 0}.profile-field span{display:block;color:#a99bb8;font-size:10px;letter-spacing:1px;margin-bottom:7px}.profile-field input,.profile-field textarea{width:100%;border:1px solid #443650;border-radius:11px;background:#0d0b12;color:#f3eafa;padding:12px;font:inherit;font-size:14px;outline:none}.profile-field textarea{min-height:84px;resize:vertical}.profile-field input:focus,.profile-field textarea:focus{border-color:#a477d0;box-shadow:0 0 0 2px #a477d022}
+.profile-avatar-pick{display:flex;align-items:center;gap:12px;margin:5px 0 14px}.profile-avatar-pick .profile-avatar{width:58px;height:58px;overflow:hidden}.profile-avatar-pick button{border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:9px;padding:9px 11px;font-size:11px}
+.profile-editor-actions{display:flex;gap:9px;margin-top:16px}.profile-editor-actions button{flex:1;padding:12px;border-radius:11px;border:1px solid #4b3b5d;background:#17121e;color:#d9c5eb}.profile-editor-actions .primary{background:linear-gradient(110deg,#704493,#39224f);border-color:#986bc0;color:white;font-weight:750}.profile-editor-message{min-height:16px;color:#f0a3b2;font-size:11px;margin-top:8px}
+
 </style>
 <style id="gidra-v13-30-locked-voice-layout">
 /* v13.30: keep locked recording controls in a clean vertical layout on phones */
@@ -333,7 +344,7 @@ html:has(body.chat-open){overflow:hidden;}
 <button class="menu-action" onclick="chatMenuAction('Удалить переписку')"><span class="menu-icon">☒</span><span>Удалить переписку</span></button>
 <button class="menu-action danger" id="blockMenuAction" onclick="chatMenuAction('Заблокировать')"><span class="menu-icon">✋</span><span id="blockMenuLabel">Заблокировать</span></button>
 </div></div><div id="pinnedBanner" class="pinned-banner" hidden role="button" tabindex="0" aria-label="Перейти к закреплённому сообщению" onclick="window.goToPinnedMessage?.()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.goToPinnedMessage?.()}"><div class="pinned-banner-mark"></div><div class="pinned-banner-copy"><strong>Закреплённое сообщение</strong><span id="pinnedBannerText"></span></div><button type="button" class="pinned-banner-close" aria-label="Скрыть закреплённое сообщение" onclick="event.stopPropagation();window.dismissPinnedBanner?.()">×</button></div><div id="messages"><div class="placeholder">Загружаем переписку…</div></div><div id="blockNotice" class="block-notice" hidden>ЗАБЛОКИРОВАН</div><div class="reply-preview" id="replyPreview"><button type="button" onclick="cancelReply()">×</button><span id="replyPreviewText"></span></div><div id="gidraLivePanel" class="gidra-live-panel"><div id="gidraLiveVideoWrap" class="gidra-live-video-wrap" hidden><video id="gidraLiveVideo" autoplay muted playsinline></video></div><div class="gidra-live-copy"><div class="gidra-live-top"><span class="gidra-live-dot"></span><span id="gidraLiveTitle">Запись голосового</span><span id="gidraLiveTime" class="gidra-live-time">0:00</span></div><div id="gidraLiveWave" class="gidra-wave"></div><div class="gidra-live-hint">Отпусти кнопку записи, чтобы отправить</div></div><div class="gidra-live-actions"><button type="button" id="gidraFlipCamera" class="gidra-flip-camera" aria-label="Переключить камеру" title="Переключить камеру" hidden>↻</button></div><div id="gidraLockBadge" class="gidra-lock-badge" hidden>🔒 Запись закреплена</div><div id="gidraLockedControls" class="gidra-locked-controls" hidden><button type="button" class="gidra-lock-cancel" onclick="cancelLockedGidraRecording(event)">Отмена</button><button type="button" class="gidra-lock-send" onclick="sendLockedGidraRecording(event)">➤ Отправить</button></div></div><div class="composer"><button type="button" class="attach-trigger" aria-label="Прикрепить фото, видео или файл" onclick="openMediaPicker()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 12.5 6.7-6.7a4 4 0 0 1 5.7 5.7l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2"/><path d="m7.1 13.9 7.8-7.8"/></svg></button><button type="button" class="record-trigger unified-record-trigger" id="unifiedRecordBtn" aria-label="Нажми для переключения микрофон/камера, удерживай для записи" onpointerdown="beginUnifiedRecordPress(event)" oncontextmenu="return false"><span id="unifiedRecordIcon">🎙</span></button><input id="message" placeholder="Написать сообщение…" onkeydown="if(event.key==='Enter')sendMessage()"><button class="send" onclick="sendMessage()">➤</button></div><input id="galleryInput" type="file" accept="image/*,video/*" multiple hidden onchange="handleMediaSelection(event,'gallery')"><input id="filesInput" type="file" accept=".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rtf,image/*,video/*" multiple hidden onchange="handleMediaSelection(event,'file')"></section>
-<section id="profileView" class="view profile-screen"><button class="back" id="profileBack" onclick="closeProfileView()">← Назад</button><div class="heading"><div><h1 id="profileScreenHeading">Профиль</h1><div class="hint">GIDRA / PERSONAL SPACE</div></div></div><div class="profile-card"><div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div><div class="profile-main"><div class="profile-avatar" id="viewProfileAvatar">G<span class="online-ring" id="viewProfileRing"></span></div><div class="profile-details"><div class="profile-name" id="viewProfileName">Пользователь</div><div class="profile-tag" id="viewProfileTag">@username</div><div class="profile-bio" id="viewProfileBio">Описание пока не добавлено</div></div></div><div class="profile-status-line" id="viewProfileStatus">● Статус неизвестен</div><div class="profile-info-row"><div class="profile-info-label">НИКНЕЙМ</div><div class="profile-info-value" id="viewProfileUsername">—</div></div><div class="profile-info-row"><div class="profile-info-label">О СЕБЕ</div><div class="profile-info-value" id="viewProfileAbout">Описание пока не добавлено</div></div></div></section>
+<section id="profileView" class="view profile-screen"><button class="back" id="profileBack" onclick="closeProfileView()">← Назад</button><div class="heading"><div><h1 id="profileScreenHeading">Профиль</h1><div class="hint">GIDRA / PERSONAL SPACE</div></div></div><div class="profile-card"><div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div><div class="profile-main"><div class="profile-avatar" id="viewProfileAvatar">G<span class="online-ring" id="viewProfileRing"></span></div><div class="profile-details"><div class="profile-name" id="viewProfileName">Пользователь</div><div class="profile-tag" id="viewProfileTag">@username</div><div class="profile-bio" id="viewProfileBio">Описание пока не добавлено</div></div></div><div class="profile-status-line" id="viewProfileStatus">● Статус неизвестен</div><div class="profile-info-row"><div class="profile-info-label">НИКНЕЙМ</div><div class="profile-info-value" id="viewProfileUsername">—</div></div><div class="profile-info-row"><div class="profile-info-label">О СЕБЕ</div><div class="profile-info-value" id="viewProfileAbout">Описание пока не добавлено</div></div></div><button class="profile-edit-btn" id="profileEditOpen" onclick="openProfileEditor()">✦ Изменить профиль</button></section>
 <section id="calls" class="view"><div class="heading"><div><h1>Звонки</h1><div class="hint">ИСТОРИЯ ВЫЗОВОВ</div></div></div><div class="placeholder">Здесь появятся аудио- и видеозвонки GIDRA.</div></section>
 <section id="contacts" class="view"><div class="heading"><div><h1>Контакты</h1><div class="hint">ТВОИ ЛЮДИ</div></div></div><div class="placeholder">Список контактов появится после подключения аккаунтов.</div></section>
 
@@ -390,6 +401,17 @@ html:has(body.chat-open){overflow:hidden;}
 <div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 </section>
 </main>
+<div class="profile-editor" id="profileEditor" role="dialog" aria-modal="true" aria-labelledby="profileEditorTitle">
+ <div class="profile-editor-card">
+  <h2 id="profileEditorTitle">Редактировать профиль</h2><div class="sub">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div>
+  <div class="profile-avatar-pick"><div class="profile-avatar" id="profileEditAvatarPreview">G</div><div><button type="button" onclick="document.getElementById('profileAvatarFile').click()">Изменить аватар</button><input id="profileAvatarFile" type="file" accept="image/*" hidden></div></div>
+  <label class="profile-field"><span>ИМЯ</span><input id="profileEditName" maxlength="40" placeholder="Как тебя зовут"></label>
+  <label class="profile-field"><span>НИКНЕЙМ</span><input id="profileEditUsername" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="username"></label>
+  <label class="profile-field"><span>О СЕБЕ</span><textarea id="profileEditBio" maxlength="180" placeholder="Пару слов о себе…"></textarea></label>
+  <div class="profile-editor-message" id="profileEditorMessage"></div>
+  <div class="profile-editor-actions"><button type="button" onclick="closeProfileEditor()">Отмена</button><button type="button" class="primary" id="profileEditorSave" onclick="saveProfileChanges()">Сохранить</button></div>
+ </div>
+</div>
 <nav><button class="active" onclick="navigate('chats',this)"><span class="navicon">▤</span>Чаты</button><button onclick="navigate('calls',this)"><span class="navicon">◉</span>Звонки</button><button onclick="navigate('contacts',this)"><span class="navicon">♙</span>Контакты</button><button onclick="navigate('settings',this)"><span class="navicon">⚙</span>Настройки</button></nav>
 <div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="Пример: name_name" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
 <div class="context" id="contextMenu" role="menu" aria-label="Действия с сообщением">
@@ -530,7 +552,7 @@ async function loadRealChats(){
   ]);
   if(ce)throw ce;if(me2)throw me2;if(am)throw am;
   const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==currentUser.id).map(x=>x.user_id))];
-  let profiles=[];if(otherIds.length){const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url,last_seen_at').in('id',otherIds);if(error)throw error;profiles=data||[];}
+  let profiles=[];if(otherIds.length){const {data,error}=await supabase.from('profiles').select('id,username,display_name,avatar_url,last_seen_at,bio').in('id',otherIds);if(error)throw error;profiles=data||[];}
   const memberByChat={};(allMembers||[]).forEach(m=>(memberByChat[m.chat_id]??=[]).push(m));
   const profileById=Object.fromEntries(profiles.map(p=>[p.id,p]));
   const msgByChat={},unreadByChat={};(msgs||[]).forEach(m=>{const clearedAt=clearedByChat[m.chat_id];if(clearedAt&&new Date(m.created_at)<=new Date(clearedAt))return;if(!msgByChat[m.chat_id])msgByChat[m.chat_id]=m;const readAt=readByChat[m.chat_id];if(m.sender_id!==currentUser.id&&(!readAt||new Date(m.created_at)>new Date(readAt)))unreadByChat[m.chat_id]=(unreadByChat[m.chat_id]||0)+1;});
@@ -711,6 +733,7 @@ function openProfileScreen(profile,isOwn=false){
  const initial=(display.trim()[0]||'G').toUpperCase();
  const presence=getPresence(profile?.last_seen_at);
  $('profileScreenHeading').textContent=isOwn?'Мой профиль':'Профиль';
+ const editControl=$('profileEditOpen');if(editControl)editControl.style.display=isOwn?'block':'none';
  $('viewProfileName').textContent=display;
  $('viewProfileTag').textContent='@'+username;
  $('viewProfileAvatar').textContent=profile?.avatar_url?'':initial;$('viewProfileAvatar').style.backgroundImage=profile?.avatar_url?`url("${String(profile.avatar_url).replace(/["\\]/g,'')}")`:'';
@@ -726,6 +749,50 @@ function openProfileScreen(profile,isOwn=false){
 function openPeerProfile(){const c=chatCache.find(x=>x.id===currentChatId);if(!c||c.type==='group'){toast('Профиль группы добавим отдельно');return;}openProfileScreen(c.person||{});}
 function openOwnProfile(){const p={...(currentProfile||{}),...(currentUser?.user_metadata||{})};openProfileScreen({...p,username:p.username||currentUser?.email?.split('@')[0]||'user',display_name:p.display_name||p.username||'Мой профиль',last_seen_at:new Date().toISOString()},true);}
 function closeProfileView(){showView(profileReturnView||'chats');if(profileReturnView==='conversation'){requestAnimationFrame(()=>$('messages').scrollTop=conversationScrollY);}}
+function openProfileEditor(){
+ if(!currentUser)return;
+ const p=currentProfile||{};
+ $('profileEditName').value=p.display_name||p.username||'';
+ $('profileEditUsername').value=p.username||'';
+ $('profileEditBio').value=p.bio||'';
+ const preview=$('profileEditAvatarPreview');preview.textContent=p.avatar_url?'':(p.display_name||p.username||'G').trim()[0].toUpperCase();preview.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';
+ $('profileAvatarFile').value='';$('profileEditorMessage').textContent='';$('profileEditor').classList.add('open');
+}
+function closeProfileEditor(){$('profileEditor').classList.remove('open');}
+$('profileAvatarFile').addEventListener('change',()=>{const f=$('profileAvatarFile').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){ $('profileEditorMessage').textContent='Выбери изображение.';return;}if(f.size>5*1024*1024){$('profileEditorMessage').textContent='Размер аватара — до 5 МБ.';return;}const url=URL.createObjectURL(f);const p=$('profileEditAvatarPreview');p.textContent='';p.style.backgroundImage=`url("${url}")`;});
+async function saveProfileChanges(){
+ if(!currentUser)return;
+ const btn=$('profileEditorSave'),msg=$('profileEditorMessage');
+ const display_name=$('profileEditName').value.trim().replace(/[\\r\\n]+/g,' ').slice(0,40);
+ const username=$('profileEditUsername').value.trim().replace(/^@/,'').toLowerCase();
+ const bio=$('profileEditBio').value.trim().slice(0,180);
+ if(!display_name){msg.textContent='Укажи имя.';return;}
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){msg.textContent='Ник: 3–24 символа, латиница, цифры и _. ';return;}
+ btn.disabled=true;btn.textContent='Сохраняем…';msg.textContent='';
+ try{
+  const {data:duplicate,error:dupErr}=await supabase.from('profiles').select('id').eq('username',username).neq('id',currentUser.id).maybeSingle();
+  if(dupErr)throw dupErr;if(duplicate)throw new Error('Этот никнейм уже занят.');
+  const updates={display_name,username,bio};
+  const file=$('profileAvatarFile').files?.[0];
+  if(file){
+   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const path=`avatars/${currentUser.id}/${Date.now()}.${ext}`;
+   const {error:uploadErr}=await supabase.storage.from('gidra-media').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+   if(uploadErr)throw uploadErr;
+   const {data:publicData}=supabase.storage.from('gidra-media').getPublicUrl(path);
+   updates.avatar_url=publicData.publicUrl;
+  }
+  const {data:saved,error}=await supabase.from('profiles').update(updates).eq('id',currentUser.id).select('id,username,display_name,avatar_url,last_seen_at,bio').single();
+  if(error)throw error;
+  currentProfile={...(currentProfile||{}),...saved};chatCache=chatCache.map(c=>c.person?.id===currentUser.id?{...c,person:{...c.person,...saved}}:c);
+  $('userLabel').textContent=(saved.display_name||saved.username)+' · '+(currentUser.email||'');
+  document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=(saved.display_name||saved.username||'G').slice(0,1).toUpperCase());
+  openProfileScreen({...saved,last_seen_at:new Date().toISOString()},true);
+  closeProfileEditor();toast('Профиль сохранён');
+ }catch(e){msg.textContent=e.message||'Не удалось сохранить профиль.';}
+ finally{btn.disabled=false;btn.textContent='Сохранить';}
+}
+window.openProfileEditor=openProfileEditor;window.closeProfileEditor=closeProfileEditor;window.saveProfileChanges=saveProfileChanges;
 
 // Inline HTML handlers cannot see functions declared inside type=module unless exposed on window.
 window.openPeerProfile=openPeerProfile;
@@ -941,16 +1008,16 @@ async function ensureProfile(user){
  const fallbackUsername=(meta.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,24);
  const fallback={id:user.id,username:fallbackUsername.length>=3?fallbackUsername:'user_'+user.id.slice(0,6),display_name:fallbackName};
  try{
-  const {data:existing,error:readError}=await supabase.from('profiles').select('id,username,display_name').eq('id',user.id).maybeSingle();
+  const {data:existing,error:readError}=await supabase.from('profiles').select('id,username,display_name,avatar_url,last_seen_at,bio').eq('id',user.id).maybeSingle();
   if(!readError&&existing)return existing;
   if(readError)console.warn('GIDRA profile read:',readError.message);
   let username=fallback.username;
-  const {data:created,error:createError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name').single();
+  const {data:created,error:createError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name,avatar_url,last_seen_at,bio').single();
   if(!createError&&created)return created;
   console.warn('GIDRA profile create:',createError?.message||'unknown');
   // If the preferred username is already taken, try a stable unique fallback.
   username=('u_'+user.id.replace(/-/g,'').slice(0,18)).slice(0,24);
-  const {data:retry,error:retryError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name').single();
+  const {data:retry,error:retryError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name,avatar_url,last_seen_at,bio').single();
   if(!retryError&&retry)return retry;
   console.warn('GIDRA profile retry:',retryError?.message||'unknown');
  }catch(e){console.warn('GIDRA profile fallback:',e?.message||e);}
