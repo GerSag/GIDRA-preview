@@ -626,7 +626,6 @@ async function renderMediaAttachment(container,meta){
 const GIDRA_REACTION_SET=['👍','❤️','😂','😮','😢'];
 function reactionRowFor(messageId){
  const row=document.createElement('div');row.className='msg-reactions';row.dataset.reactionRow=messageId;
- // Render the add-reaction control immediately; do not hide the whole row while Supabase loads.
  drawReactionRow(row,[]);
  return row;
 }
@@ -636,31 +635,35 @@ function drawReactionRow(row,items){
  (items||[]).forEach(x=>{const key=x.emoji;const v=counts.get(key)||{count:0,mine:false};v.count++;if(x.user_id===currentUser?.id)v.mine=true;counts.set(key,v);});
  GIDRA_REACTION_SET.forEach(emoji=>{
   const v=counts.get(emoji);if(!v)return;
-  const b=document.createElement('button');b.type='button';b.className='msg-reaction'+(v.mine?' active':'');b.innerHTML='<span></span><span class="reaction-count"></span>';b.children[0].textContent=emoji;b.children[1].textContent=String(v.count);b.setAttribute('aria-label',emoji+' '+v.count);b.addEventListener('click',()=>toggleMessageReaction(row.dataset.reactionRow,emoji));row.append(b);
+  const b=document.createElement('button');b.type='button';b.className='msg-reaction'+(v.mine?' active':'');b.innerHTML='<span></span><span class="reaction-count"></span>';b.children[0].textContent=emoji;b.children[1].textContent=String(v.count);b.setAttribute('aria-label',emoji+' '+v.count);
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMessageReaction(row.dataset.reactionRow,emoji);});row.append(b);
  });
  const add=document.createElement('button');add.type='button';add.className='msg-reaction';add.textContent='＋';add.setAttribute('aria-label','Добавить реакцию');
- add.addEventListener('click',()=>{const old=row.querySelector('.msg-reaction-picker');if(old){old.remove();return;}const picker=document.createElement('div');picker.className='msg-reaction-picker';GIDRA_REACTION_SET.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.addEventListener('click',()=>toggleMessageReaction(row.dataset.reactionRow,emoji));picker.append(b);});row.append(picker);});
+ add.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const old=row.querySelector('.msg-reaction-picker');if(old){old.remove();return;}const picker=document.createElement('div');picker.className='msg-reaction-picker';GIDRA_REACTION_SET.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить '+emoji);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMessageReaction(row.dataset.reactionRow,emoji);});picker.append(b);});row.append(picker);});
  row.append(add);
 }
 async function refreshMessageReactions(messageId){
  const row=document.querySelector('[data-reaction-row="'+messageId+'"]');if(!row||!currentUser)return;
  try{const {data,error}=await supabase.from('message_reactions').select('user_id,emoji').eq('message_id',messageId);if(error)throw error;drawReactionRow(row,data||[]);}
- catch(e){console.warn('GIDRA reactions:',e.message||e);}
+ catch(e){console.warn('GIDRA reactions:',e);toast('Не удалось загрузить реакции: '+(e.message||'ошибка'));}
 }
 async function toggleMessageReaction(messageId,emoji){
- if(!currentUser||!currentChatId||currentBlockState)return;
+ if(!currentUser){toast('Нужно войти в аккаунт');return;}
+ if(!currentChatId){toast('Не выбран диалог');return;}
+ if(currentBlockState){toast('В заблокированной переписке реакции недоступны');return;}
+ const row=document.querySelector('[data-reaction-row="'+messageId+'"]');
+ const buttons=row?row.querySelectorAll('button'):[];buttons.forEach(b=>b.disabled=true);
  try{
   const {data:existing,error:readError}=await supabase.from('message_reactions').select('emoji').eq('message_id',messageId).eq('user_id',currentUser.id).maybeSingle();
   if(readError)throw readError;
   if(existing?.emoji===emoji){
    const {error}=await supabase.from('message_reactions').delete().eq('message_id',messageId).eq('user_id',currentUser.id);if(error)throw error;
-  }else if(existing){
-   const {error}=await supabase.from('message_reactions').update({emoji}).eq('message_id',messageId).eq('user_id',currentUser.id);if(error)throw error;
   }else{
-   const {error}=await supabase.from('message_reactions').insert({message_id:messageId,chat_id:currentChatId,user_id:currentUser.id,emoji});if(error)throw error;
+   const {error}=await supabase.from('message_reactions').upsert({message_id:messageId,chat_id:currentChatId,user_id:currentUser.id,emoji},{onConflict:'message_id,user_id'});if(error)throw error;
   }
   await refreshMessageReactions(messageId);
- }catch(e){toast('Не удалось поставить реакцию: '+(e.message||'ошибка'));}
+ }catch(e){console.error('GIDRA reaction write failed:',e);toast('Реакция не сохранилась: '+(e.message||e.details||'ошибка Supabase'));}
+ finally{if(row)row.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
 function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(tm);const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
 
