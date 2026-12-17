@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.50 Chat Theme Collection</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.51 Chat Theme Visual Fix</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -304,6 +304,28 @@ html:has(body.chat-open){overflow:hidden;}
 .profile-avatar-pick{display:flex;align-items:center;gap:12px;margin:5px 0 14px}.profile-avatar-pick .profile-avatar{width:58px;height:58px;overflow:hidden}.profile-avatar-pick button{border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:9px;padding:9px 11px;font-size:11px}
 .profile-editor-actions{display:flex;gap:9px;margin-top:16px}.profile-editor-actions button{flex:1;padding:12px;border-radius:11px;border:1px solid #4b3b5d;background:#17121e;color:#d9c5eb}.profile-editor-actions .primary{background:linear-gradient(110deg,#704493,#39224f);border-color:#986bc0;color:white;font-weight:750}.profile-editor-message{min-height:16px;color:#f0a3b2;font-size:11px;margin-top:8px}
 
+
+/* v13.51 — apply selected chat palette across the complete chat experience */
+body.chat-theme-active .msg.mine{background:var(--chat-own-bubble)!important;border-color:var(--chat-own-border)!important;box-shadow:0 0 16px var(--chat-glow)!important}
+body.chat-theme-active .msg:not(.mine){background:var(--chat-peer-bubble)!important;border-color:var(--chat-peer-border)!important}
+body.chat-theme-active #conversation .conversation-head{border-bottom-color:var(--chat-accent)!important;box-shadow:0 8px 24px var(--chat-glow)!important}
+body.chat-theme-active #conversation .composer{border-color:var(--chat-accent)!important;box-shadow:0 0 15px var(--chat-glow)!important;background:var(--chat-peer-bubble)!important}
+body.chat-theme-active #conversation .send{background:var(--chat-accent)!important;border-color:var(--chat-accent)!important;color:#fff!important}
+body.chat-theme-active #conversation .attach-trigger,body.chat-theme-active #conversation .record-trigger{border-color:var(--chat-accent)!important;color:var(--chat-accent)!important;background:var(--chat-peer-bubble)!important;box-shadow:0 0 10px var(--chat-glow)!important}
+body.chat-theme-active .chat.unread{border-color:var(--chat-accent)!important;box-shadow:0 0 0 1px var(--chat-glow),0 0 16px var(--chat-glow)!important}
+body.chat-theme-active .chat.unread:before{background:linear-gradient(var(--chat-accent),var(--chat-peer-border))!important}
+body.chat-theme-active .unread-count{background:var(--chat-accent)!important;border-color:var(--chat-accent)!important}
+body.chat-theme-active .filter.active{color:#fff!important;background:var(--chat-own-bubble)!important;border-color:var(--chat-accent)!important;box-shadow:0 0 12px var(--chat-glow)!important}
+body.chat-theme-active nav button.active{color:var(--chat-accent)!important}
+body.chat-theme-active nav button.active .navicon{color:var(--chat-accent)!important;border-color:var(--chat-accent)!important;background:var(--chat-own-bubble)!important;box-shadow:0 0 15px var(--chat-glow)!important}
+body.chat-theme-active .avatar{border-color:var(--chat-accent)!important;box-shadow:0 0 12px var(--chat-glow)!important}
+body.chat-theme-active .reply-preview{border-left-color:var(--chat-accent)!important;background:var(--chat-peer-bubble)!important}
+body.chat-theme-active .reply-preview .reply-label,body.chat-theme-active .msg-read-status.read{color:var(--chat-accent)!important}
+body.chat-theme-active .msg.context-selected{outline-color:var(--chat-accent)!important;box-shadow:0 0 22px var(--chat-glow)!important}
+body.chat-theme-active .msg-reaction.active{border-color:var(--chat-accent)!important;background:var(--chat-own-bubble)!important;box-shadow:0 0 10px var(--chat-glow)!important}
+body.chat-theme-active .peer-avatar{border-color:var(--chat-accent)!important;box-shadow:0 0 12px var(--chat-glow)!important}
+body.chat-theme-active .head-more,body.chat-theme-active .back{border-color:var(--chat-peer-border)!important}
+
 </style>
 <style id="gidra-v13-30-locked-voice-layout">
 /* v13.30: keep locked recording controls in a clean vertical layout on phones */
@@ -514,7 +536,7 @@ const CHAT_THEMES={
 };
 let selectedChatTheme='violet',pendingChatTheme='violet';
 function renderThemeGallery(){const grid=document.getElementById('themeGalleryGrid');if(!grid)return;grid.innerHTML='';Object.entries(CHAT_THEMES).forEach(([key,t])=>{const b=document.createElement('button');b.type='button';b.className='theme-choice'+(key===pendingChatTheme?' selected':'');b.style.setProperty('--theme-choice-accent',t.accent);const top=document.createElement('div');top.className='theme-choice-top';for(let i=0;i<3;i++){const dot=document.createElement('i');top.appendChild(dot)}const name=document.createElement('b');name.textContent=t.name;const desc=document.createElement('small');desc.textContent=t.desc;b.append(top,name,desc);b.addEventListener('click',()=>{pendingChatTheme=key;renderThemeGallery()});grid.appendChild(b)});}
-function applyChatTheme(key,notify=true){const t=CHAT_THEMES[key]||CHAT_THEMES.violet;selectedChatTheme=key;document.body.style.setProperty('--chat-accent',t.accent);document.body.style.setProperty('--chat-own-bubble',t.own);document.body.style.setProperty('--chat-peer-bubble',t.peer);document.body.style.setProperty('--chat-peer-border',t.peerBorder);document.body.style.setProperty('--chat-glow',t.glow);document.body.classList.add('chat-theme-active');const n=document.getElementById('currentThemeName'),d=document.getElementById('currentThemeDesc'),dot=document.querySelector('.theme-current-dot');if(n)n.textContent=t.name;if(d)d.textContent=t.desc;if(dot){dot.style.setProperty('--theme-preview-a',t.a);dot.style.setProperty('--theme-preview-b',t.b)}try{localStorage.setItem('gidra_chat_theme',key)}catch(e){}if(notify)toast('Стиль '+t.name+' применён');}
+function applyChatTheme(key,notify=true){const t=CHAT_THEMES[key]||CHAT_THEMES.violet;selectedChatTheme=key;const root=document.documentElement;root.style.setProperty('--chat-accent',t.accent);root.style.setProperty('--chat-own-bubble',t.own);root.style.setProperty('--chat-peer-bubble',t.peer);root.style.setProperty('--chat-peer-border',t.peerBorder);root.style.setProperty('--chat-glow',t.glow);root.style.setProperty('--chat-accent-soft',t.glow);root.style.setProperty('--chat-surface-tint',t.peer);root.style.setProperty('--chat-own-border',t.accent);document.body.dataset.chatTheme=key;document.body.classList.add('chat-theme-active');const n=document.getElementById('currentThemeName'),d=document.getElementById('currentThemeDesc'),dot=document.querySelector('.theme-current-dot');if(n)n.textContent=t.name;if(d)d.textContent=t.desc;if(dot){dot.style.setProperty('--theme-preview-a',t.a);dot.style.setProperty('--theme-preview-b',t.b)}try{localStorage.setItem('gidra_chat_theme',key)}catch(e){}if(notify)toast('Стиль '+t.name+' применён');}
 window.openChatThemeGallery=()=>{pendingChatTheme=selectedChatTheme;renderThemeGallery();document.getElementById('themeGalleryShade')?.classList.add('open')};
 window.closeChatThemeGallery=()=>document.getElementById('themeGalleryShade')?.classList.remove('open');
 window.applySelectedChatTheme=()=>{applyChatTheme(pendingChatTheme);window.closeChatThemeGallery()};
