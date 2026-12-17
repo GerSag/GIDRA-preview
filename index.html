@@ -88,7 +88,7 @@ nav button.active{color:#d8baff}nav button.active .navicon{color:#e6d5ff;border-
 
 .auth-shade{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 12%,#28143b 0%,#09080e 46%,#050508 100%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
 .auth-card{width:100%;max-width:410px;border:1px solid #49345d;background:linear-gradient(155deg,#17111fef,#0c0b11f7 65%);border-radius:23px;padding:25px 21px;box-shadow:0 20px 70px #000b,0 0 38px #8d55d61c;backdrop-filter:blur(20px)}
-.auth-brand{text-align:center;font-size:30px;font-weight:950;letter-spacing:8px;background:linear-gradient(100deg,#eee4ff,#ae7de5 65%,#75b6d2);-webkit-background-clip:text;color:transparent;margin:3px 0 7px}.auth-sub{text-align:center;color:#8e849b;font-size:10px;letter-spacing:2px;margin-bottom:26px}.auth-title{font-size:23px;font-weight:800;margin:0 0 7px}.auth-copy{font-size:12px;color:#8d8498;line-height:1.55;margin-bottom:19px}.auth-tabs{display:flex;padding:4px;border:1px solid #30253c;border-radius:11px;background:#0d0b12;margin-bottom:18px}.auth-tabs button{flex:1;border:0;border-radius:8px;padding:10px;background:transparent;color:#8d8498;font-size:12px}.auth-tabs button.active{background:#30203f;color:#f0e2ff;box-shadow:inset 0 0 0 1px #68458b}.auth-field{display:block;margin:12px 0}.auth-field span{display:block;color:#a89bb8;font-size:11px;margin:0 0 7px 2px}.auth-field input{width:100%;height:46px;border:1px solid #342a40;border-radius:10px;background:#0b0a10;color:#f5efff;padding:0 13px;font-size:14px;outline:none}.auth-field input:focus{border-color:#8d55d6;box-shadow:0 0 0 3px #8d55d622}.auth-submit{width:100%;height:48px;margin-top:12px;border:1px solid #9866c4;border-radius:11px;background:linear-gradient(100deg,#563477,#2a1b3c);color:#f5eaff;font-weight:800;font-size:14px}.auth-message{min-height:20px;margin-top:13px;color:#a995bc;font-size:11px;line-height:1.5;text-align:center}.auth-message.error{color:#ff9baf}.auth-message.good{color:#70e1ac}.auth-foot{text-align:center;color:#655e6d;font-size:9px;line-height:1.5;margin-top:17px}.user-strip{display:none;align-items:center;gap:8px;padding:8px 11px;margin:0 0 13px;border:1px solid #34283f;border-radius:10px;background:#121019;color:#b8a9c7;font-size:11px}.user-strip button{margin-left:auto;border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:8px;padding:6px 9px;font-size:10px}
+.auth-brand{text-align:center;font-size:30px;font-weight:950;letter-spacing:8px;background:linear-gradient(100deg,#eee4ff,#ae7de5 65%,#75b6d2);-webkit-background-clip:text;color:transparent;margin:3px 0 7px}.auth-sub{text-align:center;color:#8e849b;font-size:10px;letter-spacing:2px;margin-bottom:26px}.auth-title{font-size:23px;font-weight:800;margin:0 0 7px}.auth-copy{font-size:12px;color:#8d8498;line-height:1.55;margin-bottom:19px}.auth-tabs{display:flex;padding:4px;border:1px solid #30253c;border-radius:11px;background:#0d0b12;margin-bottom:18px}.auth-tabs button{flex:1;border:0;border-radius:8px;padding:10px;background:transparent;color:#8d8498;font-size:12px}.auth-tabs button.active{background:#30203f;color:#f0e2ff;box-shadow:inset 0 0 0 1px #68458b}.auth-field[hidden]{display:none!important}.auth-field{display:block;margin:12px 0}.auth-field span{display:block;color:#a89bb8;font-size:11px;margin:0 0 7px 2px}.auth-field input{width:100%;height:46px;border:1px solid #342a40;border-radius:10px;background:#0b0a10;color:#f5efff;padding:0 13px;font-size:14px;outline:none}.auth-field input:focus{border-color:#8d55d6;box-shadow:0 0 0 3px #8d55d622}.auth-submit{width:100%;height:48px;margin-top:12px;border:1px solid #9866c4;border-radius:11px;background:linear-gradient(100deg,#563477,#2a1b3c);color:#f5eaff;font-weight:800;font-size:14px}.auth-message{min-height:20px;margin-top:13px;color:#a995bc;font-size:11px;line-height:1.5;text-align:center}.auth-message.error{color:#ff9baf}.auth-message.good{color:#70e1ac}.auth-foot{text-align:center;color:#655e6d;font-size:9px;line-height:1.5;margin-top:17px}.user-strip{display:none;align-items:center;gap:8px;padding:8px 11px;margin:0 0 13px;border:1px solid #34283f;border-radius:10px;background:#121019;color:#b8a9c7;font-size:11px}.user-strip button{margin-left:auto;border:1px solid #62427e;background:#21172e;color:#dfc8f4;border-radius:8px;padding:6px 9px;font-size:10px}
 body.auth-locked .app,body.auth-locked nav{filter:blur(3px);pointer-events:none;user-select:none}
 
 
@@ -810,8 +810,37 @@ async function refreshPresence(){if(!currentUser||!chatCache.length)return;const
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);lastPresenceWrite=0;writePresence();const activity=()=>writePresence();['pointerdown','touchstart','keydown','scroll'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)writePresence();});presenceTimer=setInterval(refreshPresence,20000);}
 function showApp(user,profile){ currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
 let authProfileTask=null,authProfileUserId=null;
-async function applyAuthSession(user){if(!user)return;if(currentUser?.id===user.id&&document.body.dataset.loggedIn==='1')return;if(authProfileTask&&authProfileUserId===user.id)return authProfileTask;authProfileUserId=user.id;authProfileTask=(async()=>{try{const profile=await ensureProfile(user);showApp(user,profile);if(!profile?.id)message('Вход выполнен, профиль загружается.','good');}catch(e){console.warn('GIDRA session apply:',e?.message||e);showApp(user,{id:user.id,username:(user.email||'user').split('@')[0],display_name:(user.email||'GIDRA').split('@')[0]});message('Вход выполнен. Некоторые данные профиля временно недоступны.','good');}finally{authProfileTask=null;authProfileUserId=null;}})();return authProfileTask;}
-async function boot(){document.body.classList.add('auth-locked');try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)await applyAuthSession(session.user);}catch(e){message('Не удалось восстановить вход: '+(e.message||'ошибка'),'error');}finally{document.body.dataset.authReady='1';window.gidraRevealAuth?.();}}
+async function applyAuthSession(user){
+ if(!user)return;
+ if(currentUser?.id===user.id&&document.body.dataset.loggedIn==='1')return;
+ // Authentication has already succeeded at this point. Never keep the user on
+ // the login screen while waiting for the optional public profile row.
+ const meta=user.user_metadata||{};
+ const fallbackName=(meta.display_name||meta.username||user.email?.split('@')[0]||'GIDRA').toString();
+ const fallbackUsername=(meta.username||user.email?.split('@')[0]||'user').toString();
+ showApp(user,{id:user.id,username:fallbackUsername,display_name:fallbackName});
+ if(authProfileTask&&authProfileUserId===user.id)return authProfileTask;
+ authProfileUserId=user.id;
+ authProfileTask=(async()=>{
+  try{
+   const profile=await Promise.race([
+    ensureProfile(user),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Тайм-аут загрузки профиля')),7000))
+   ]);
+   if(currentUser?.id===user.id&&profile){
+    currentProfile=profile;
+    const name=profile.display_name||profile.username||fallbackName;
+    $('userLabel').textContent=name+' · '+user.email;
+    document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase());
+    const pName=document.querySelector('.profile-name');if(pName)pName.textContent=name;
+    const pTag=document.querySelector('.profile-tag');if(pTag)pTag.innerHTML='@'+(profile.username||'user')+' · <span class="online-label">● В сети</span>';
+   }
+  }catch(e){console.warn('GIDRA optional profile load:',e?.message||e);}
+  finally{authProfileTask=null;authProfileUserId=null;}
+ })();
+ return authProfileTask;
+}
+async function boot(){document.body.classList.add('auth-locked');try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)await applyAuthSession(session.user);}catch(e){message('Не удалось восстановить вход: '+(e.message||'ошибка'),'error');}finally{document.body.dataset.authReady='1';if(document.body.dataset.loggedIn!=='1')window.gidraRevealAuth?.();}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
  try{
   if(mode==='signup'){
