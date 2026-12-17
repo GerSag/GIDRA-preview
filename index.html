@@ -254,6 +254,14 @@ html:has(body.chat-open){overflow:hidden;}
 .msg-edited{display:inline-block;margin-left:6px;color:#a99bb8;font-size:9px;font-style:italic}
 
 
+
+/* v13.38 — chat list read-state indicator */
+.chat-state-dot{width:9px;height:9px;min-width:9px;border-radius:50%;display:inline-block;margin:0 3px 1px;vertical-align:middle}
+.chat-state-dot.read{background:#62e6a5;box-shadow:0 0 9px #62e6a588}
+.chat-state-dot.sent{background:#ff536b;box-shadow:0 0 10px #ff536b99}
+.chat-state-dot.incoming{background:#542a83;box-shadow:0 0 7px #542a8377;animation:gidraIncomingPulse 1.25s ease-in-out infinite}
+@keyframes gidraIncomingPulse{0%,100%{background:#542a83;box-shadow:0 0 5px #542a8366}50%{background:#bd75ff;box-shadow:0 0 7px #bd75ff,0 0 18px #9b4debbb}}
+
 /* GIDRA v13.36 global message search */
 .gidra-search-shade{position:fixed;inset:0;z-index:120;background:#050408dd;backdrop-filter:blur(14px);display:none;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 20px;overflow:auto}
 .gidra-search-panel{width:min(100%,560px);max-height:calc(100dvh - 40px);background:#121019;border:1px solid #34283f;border-radius:20px;padding:17px;display:flex;flex-direction:column;gap:13px;box-shadow:0 20px 70px #000b}
@@ -518,7 +526,7 @@ async function loadRealChats(){
   const [{data:chats,error:ce},{data:msgs,error:me2},{data:allMembers,error:am}]=await Promise.all([
    supabase.from('chats').select('id,type,title,created_at,updated_at').in('id',ids).order('updated_at',{ascending:false}),
    supabase.from('messages').select('id,chat_id,sender_id,body,created_at').in('chat_id',ids).is('deleted_at',null).order('created_at',{ascending:false}).limit(5000),
-   supabase.from('chat_members').select('chat_id,user_id').in('chat_id',ids)
+   supabase.from('chat_members').select('chat_id,user_id,last_read_at').in('chat_id',ids)
   ]);
   if(ce)throw ce;if(me2)throw me2;if(am)throw am;
   const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==currentUser.id).map(x=>x.user_id))];
@@ -526,18 +534,18 @@ async function loadRealChats(){
   const memberByChat={};(allMembers||[]).forEach(m=>(memberByChat[m.chat_id]??=[]).push(m));
   const profileById=Object.fromEntries(profiles.map(p=>[p.id,p]));
   const msgByChat={},unreadByChat={};(msgs||[]).forEach(m=>{const clearedAt=clearedByChat[m.chat_id];if(clearedAt&&new Date(m.created_at)<=new Date(clearedAt))return;if(!msgByChat[m.chat_id])msgByChat[m.chat_id]=m;const readAt=readByChat[m.chat_id];if(m.sender_id!==currentUser.id&&(!readAt||new Date(m.created_at)>new Date(readAt)))unreadByChat[m.chat_id]=(unreadByChat[m.chat_id]||0)+1;});
-  chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?profileById[other.user_id]:null;const last=msgByChat[c.id]||null;const unreadCount=unreadByChat[c.id]||0;const unread=unreadCount>0;return {...c,person,last,unread,unreadCount,memberCount:(memberByChat[c.id]||[]).length};}).sort((a,b)=>new Date(b.last?.created_at||b.updated_at)-new Date(a.last?.created_at||a.updated_at));
+  chatCache=(chats||[]).map(c=>{const other=(memberByChat[c.id]||[]).find(m=>m.user_id!==currentUser.id);const person=other?profileById[other.user_id]:null;const last=msgByChat[c.id]||null;const unreadCount=unreadByChat[c.id]||0;const unread=unreadCount>0;return {...c,person,last,peerLastReadAt:other?.last_read_at||null,unread,unreadCount,memberCount:(memberByChat[c.id]||[]).length};}).sort((a,b)=>new Date(b.last?.created_at||b.updated_at)-new Date(a.last?.created_at||a.updated_at));
   renderChatList();subscribeToMyChats();
  }catch(e){showChatError('Не удалось загрузить чаты: '+(e.message||'ошибка доступа'));}
 }
 function renderChatList(){
  const list=$('list');if(!chatCache.length){list.innerHTML='<div class="chat-empty"><b>Пока здесь тихо</b>Начни новый диалог: нажми «＋» сверху и введи ник собеседника.</div>';$('count').textContent='00';return;}
  const q=$('search').value.trim().toLowerCase();const f=window.activeFilter||'all';const items=chatCache.filter(c=>{const n=(c.person?.display_name||c.person?.username||c.title||'Группа').toLowerCase();return n.includes(q)&&(f!=='groups'||c.type==='group')&&(f!=='unread'||c.unread);});
- list.innerHTML=items.map(c=>{const n=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');const lastMedia=c.last?decodeMediaBody(c.last.body||''):null;const lastText=lastMedia?(lastMedia.kind==='image'?'📷 Фото':lastMedia.kind==='video'?'🎬 Видео':lastMedia.kind==='voice'?'🎙 Голосовое сообщение':lastMedia.kind==='video_note'?'⭕ Видеокружок':'📎 '+(lastMedia.name||'Файл')):(c.last?.body||'');const preview=c.last?(c.last.sender_id===currentUser.id?'Вы: ':'')+lastText:'Нет сообщений';const initial=(n.trim()[0]||'G').toUpperCase();const age=c.person?.last_seen_at?Date.now()-new Date(c.person.last_seen_at).getTime():Infinity;const status=age<90000?'<span class="presence-online">● В сети</span>':age<300000?'<span class="presence-away">● Отошёл</span>':'<span class="presence-offline">● Не в сети</span>';return `<div class="chat chat-row${c.unread?' unread':''}" data-name="${esc(n.toLowerCase())}" data-type="${esc(c.type)}" onclick="openChat('${c.id}')"><div class="avatar">${esc(initial)}</div><div class="chatinfo"><div class="topline"><span class="name">${esc(n)}</span><span class="status">${c.type==='group'?'· группа':status}</span></div><div class="preview">${esc(preview)}</div></div><div class="meta"><span>${timeLabel(c.last?.created_at||c.updated_at)}</span>${c.unreadCount?`<span class="unread-count">${c.unreadCount>99?'99+':c.unreadCount}</span>`:'<span class="read-dot"></span>'}</div></div>`;}).join('')||'<div class="chat-empty">Ничего не найдено.</div>';
+ list.innerHTML=items.map(c=>{const n=c.type==='group'?(c.title||'Группа'):(c.person?.display_name||c.person?.username||'Пользователь');const lastMedia=c.last?decodeMediaBody(c.last.body||''):null;const lastText=lastMedia?(lastMedia.kind==='image'?'📷 Фото':lastMedia.kind==='video'?'🎬 Видео':lastMedia.kind==='voice'?'🎙 Голосовое сообщение':lastMedia.kind==='video_note'?'⭕ Видеокружок':'📎 '+(lastMedia.name||'Файл')):(c.last?.body||'');const preview=c.last?(c.last.sender_id===currentUser.id?'Вы: ':'')+lastText:'Нет сообщений';const initial=(n.trim()[0]||'G').toUpperCase();const age=c.person?.last_seen_at?Date.now()-new Date(c.person.last_seen_at).getTime():Infinity;const status=age<90000?'<span class="presence-online">● В сети</span>':age<300000?'<span class="presence-away">● Отошёл</span>':'<span class="presence-offline">● Не в сети</span>';return `<div class="chat chat-row${c.unread?' unread':''}" data-name="${esc(n.toLowerCase())}" data-type="${esc(c.type)}" onclick="openChat('${c.id}')"><div class="avatar">${esc(initial)}</div><div class="chatinfo"><div class="topline"><span class="name">${esc(n)}</span><span class="status">${c.type==='group'?'· группа':status}</span></div><div class="preview">${esc(preview)}</div></div><div class="meta"><span>${timeLabel(c.last?.created_at||c.updated_at)}</span>${c.unreadCount?`<span class="unread-count">${c.unreadCount>99?'99+':c.unreadCount}</span>`:''}<span class="chat-state-dot ${c.last?(c.last.sender_id===currentUser.id?(c.peerLastReadAt&&new Date(c.peerLastReadAt)>=new Date(c.last.created_at)?'read':'sent'):(c.unread?'incoming':'read')):'read'}" aria-label="${c.last?.sender_id===currentUser.id?(c.peerLastReadAt&&new Date(c.peerLastReadAt)>=new Date(c.last.created_at)?'Прочитано':'Не прочитано'):(c.unread?'Новое сообщение':'Прочитано')}"></span></div></div>`;}).join('')||'<div class="chat-empty">Ничего не найдено.</div>';
  $('count').textContent=String(items.length).padStart(2,'0');
 }
 window.renderChatList=renderChatList;
-function subscribeToMyChats(){if(listChannel)supabase.removeChannel(listChannel);listChannel=supabase.channel('gidra-chat-list-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{if(chatCache.some(c=>c.id===payload.new?.chat_id||c.id===payload.old?.chat_id))loadRealChats();}).subscribe();}
+function subscribeToMyChats(){if(listChannel)supabase.removeChannel(listChannel);listChannel=supabase.channel('gidra-chat-list-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{if(chatCache.some(c=>c.id===payload.new?.chat_id||c.id===payload.old?.chat_id))loadRealChats();}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'chat_members'},payload=>{if(chatCache.some(c=>c.id===payload.new?.chat_id))loadRealChats();}).subscribe();}
 async function refreshChatBlockState(chatId=currentChatId){
  if(!currentUser||!chatId)return;
  try{
