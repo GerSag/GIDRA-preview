@@ -781,8 +781,22 @@ window.sendRealMessage=async()=>{const input=$('message'),textBody=input.value.t
 $('newChatForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const username=$('newChatUsername').value.trim().replace(/^@/,'').toLowerCase();const btn=$('newChatSubmit'),msg=$('newChatMessage');btn.disabled=true;btn.textContent='Ищем…';msg.textContent='';try{const {data:person,error}=await supabase.from('profiles').select('id,username,display_name').eq('username',username).maybeSingle();if(error)throw error;if(!person)throw new Error('Пользователь с таким ником не найден.');if(person.id===currentUser.id)throw new Error('Нельзя создать диалог с самим собой.');const {data:existing,error:ex}=await supabase.from('chat_members').select('chat_id').eq('user_id',currentUser.id);if(ex)throw ex;let found=null;if(existing?.length){const ids=existing.map(x=>x.chat_id);const {data:chs,error:chErr}=await supabase.from('chats').select('id,type').in('id',ids).eq('type','direct');if(chErr)throw chErr;for(const ch of (chs||[])){const {data:ms}=await supabase.from('chat_members').select('user_id').eq('chat_id',ch.id);if(ms?.some(x=>x.user_id===person.id)&&ms.some(x=>x.user_id===currentUser.id)){found=ch;break;}}}if(found){closeNewChat();await loadRealChats();await openRealChat(found.id);return;}const {data:chat,error:chatErr}=await supabase.from('chats').insert({type:'direct',created_by:currentUser.id}).select('id').single();if(chatErr)throw chatErr;const {error:memErr}=await supabase.from('chat_members').insert([{chat_id:chat.id,user_id:currentUser.id,role:'member'},{chat_id:chat.id,user_id:person.id,role:'member'}]);if(memErr)throw memErr;closeNewChat();$('newChatUsername').value='';await loadRealChats();await openRealChat(chat.id);}catch(err){msg.textContent=err.message||'Не удалось создать диалог.';}finally{btn.disabled=false;btn.textContent='Найти и открыть';}});
 let mode='login';
 function message(text,type=''){ $('authMessage').textContent=text; $('authMessage').className='auth-message '+type; }
-function setMode(next){ mode=next; const signup=mode==='signup'; $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup); $('nameField').hidden=!signup; $('usernameField').hidden=!signup; $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA'; $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.'; $('authSubmit').textContent=signup?'Создать аккаунт':'Войти'; $('password').autocomplete=signup?'new-password':'current-password'; message(''); }
-$('loginTab').addEventListener('click',()=>setMode('login')); $('signupTab').addEventListener('click',()=>setMode('signup'));
+function setMode(next){
+ mode=next==='signup'?'signup':'login';
+ const signup=mode==='signup';
+ $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup);
+ $('nameField').hidden=!signup; $('usernameField').hidden=!signup;
+ $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA';
+ $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.';
+ $('authSubmit').textContent=signup?'Создать аккаунт':'Войти';
+ $('password').autocomplete=signup?'new-password':'current-password';
+ $('username').required=signup; $('displayName').required=false;
+ message('');
+}
+window.gidraSetAuthMode=setMode;
+$('loginTab').addEventListener('click',e=>{e.preventDefault();setMode('login');});
+$('signupTab').addEventListener('click',e=>{e.preventDefault();setMode('signup');});
+document.addEventListener('click',e=>{const t=e.target.closest?.('#loginTab,#signupTab');if(!t)return;setMode(t.id==='signupTab'?'signup':'login');},{capture:true});
 async function ensureProfile(user){
  const meta=user.user_metadata||{};
  const fallbackName=(meta.display_name||meta.username||user.email?.split('@')[0]||'GIDRA').toString();
@@ -851,13 +865,18 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
    else message('Почти готово! Проверь почту и подтверди адрес, затем войди в GIDRA.','good');
   } else {
    const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error)throw error;
-   await applyAuthSession(data.user);message('Вход выполнен.','good');
+   if(!data?.session||!data?.user)throw new Error('Supabase не вернул активную сессию. Проверь подтверждение почты и настройки Auth.');
+   await applyAuthSession(data.user);
+   const {data:check,error:checkError}=await supabase.auth.getSession();
+   if(checkError)throw checkError;
+   if(!check?.session)throw new Error('Вход принят, но сессия не сохранилась в браузере. Попробуй открыть GIDRA в обычной вкладке Safari.');
+   message('Вход выполнен.','good');
   }
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
-supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
+supabase.auth.onAuthStateChange((event,session)=>{console.info('GIDRA auth event:',event,!!session);if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
 boot();
 </script>
 
