@@ -755,7 +755,13 @@ function openProfileScreen(profile,isOwn=false){
  const editControl=$('profileEditOpen');if(editControl)editControl.style.display=isOwn?'block':'none';
  $('viewProfileName').textContent=display;
  $('viewProfileTag').textContent='@'+username;
- $('viewProfileAvatar').textContent=profile?.avatar_url?'':initial;$('viewProfileAvatar').style.backgroundImage=profile?.avatar_url?`url("${String(profile.avatar_url).replace(/["\\]/g,'')}")`:'';
+ const profileAvatar=$('viewProfileAvatar');
+ const profileAvatarUrl=profile?.avatar_url||'';
+ profileAvatar.textContent=profileAvatarUrl?'':initial;
+ profileAvatar.style.backgroundImage=profileAvatarUrl?`url("${String(profileAvatarUrl).replace(/["\\]/g,'')}")`:'none';
+ profileAvatar.style.backgroundSize='cover';
+ profileAvatar.style.backgroundPosition='center';
+ profileAvatar.style.backgroundRepeat='no-repeat';
  const ring=$('viewProfileRing');if(ring)ring.style.display=presence.state==='online'?'block':'none';
  $('viewProfileBio').textContent=profile?.bio||profile?.about||profile?.description||'Описание пока не добавлено';
  $('viewProfileStatus').textContent=presence.label;
@@ -773,7 +779,14 @@ function refreshSettingsProfile(){
  if(b)b.textContent=p.bio||'Добавь немного информации о себе';
  if(a){a.textContent=p.avatar_url?'':name.trim()[0].toUpperCase();a.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';}
 }
-function openOwnProfile(){const p={...(currentProfile||{}),...(currentUser?.user_metadata||{})};openProfileScreen({...p,username:p.username||currentUser?.email?.split('@')[0]||'user',display_name:p.display_name||p.username||'Мой профиль',last_seen_at:new Date().toISOString()},true);}
+function openOwnProfile(){
+ const metadata=currentUser?.user_metadata||{};
+ // Данные profiles из БД должны иметь приоритет над metadata Auth:
+ // metadata может содержать пустой avatar_url и затирать загруженный аватар.
+ const p={...metadata,...(currentProfile||{})};
+ const avatar=p.avatar_url||currentProfile?.avatar_url||'';
+ openProfileScreen({...p,avatar_url:avatar,username:p.username||currentUser?.email?.split('@')[0]||'user',display_name:p.display_name||p.username||'Мой профиль',last_seen_at:new Date().toISOString()},true);
+}
 function closeProfileView(){showView(profileReturnView||'chats');if(profileReturnView==='conversation'){requestAnimationFrame(()=>$('messages').scrollTop=conversationScrollY);}}
 function openProfileEditor(){
  if(!currentUser)return;
