@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07070b"><title>GIDRA — v13.20 Live Voice & Video Notes</title>
+<meta name="theme-color" content="#07070b"><title>GIDRA — v13.32 Camera Lock Fix</title>
 <style>
 :root{--bg:#07070b;--surface:#101017;--surface2:#15141e;--stroke:#282333;--violet:#8d55d6;--violet2:#4c2b75;--text:#f2eff8;--muted:#817b8d;--green:#60e5a2}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
@@ -276,6 +276,13 @@ html:has(body.chat-open){overflow:hidden;}
   #gidraLivePanel.is-locked #gidraLockedControls{gap:7px!important}
   #gidraLivePanel.is-locked #gidraLockedControls button{font-size:13px!important;padding:9px 5px!important}
 }
+</style>
+<style id="gidra-v13-32-camera-lock-and-panel-state">
+/* v13.32: camera switch remains available in locked circle recording */
+#gidraLivePanel.is-locked .gidra-live-actions{display:flex!important;order:0!important;align-self:stretch!important;justify-content:flex-end!important;width:100%!important;min-width:0!important;}
+#gidraLivePanel.is-locked .gidra-flip-camera{display:grid!important;visibility:visible!important;pointer-events:auto!important;}
+/* The hidden attribute must win over .show and .is-locked display rules. */
+#gidraLivePanel[hidden]{display:none!important;}
 </style>
 </head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
@@ -728,8 +735,8 @@ let gidraRecorder=null,gidraRecorderStream=null,gidraCameraStream=null,gidraCirc
 let gidraCaptureMode='voice',gidraPressStartedAt=0,gidraPressActive=false,gidraPressPointer=null,gidraPressPending=false,gidraLiveTimer=null,gidraActiveChatId=null,gidraCameraFacing='user',gidraPressStartY=0,gidraRecordingLocked=false;
 function preferredRecorderMime(kind){const types=kind==='voice'?['audio/mp4','audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/webm']:['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm','video/mp4'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
 function updateUnifiedRecordButton(){const b=$('unifiedRecordBtn'),i=$('unifiedRecordIcon');if(!b||!i)return;i.textContent=gidraCaptureMode==='voice'?'🎙':'📷';b.setAttribute('aria-label',gidraCaptureMode==='voice'?'Голосовое: удерживай для записи, нажми для камеры':'Видеокружок: удерживай для записи, нажми для микрофона');}
-function setupGidraLivePanel(kind){const panel=$('gidraLivePanel'),wrap=$('gidraLiveVideoWrap'),flip=$('gidraFlipCamera'),wave=$('gidraLiveWave');if(!panel)return;panel.classList.add('show');$('gidraLiveTitle').textContent=kind==='voice'?'Записывается голосовое':'Записывается видеокружок';$('gidraLiveTime').textContent='0:00';wrap.hidden=kind!=='circle';flip.hidden=kind!=='circle';wave.innerHTML='';for(let i=0;i<34;i++){const bar=document.createElement('i');bar.style.setProperty('--bar',(5+Math.round(Math.random()*19))+'px');wave.append(bar);}const video=$('gidraLiveVideo');if(kind==='circle'&&gidraCameraStream){video.srcObject=gidraCameraStream;video.style.transform='scaleX(-1)';video.play().catch(()=>{});}if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=setInterval(()=>{const sec=Math.max(0,Math.floor((Date.now()-gidraRecordStartedAt)/1000));$('gidraLiveTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},250);}
-function hideGidraLivePanel(){if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=null;$('gidraLivePanel')?.classList.remove('show');const v=$('gidraLiveVideo');if(v){v.pause();v.srcObject=null;}}
+function setupGidraLivePanel(kind){const panel=$('gidraLivePanel'),wrap=$('gidraLiveVideoWrap'),flip=$('gidraFlipCamera'),wave=$('gidraLiveWave');if(!panel)return;panel.hidden=false;panel.style.removeProperty('display');panel.classList.add('show');$('gidraLiveTitle').textContent=kind==='voice'?'Записывается голосовое':'Записывается видеокружок';$('gidraLiveTime').textContent='0:00';wrap.hidden=kind!=='circle';flip.hidden=kind!=='circle';wave.innerHTML='';for(let i=0;i<34;i++){const bar=document.createElement('i');bar.style.setProperty('--bar',(5+Math.round(Math.random()*19))+'px');wave.append(bar);}const video=$('gidraLiveVideo');if(kind==='circle'&&gidraCameraStream){video.srcObject=gidraCameraStream;video.style.transform='scaleX(-1)';video.play().catch(()=>{});}if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=setInterval(()=>{const sec=Math.max(0,Math.floor((Date.now()-gidraRecordStartedAt)/1000));$('gidraLiveTime').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');},250);}
+function hideGidraLivePanel(){if(gidraLiveTimer)clearInterval(gidraLiveTimer);gidraLiveTimer=null;const panel=$('gidraLivePanel');if(panel){panel.classList.remove('show','is-locked');panel.hidden=true;panel.setAttribute('hidden','');panel.style.setProperty('display','none','important');const badge=$('gidraLockBadge'),controls=$('gidraLockedControls'),flip=$('gidraFlipCamera');if(badge)badge.hidden=true;if(controls)controls.hidden=true;if(flip){flip.hidden=true;flip.disabled=false;flip.classList.remove('switching');}}const v=$('gidraLiveVideo');if(v){v.pause();v.srcObject=null;}}
 window.flipGidraCamera=async()=>{
  const button=$('gidraFlipCamera');
  if(gidraRecordKind!=='circle'||!gidraCameraStream){toast('Камера ещё не готова');return;}
@@ -818,7 +825,7 @@ async function finishGidraRecording(){
  const path=chatId+'/'+currentUser.id+'/'+(window.crypto?.randomUUID?.()||Date.now())+'_'+safeKind+'.'+ext;
  try{toast('Отправляем '+(kind==='voice'?'голосовое…':'видеокружок…'));const {error:upErr}=await supabase.storage.from('gidra-media').upload(path,blob,{contentType:mime,upsert:false});if(upErr)throw upErr;
   const meta={path,name:kind==='voice'?'Голосовое сообщение':'Видеокружок',mime,size:blob.size,kind:mediaKind,duration};
-  const {data,error}=await supabase.from('messages').insert({chat_id:chatId,sender_id:currentUser.id,body:encodeMediaBody(meta)}).select('id,chat_id,sender_id,body,created_at').single();if(error){await supabase.storage.from('gidra-media').remove([path]);throw error;}if(currentChatId===chatId)appendMessage(data);await loadRealChats();toast('Отправлено!');
+  const {data,error}=await supabase.from('messages').insert({chat_id:chatId,sender_id:currentUser.id,body:encodeMediaBody(meta)}).select('id,chat_id,sender_id,body,created_at').single();if(error){await supabase.storage.from('gidra-media').remove([path]);throw error;}if(currentChatId===chatId)appendMessage(data);await loadRealChats();hideGidraLivePanel();$('gidraLockBadge')&&( $('gidraLockBadge').hidden=true );$('gidraLockedControls')&&( $('gidraLockedControls').hidden=true );toast('Отправлено!');
  }catch(e){console.error('GIDRA recording send failed',e);toast('Не отправлено: '+(e.message||e.error_description||e.code||'ошибка Supabase'));}
 }
 updateUnifiedRecordButton();
