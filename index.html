@@ -1215,6 +1215,7 @@ boot();
 <script id="gidra-auth-module-fallback-diagnostic">
 (function(){
   var form=document.getElementById('authForm');
+  var lastModuleError='';
   function showDiagnostic(text){
     var splash=document.getElementById('splashScreen');
     var auth=document.getElementById('authShade');
@@ -1225,15 +1226,19 @@ boot();
     if(msg){msg.textContent=text;msg.className='auth-message error';}
   }
   window.addEventListener('error',function(e){
+    var detail=(e.message||e.error?.message||'Ошибка загрузки скрипта')+(e.filename?' | '+e.filename.split('/').pop():'')+(e.lineno?' | строка '+e.lineno:'');
+    lastModuleError=detail;
     console.error('GIDRA global script error:',e.message||e.error||'unknown');
   });
   window.addEventListener('unhandledrejection',function(e){
-    console.error('GIDRA unhandled rejection:',e.reason||'unknown');
+    var reason=e.reason;
+    lastModuleError=(reason&&(reason.message||String(reason)))||'Неизвестная ошибка загрузки модуля';
+    console.error('GIDRA unhandled rejection:',reason||'unknown');
   });
   if(form)form.addEventListener('submit',function(e){
     if(window.gidraAuthHandlerReady)return;
     e.preventDefault();e.stopImmediatePropagation();
-    showDiagnostic('Основной модуль GIDRA не запустился. Вход остановлен, чтобы страница не перезагружалась. Обнови страницу; если повторится — пришли этот экран.');
+    showDiagnostic('Модуль GIDRA не запустился. Причина: '+(lastModuleError||'браузер не передал подробности ошибки')+'. Сделай скрин этого сообщения и пришли мне.');
     console.error('GIDRA auth handler is not ready; module likely failed before initialization.');
   },true);
 })();
