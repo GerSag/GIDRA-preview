@@ -254,7 +254,7 @@ html:has(body.chat-open){overflow:hidden;}
 .msg-edited{display:inline-block;margin-left:6px;color:#a99bb8;font-size:9px;font-style:italic}
 
 
-/* GIDRA v13.35 global message search */
+/* GIDRA v13.36 global message search */
 .gidra-search-shade{position:fixed;inset:0;z-index:120;background:#050408dd;backdrop-filter:blur(14px);display:none;align-items:flex-start;justify-content:center;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 20px;overflow:auto}
 .gidra-search-panel{width:min(100%,560px);max-height:calc(100dvh - 40px);background:#121019;border:1px solid #34283f;border-radius:20px;padding:17px;display:flex;flex-direction:column;gap:13px;box-shadow:0 20px 70px #000b}
 .gidra-search-head{display:flex;align-items:center;justify-content:space-between;color:#f5efff;font-weight:800;letter-spacing:.08em}.gidra-search-close{border:0;background:#292332;color:#fff;border-radius:10px;width:36px;height:36px;font-size:22px}
@@ -313,8 +313,7 @@ html:has(body.chat-open){overflow:hidden;}
 </head>
 <body class="auth-locked"><div class="splash" id="splashScreen" aria-label="Приветствие GIDRA"><div class="splash-logo">GIDRA</div><div class="splash-line"><strong>Привет. Это GIDRA.</strong>Твоя защита. Твоя свобода. Твой шифр.</div><div class="splash-bottom" id="splashBottom"><div class="unlock-track" id="unlockTrack"><span>ПРОВЕДИТЕ, ЧТОБЫ ПРОДОЛЖИТЬ</span><div class="unlock-knob" id="unlockKnob">›</div></div></div></div><main class="app">
 <header><div class="brand">GIDRA</div><div class="actions"><button class="roundbtn" onclick="window.gidraOpenGlobalSearch?.()">⌕</button><button class="roundbtn" onclick="openNewChat()" aria-label="Новый чат">＋</button></div></header>
-<section id="chats" class="view active"><div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
-<div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini" onclick="openOwnProfile()" role="button" aria-label="Мой профиль">G</div></div>
+<section id="chats" class="view active"><div class="heading"><div><h1>Чаты</h1><div class="hint">ТВОЁ ПРОСТРАНСТВО</div></div><div class="profile-mini" onclick="openOwnProfile()" role="button" aria-label="Мой профиль">G</div></div>
 <div class="search">⌕ <input id="search" placeholder="Поиск по чатам…" oninput="filterChats()"></div>
 <div class="filters"><button class="filter active" onclick="setFilter('all',this)">Все</button><button class="filter" onclick="setFilter('unread',this)">Непрочитанные</button><button class="filter" onclick="setFilter('groups',this)">Группы</button></div>
 <div class="section"><span>ПОСЛЕДНИЕ ДИАЛОГИ</span><small id="count">00</small></div>
@@ -379,6 +378,8 @@ html:has(body.chat-open){overflow:hidden;}
 <div class="settingsrow" onclick="showView('chatcustom')">Оформление чатов<span>Обложка, рамка и цвет сообщений · открыть редактор →</span></div>
 <div class="settingsrow" onclick="toast('Центр уведомлений — следующий шаг')">Уведомления<span>Звуки, вибрация и приоритет</span></div>
 <div class="settingsrow" onclick="toast('Раздел безопасности будет подключён отдельно')">Безопасность<span>Конфиденциальность и доступ</span></div>
+<div class="section"><span>ТЕКУЩИЙ АККАУНТ</span><small>GIDRA ID</small></div>
+<div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
 </section>
 </main>
 <nav><button class="active" onclick="navigate('chats',this)"><span class="navicon">▤</span>Чаты</button><button onclick="navigate('calls',this)"><span class="navicon">◉</span>Звонки</button><button onclick="navigate('contacts',this)"><span class="navicon">♙</span>Контакты</button><button onclick="navigate('settings',this)"><span class="navicon">⚙</span>Настройки</button></nav>
