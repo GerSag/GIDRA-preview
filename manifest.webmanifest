@@ -1,0 +1,18 @@
+{
+  "id": "/GIDRA-preview/",
+  "name": "GIDRA Messenger",
+  "short_name": "GIDRA",
+  "start_url": "/GIDRA-preview/",
+  "scope": "/GIDRA-preview/",
+  "display": "standalone",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
+  "icons": [
+    {
+      "src": "./gidra-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
