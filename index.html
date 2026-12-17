@@ -378,12 +378,12 @@ html:has(body.chat-open){overflow:hidden;}
 
 <section id="settings" class="view">
 <div class="heading"><div><h1>Профиль</h1><div class="hint">ТВОЯ ИДЕНТИЧНОСТЬ GIDRA</div></div><div class="profile-mini" onclick="openOwnProfile()" role="button" aria-label="Мой профиль">G</div></div>
-<div class="profile-card">
+<div class="profile-card" id="settingsProfileCard">
   <div class="profile-cover"><span>GIDRA / PERSONAL SPACE</span></div>
-  <div class="profile-main"><div class="profile-avatar">Z<span class="online-ring"></span></div>
-    <div class="profile-details"><div class="profile-name">ZERO</div><div class="profile-tag">@zero · <span class="online-label">● В сети</span></div><div class="profile-bio">Своя территория. Свои правила.</div></div>
-    <button class="edit-btn" onclick="toast('Редактирование профиля добавим при подключении аккаунта')">Изменить</button>
+  <div class="profile-main"><div class="profile-avatar" id="settingsProfileAvatar" onclick="openOwnProfile()" role="button" aria-label="Посмотреть мой профиль">G<span class="online-ring"></span></div>
+    <div class="profile-details"><div class="profile-name" id="settingsProfileName">Мой профиль</div><div class="profile-tag" id="settingsProfileTag">@username · <span class="online-label">● В сети</span></div><div class="profile-bio" id="settingsProfileBio">Добавь немного информации о себе</div></div>
   </div>
+  <button class="profile-edit-btn" id="settingsProfileEdit" style="display:block;margin:12px 14px 14px;width:calc(100% - 28px)" onclick="openProfileEditor()">✦ Редактировать профиль</button>
 </div>
 <div class="section"><span>РАМКА АВАТАРА</span><small>ПРЕДПРОСМОТР</small></div>
 <div class="frame-preview"><div class="frame-avatar">Z</div><div><b>VIOLET CORE</b><span>Фирменная рамка GIDRA</span></div><button onclick="toast('Открыта галерея из 40 концептов рамок')">Выбрать</button></div>
@@ -747,6 +747,13 @@ function openProfileScreen(profile,isOwn=false){
  showView('profileView');
 }
 function openPeerProfile(){const c=chatCache.find(x=>x.id===currentChatId);if(!c||c.type==='group'){toast('Профиль группы добавим отдельно');return;}openProfileScreen(c.person||{});}
+function refreshSettingsProfile(){
+ const p=currentProfile||{},name=p.display_name||p.username||'Мой профиль',username=p.username||'username';
+ const n=$('settingsProfileName'),t=$('settingsProfileTag'),b=$('settingsProfileBio'),a=$('settingsProfileAvatar');
+ if(n)n.textContent=name;if(t)t.innerHTML='@'+username+' · <span class="online-label">● В сети</span>';
+ if(b)b.textContent=p.bio||'Добавь немного информации о себе';
+ if(a){a.textContent=p.avatar_url?'':name.trim()[0].toUpperCase();a.style.backgroundImage=p.avatar_url?`url("${String(p.avatar_url).replace(/["\\]/g,'')}")`:'';}
+}
 function openOwnProfile(){const p={...(currentProfile||{}),...(currentUser?.user_metadata||{})};openProfileScreen({...p,username:p.username||currentUser?.email?.split('@')[0]||'user',display_name:p.display_name||p.username||'Мой профиль',last_seen_at:new Date().toISOString()},true);}
 function closeProfileView(){showView(profileReturnView||'chats');if(profileReturnView==='conversation'){requestAnimationFrame(()=>$('messages').scrollTop=conversationScrollY);}}
 function openProfileEditor(){
@@ -784,7 +791,7 @@ async function saveProfileChanges(){
   }
   const {data:saved,error}=await supabase.from('profiles').update(updates).eq('id',currentUser.id).select('id,username,display_name,avatar_url,last_seen_at,bio').single();
   if(error)throw error;
-  currentProfile={...(currentProfile||{}),...saved};chatCache=chatCache.map(c=>c.person?.id===currentUser.id?{...c,person:{...c.person,...saved}}:c);
+  currentProfile={...(currentProfile||{}),...saved};refreshSettingsProfile();chatCache=chatCache.map(c=>c.person?.id===currentUser.id?{...c,person:{...c.person,...saved}}:c);
   $('userLabel').textContent=(saved.display_name||saved.username)+' · '+(currentUser.email||'');
   document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=(saved.display_name||saved.username||'G').slice(0,1).toUpperCase());
   openProfileScreen({...saved,last_seen_at:new Date().toISOString()},true);
@@ -792,7 +799,7 @@ async function saveProfileChanges(){
  }catch(e){msg.textContent=e.message||'Не удалось сохранить профиль.';}
  finally{btn.disabled=false;btn.textContent='Сохранить';}
 }
-window.openProfileEditor=openProfileEditor;window.closeProfileEditor=closeProfileEditor;window.saveProfileChanges=saveProfileChanges;
+window.refreshSettingsProfile=refreshSettingsProfile;window.openProfileEditor=openProfileEditor;window.closeProfileEditor=closeProfileEditor;window.saveProfileChanges=saveProfileChanges;
 
 // Inline HTML handlers cannot see functions declared inside type=module unless exposed on window.
 window.openPeerProfile=openPeerProfile;
@@ -1027,7 +1034,7 @@ async function ensureProfile(user){
 async function writePresence(){if(!currentUser)return;const now=Date.now();if(now-lastPresenceWrite<20000)return;lastPresenceWrite=now;const {error}=await supabase.from('profiles').update({last_seen_at:new Date(now).toISOString()}).eq('id',currentUser.id);if(error)console.warn('GIDRA presence:',error.message);}
 async function refreshPresence(){if(!currentUser||!chatCache.length)return;const ids=[...new Set(chatCache.map(c=>c.person?.id).filter(Boolean))];if(!ids.length)return;const {data,error}=await supabase.from('profiles').select('id,last_seen_at').in('id',ids);if(error)return;const byId=Object.fromEntries((data||[]).map(p=>[p.id,p.last_seen_at]));chatCache=chatCache.map(c=>c.person&&byId[c.person.id]?({...c,person:{...c.person,last_seen_at:byId[c.person.id]}}):c);renderChatList();const active=chatCache.find(c=>c.id===currentChatId);if(active&&active.type!=='group'){const ps=getPresence(active.person?.last_seen_at);$('peerStatus').textContent=ps.label;$('peerStatus').className='peer-status '+ps.className;}}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);lastPresenceWrite=0;writePresence();const activity=()=>writePresence();['pointerdown','touchstart','keydown','scroll'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)writePresence();});presenceTimer=setInterval(refreshPresence,20000);}
-function showApp(user,profile){ console.info('GIDRA showApp called',user?.id); currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('authMessage').textContent='Аккаунт подтверждён. Открываем мессенджер…'; $('authMessage').className='auth-message good'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
+function showApp(user,profile){ console.info('GIDRA showApp called',user?.id); currentUser=user;currentProfile=profile||{};refreshSettingsProfile();startPresence(); document.body.dataset.loggedIn='1'; $('authMessage').textContent='Аккаунт подтверждён. Открываем мессенджер…'; $('authMessage').className='auth-message good'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
 let authProfileTask=null,authProfileUserId=null;
 async function applyAuthSession(user){
  if(!user)return;
