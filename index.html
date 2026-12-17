@@ -784,20 +784,33 @@ function message(text,type=''){ $('authMessage').textContent=text; $('authMessag
 function setMode(next){ mode=next; const signup=mode==='signup'; $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup); $('nameField').hidden=!signup; $('usernameField').hidden=!signup; $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA'; $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.'; $('authSubmit').textContent=signup?'Создать аккаунт':'Войти'; $('password').autocomplete=signup?'new-password':'current-password'; message(''); }
 $('loginTab').addEventListener('click',()=>setMode('login')); $('signupTab').addEventListener('click',()=>setMode('signup'));
 async function ensureProfile(user){
- const {data:existing,error:readError}=await supabase.from('profiles').select('id,username,display_name').eq('id',user.id).maybeSingle();
- if(readError) throw readError;
- if(existing) return existing;
- const meta=user.user_metadata||{}; const raw=(meta.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,24); const username=raw.length>=3?raw:'user_'+user.id.slice(0,6);
- const profile={id:user.id,username,display_name:meta.display_name||username};
- const {data,error}=await supabase.from('profiles').insert(profile).select('id,username,display_name').single();
- if(error) throw error; return data;
+ const meta=user.user_metadata||{};
+ const fallbackName=(meta.display_name||meta.username||user.email?.split('@')[0]||'GIDRA').toString();
+ const fallbackUsername=(meta.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'_').slice(0,24);
+ const fallback={id:user.id,username:fallbackUsername.length>=3?fallbackUsername:'user_'+user.id.slice(0,6),display_name:fallbackName};
+ try{
+  const {data:existing,error:readError}=await supabase.from('profiles').select('id,username,display_name').eq('id',user.id).maybeSingle();
+  if(!readError&&existing)return existing;
+  if(readError)console.warn('GIDRA profile read:',readError.message);
+  let username=fallback.username;
+  const {data:created,error:createError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name').single();
+  if(!createError&&created)return created;
+  console.warn('GIDRA profile create:',createError?.message||'unknown');
+  // If the preferred username is already taken, try a stable unique fallback.
+  username=('u_'+user.id.replace(/-/g,'').slice(0,18)).slice(0,24);
+  const {data:retry,error:retryError}=await supabase.from('profiles').insert({id:user.id,username,display_name:fallbackName}).select('id,username,display_name').single();
+  if(!retryError&&retry)return retry;
+  console.warn('GIDRA profile retry:',retryError?.message||'unknown');
+ }catch(e){console.warn('GIDRA profile fallback:',e?.message||e);}
+ // Authentication is valid even if profile storage is temporarily unavailable.
+ return fallback;
 }
 async function writePresence(){if(!currentUser)return;const now=Date.now();if(now-lastPresenceWrite<20000)return;lastPresenceWrite=now;const {error}=await supabase.from('profiles').update({last_seen_at:new Date(now).toISOString()}).eq('id',currentUser.id);if(error)console.warn('GIDRA presence:',error.message);}
 async function refreshPresence(){if(!currentUser||!chatCache.length)return;const ids=[...new Set(chatCache.map(c=>c.person?.id).filter(Boolean))];if(!ids.length)return;const {data,error}=await supabase.from('profiles').select('id,last_seen_at').in('id',ids);if(error)return;const byId=Object.fromEntries((data||[]).map(p=>[p.id,p.last_seen_at]));chatCache=chatCache.map(c=>c.person&&byId[c.person.id]?({...c,person:{...c.person,last_seen_at:byId[c.person.id]}}):c);renderChatList();const active=chatCache.find(c=>c.id===currentChatId);if(active&&active.type!=='group'){const ps=getPresence(active.person?.last_seen_at);$('peerStatus').textContent=ps.label;$('peerStatus').className='peer-status '+ps.className;}}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);lastPresenceWrite=0;writePresence();const activity=()=>writePresence();['pointerdown','touchstart','keydown','scroll'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)writePresence();});presenceTimer=setInterval(refreshPresence,20000);}
 function showApp(user,profile){ currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
 let authProfileTask=null,authProfileUserId=null;
-async function applyAuthSession(user){if(!user)return;if(currentUser?.id===user.id&&document.body.dataset.loggedIn==='1')return;if(authProfileTask&&authProfileUserId===user.id)return authProfileTask;authProfileUserId=user.id;authProfileTask=(async()=>{try{const profile=await ensureProfile(user);showApp(user,profile);}catch(e){currentUser=null;document.body.dataset.loggedIn='';document.body.classList.add('auth-locked');$('authShade').style.display='flex';message('Вход выполнен, но профиль не загрузился: '+(e.message||'ошибка профиля'),'error');}finally{authProfileTask=null;authProfileUserId=null;}})();return authProfileTask;}
+async function applyAuthSession(user){if(!user)return;if(currentUser?.id===user.id&&document.body.dataset.loggedIn==='1')return;if(authProfileTask&&authProfileUserId===user.id)return authProfileTask;authProfileUserId=user.id;authProfileTask=(async()=>{try{const profile=await ensureProfile(user);showApp(user,profile);if(!profile?.id)message('Вход выполнен, профиль загружается.','good');}catch(e){console.warn('GIDRA session apply:',e?.message||e);showApp(user,{id:user.id,username:(user.email||'user').split('@')[0],display_name:(user.email||'GIDRA').split('@')[0]});message('Вход выполнен. Некоторые данные профиля временно недоступны.','good');}finally{authProfileTask=null;authProfileUserId=null;}})();return authProfileTask;}
 async function boot(){document.body.classList.add('auth-locked');try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)await applyAuthSession(session.user);}catch(e){message('Не удалось восстановить вход: '+(e.message||'ошибка'),'error');}finally{document.body.dataset.authReady='1';window.gidraRevealAuth?.();}}
 $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
  try{
@@ -815,7 +828,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
-supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(event==='SIGNED_IN'||event==='INITIAL_SESSION'){setTimeout(()=>{applyAuthSession(session.user);},0);}});
+supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
 boot();
 </script>
 
