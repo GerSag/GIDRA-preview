@@ -305,7 +305,7 @@ html:has(body.chat-open){overflow:hidden;}
 </section>
 </main>
 <nav><button class="active" onclick="navigate('chats',this)"><span class="navicon">▤</span>Чаты</button><button onclick="navigate('calls',this)"><span class="navicon">◉</span>Звонки</button><button onclick="navigate('contacts',this)"><span class="navicon">♙</span>Контакты</button><button onclick="navigate('settings',this)"><span class="navicon">⚙</span>Настройки</button></nav>
-<div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="например, zero_" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
+<div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="Пример: name_name" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
 <div class="context" id="contextMenu" role="menu" aria-label="Действия с сообщением">
 <button onclick="messageAction('Ответить')"><span class="ctx-icon">↩</span>Ответить</button>
 <button onclick="messageAction('Копировать')"><span class="ctx-icon">▢</span>Скопировать</button>
@@ -375,7 +375,7 @@ function setFrameStyle(style,b){document.querySelectorAll('.frame-option').forEa
   <div class="auth-tabs"><button class="active" id="loginTab" type="button">Вход</button><button id="signupTab" type="button">Регистрация</button></div>
   <form id="authForm">
    <label class="auth-field" id="nameField" hidden><span>Имя в GIDRA</span><input id="displayName" maxlength="32" autocomplete="name" placeholder="Как тебя будут видеть"></label>
-   <label class="auth-field" id="usernameField" hidden><span>Уникальный ник</span><input id="username" minlength="3" maxlength="24" autocomplete="username" placeholder="например, zero_"></label>
+   <label class="auth-field" id="usernameField" hidden><span>Уникальный ник</span><input id="username" minlength="3" maxlength="24" autocomplete="username" placeholder="Пример: name_name"></label>
    <label class="auth-field"><span>Электронная почта</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
    <label class="auth-field"><span>Пароль</span><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Минимум 8 символов"></label>
    <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
@@ -822,7 +822,7 @@ async function ensureProfile(user){
 async function writePresence(){if(!currentUser)return;const now=Date.now();if(now-lastPresenceWrite<20000)return;lastPresenceWrite=now;const {error}=await supabase.from('profiles').update({last_seen_at:new Date(now).toISOString()}).eq('id',currentUser.id);if(error)console.warn('GIDRA presence:',error.message);}
 async function refreshPresence(){if(!currentUser||!chatCache.length)return;const ids=[...new Set(chatCache.map(c=>c.person?.id).filter(Boolean))];if(!ids.length)return;const {data,error}=await supabase.from('profiles').select('id,last_seen_at').in('id',ids);if(error)return;const byId=Object.fromEntries((data||[]).map(p=>[p.id,p.last_seen_at]));chatCache=chatCache.map(c=>c.person&&byId[c.person.id]?({...c,person:{...c.person,last_seen_at:byId[c.person.id]}}):c);renderChatList();const active=chatCache.find(c=>c.id===currentChatId);if(active&&active.type!=='group'){const ps=getPresence(active.person?.last_seen_at);$('peerStatus').textContent=ps.label;$('peerStatus').className='peer-status '+ps.className;}}
 function startPresence(){if(presenceTimer)clearInterval(presenceTimer);lastPresenceWrite=0;writePresence();const activity=()=>writePresence();['pointerdown','touchstart','keydown','scroll'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)writePresence();});presenceTimer=setInterval(refreshPresence,20000);}
-function showApp(user,profile){ currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
+function showApp(user,profile){ console.info('GIDRA showApp called',user?.id); currentUser=user;currentProfile=profile||{};startPresence(); document.body.dataset.loggedIn='1'; $('authMessage').textContent='Аккаунт подтверждён. Открываем мессенджер…'; $('authMessage').className='auth-message good'; $('splashScreen').classList.add('hide'); $('authShade').style.display='none'; document.body.classList.remove('auth-locked'); $('userStrip').style.display='flex'; $('userLabel').textContent=(profile?.display_name||profile?.username||user.email)+' · '+user.email; const name=profile?.display_name||profile?.username||'G'; document.querySelectorAll('.profile-mini').forEach(x=>x.textContent=name.slice(0,1).toUpperCase()); const pName=document.querySelector('.profile-name'); if(pName)pName.textContent=name; const pTag=document.querySelector('.profile-tag'); if(pTag)pTag.innerHTML='@'+(profile?.username||'user')+' · <span class="online-label">● В сети</span>'; loadRealChats(); }
 let authProfileTask=null,authProfileUserId=null;
 async function applyAuthSession(user){
  if(!user)return;
@@ -855,7 +855,7 @@ async function applyAuthSession(user){
  return authProfileTask;
 }
 async function boot(){document.body.classList.add('auth-locked');try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)await applyAuthSession(session.user);}catch(e){message('Не удалось восстановить вход: '+(e.message||'ошибка'),'error');}finally{document.body.dataset.authReady='1';if(document.body.dataset.loggedIn!=='1')window.gidraRevealAuth?.();}}
-$('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…');
+$('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…'); console.info('GIDRA auth submit',mode,email);
  try{
   if(mode==='signup'){
    const username=$('username').value.trim().toLowerCase(); const display_name=$('displayName').value.trim()||username;
@@ -866,17 +866,17 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
   } else {
    const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error)throw error;
    if(!data?.session||!data?.user)throw new Error('Supabase не вернул активную сессию. Проверь подтверждение почты и настройки Auth.');
-   await applyAuthSession(data.user);
+   console.info('GIDRA password accepted, session:',!!data.session); await applyAuthSession(data.user);
    const {data:check,error:checkError}=await supabase.auth.getSession();
    if(checkError)throw checkError;
-   if(!check?.session)throw new Error('Вход принят, но сессия не сохранилась в браузере. Попробуй открыть GIDRA в обычной вкладке Safari.');
+   if(!check?.session)throw new Error('Supabase принял пароль, но не сохранил сессию. Проверь настройки Auth и cookies/local storage Safari.');
    message('Вход выполнен.','good');
   }
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
  finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
 });
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
-supabase.auth.onAuthStateChange((event,session)=>{console.info('GIDRA auth event:',event,!!session);if(event==='SIGNED_OUT'){currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
+supabase.auth.onAuthStateChange((event,session)=>{console.info('GIDRA auth event:',event,!!session);if(event==='SIGNED_OUT'){console.warn('GIDRA SIGNED_OUT event');currentUser=null;currentProfile=null;chatCache=[];document.body.dataset.loggedIn='';if($('authShade').style.display==='none'){ $('authShade').style.display='flex'; document.body.classList.add('auth-locked'); message('Сессия Supabase завершилась событием SIGNED_OUT. Проверь настройки Auth и сохранение сессии.','error');}return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){setTimeout(()=>{applyAuthSession(session.user);},0);}});
 boot();
 </script>
 
