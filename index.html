@@ -542,6 +542,15 @@ body{background:#050507!important}
 @media(max-height:760px){.gidra-auth-card{padding-top:11px;padding-bottom:9px}.gidra-auth-card .auth-sub{margin-bottom:7px}.gidra-auth-card .auth-copy{margin-bottom:7px}.gidra-auth-card .auth-field{margin:5px 0 6px}.gidra-auth-card .auth-input-wrap{min-height:36px}.gidra-auth-card .auth-input-wrap input{height:34px}.gidra-auth-card .auth-submit{height:40px;margin-top:6px}}
 </style>
 
+
+<style id="gidra-auth-entrance-motion-v1">
+/* Мягкое появление экрана входа/регистрации после заставки */
+#authShade[style*="display: flex"]{animation:gidraAuthFadeIn 1.15s cubic-bezier(.22,.7,.25,1) both}
+#authShade .gidra-auth-card{animation:gidraAuthCardIn 1.25s cubic-bezier(.18,.72,.24,1) both;transform-origin:50% 54%}
+@keyframes gidraAuthFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes gidraAuthCardIn{0%{opacity:0;transform:translateY(16px) scale(.985);filter:blur(3px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#authShade[style*="display: flex"],#authShade .gidra-auth-card{animation:none!important}}
+</style>
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
