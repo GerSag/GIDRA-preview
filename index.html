@@ -2176,5 +2176,66 @@ body.chat-theme-active #conversation .composer,
 }
 </style>
 
+
+<style id="gidra-chat-bottom-no-boundaries-v3">
+/* Remove every enclosing strip/frame around the floating composer zone.
+   Message content remains styled; only the chat/list containers become clear. */
+#conversation.view,
+#conversation.view.active{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+#conversation.view::before,
+#conversation.view::after,
+#conversation #messages::before,
+#conversation #messages::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#conversation #messages{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  overflow-x:visible!important;
+  clip-path:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  z-index:2!important;
+  padding-bottom:124px!important;
+}
+/* Composer floats over the scrollable message layer; no backing slab or rails. */
+#conversation .composer,
+#conversation .composer.recording-state{
+  position:fixed!important;
+  left:17px!important;
+  right:17px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  z-index:90!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#conversation .composer::before,
+#conversation .composer::after{
+  content:none!important;
+  display:none!important;
+}
+</style>
+
 </body>
 </html>
