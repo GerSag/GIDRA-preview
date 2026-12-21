@@ -564,6 +564,15 @@ body{background:#050507!important}
 .chat-state-dot.sent,.chat-state-dot.incoming{background:#ff526b!important;border-color:#ffc0ca!important;box-shadow:0 0 5px #ff526b,0 0 12px rgba(255,82,107,.78)!important}
 @media(max-width:380px){.chat{height:76px!important;padding:7px 9px!important}.avatar{width:56px!important;height:56px!important}.meta{height:57px!important}}
 </style>
+
+<style id="gidra-chat-vertical-position-fix">
+/* Raise the conversation header and message area; keep the composer anchored to the bottom. */
+#conversation.view.active{top:calc(env(safe-area-inset-top,0px) - 76px)!important;}
+#conversation .conversation-head{top:calc(env(safe-area-inset-top,0px) - 76px)!important;}
+#conversation #messages{top:calc(66px + env(safe-area-inset-top,0px) - 76px)!important;}
+@media(prefers-reduced-motion:reduce){#conversation.view.active{scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
