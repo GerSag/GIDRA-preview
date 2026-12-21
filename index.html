@@ -27,7 +27,7 @@ nav button{border:0;background:none;color:#716b7c;font-size:10px;display:flex;fl
 nav .navicon{width:37px;height:37px;border:1px solid #30283a;border-radius:50%;display:grid;place-items:center;background:#14121b;font-size:16px}
 nav button.active{color:#d8baff}nav button.active .navicon{color:#e6d5ff;border-color:#8156ae;background:linear-gradient(145deg,#302043,#17121f);box-shadow:0 0 17px #955ce52c}
 .view{display:none}.view.active{display:block}.back{border:1px solid var(--stroke);background:var(--surface2);color:#ddd;padding:10px 13px;border-radius:10px;margin:8px 0 15px}
-.msg{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;max-width:83%;padding:12px 14px;background:#17151f;border:1px solid #332a40;border-radius:5px 13px 13px 13px;margin:11px 0;font-size:14px;line-height:1.4}.msg.mine{margin-left:auto;background:#281a39;border-color:#60427f;border-radius:13px 5px 13px 13px}
+.msg{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;width:fit-content;max-width:min(80%,360px);padding:8px 11px;background:#17151f;border:1px solid #332a40;border-radius:5px 13px 13px 13px;margin:6px 0;font-size:14px;line-height:1.32;overflow-wrap:anywhere;transition:transform .16s ease}.msg.mine{margin-left:auto;background:#281a39;border-color:#60427f;border-radius:13px 5px 13px 13px}
 .composer{display:flex;gap:8px;padding:9px;margin-top:22px;border:1px solid #30263b;background:#121019;border-radius:12px}.composer input{flex:1;min-width:0;background:none;border:0;outline:0;color:white;padding:5px}.send{border:0;border-radius:9px;background:#5a367d;color:#f4eaff;padding:0 14px}
 /* v13.15 — private photo/video/file sharing */
 #conversation .composer{align-items:center;gap:7px}
@@ -386,6 +386,12 @@ body{background:#050507!important}
 .chat-empty{background:#141416;border:1px solid #303034;border-radius:20px;padding:22px;color:#aaa6ad}
 @media(max-width:380px){.gidra-chat-filters .filter{padding:7px 8px;font-size:12px}.avatar{width:64px!important;height:64px!important}.chat{height:86px!important}.name{font-size:15px!important}.preview{font-size:13px!important}}
 
+
+/* GIDRA — compact Telegram-like message bubbles; chat view only */
+#conversation #messages .msg{width:fit-content;max-width:min(80%,360px);padding:8px 11px;margin:5px 0;font-size:14px;line-height:1.32}
+#conversation #messages .msg-text{white-space:pre-wrap;overflow-wrap:anywhere}
+#conversation #messages .message-time,#conversation #messages .msg-read-status{font-size:9px;margin-top:3px}
+#conversation #messages .msg-reactions{margin-top:4px}
 </style>
 <style id="gidra-v13-30-locked-voice-layout">
 /* v13.30: keep locked recording controls in a clean vertical layout on phones */
@@ -711,7 +717,47 @@ function closeNewChat(){document.getElementById('newChatShade').style.display='n
 let selectedMessage=null,replyTarget=null,longPressTimer=null,longPressTriggered=false;
 function closeMessageMenu(){const menu=document.getElementById('contextMenu');if(menu)menu.style.display='none';document.querySelectorAll('.msg.context-selected').forEach(x=>x.classList.remove('context-selected'));}
 function showContext(e,el){if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;const editAction=document.getElementById('editMessageAction');if(editAction)editAction.hidden=!(el.classList.contains('mine')&&el.dataset.editable==='1');const pinLabel=document.getElementById('pinMessageActionLabel');if(pinLabel)pinLabel.textContent=window.isPinnedMessageId?.(el.dataset.messageId)?'Открепить':'Закрепить';el.classList.add('context-selected');const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.top-mh-9;if(y<12)y=Math.min(window.innerHeight-mh-12,r.bottom+9);menu.style.left=x+'px';menu.style.top=y+'px';menu.style.visibility='visible';}
-function bindMessageGestures(el){el.addEventListener('contextmenu',e=>showContext(e,el));el.addEventListener('touchstart',()=>{longPressTriggered=false;longPressTimer=setTimeout(()=>{longPressTriggered=true;const r=el.getBoundingClientRect();showContext({preventDefault(){},clientX:r.left,clientY:r.top},el);if(navigator.vibrate)navigator.vibrate(18);},430);},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(longPressTimer);},{passive:true}));el.addEventListener('click',e=>{if(longPressTriggered){e.preventDefault();e.stopPropagation();longPressTriggered=false;} });}
+function bindMessageGestures(el){
+  let startX=0,startY=0,swiping=false,swipeHandled=false;
+  el.style.touchAction='pan-y';
+  el.addEventListener('contextmenu',e=>showContext(e,el));
+  el.addEventListener('touchstart',e=>{
+    const t=e.touches&&e.touches[0];if(!t)return;
+    startX=t.clientX;startY=t.clientY;swiping=false;swipeHandled=false;longPressTriggered=false;
+    clearTimeout(longPressTimer);
+    longPressTimer=setTimeout(()=>{
+      if(swiping)return;
+      longPressTriggered=true;const r=el.getBoundingClientRect();
+      showContext({preventDefault(){},clientX:r.left,clientY:r.top},el);
+      if(navigator.vibrate)navigator.vibrate(18);
+    },430);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    const t=e.touches&&e.touches[0];if(!t)return;
+    const dx=t.clientX-startX,dy=t.clientY-startY;
+    if(Math.abs(dx)>9||Math.abs(dy)>9)clearTimeout(longPressTimer);
+    if(dx<0&&Math.abs(dx)>Math.abs(dy)*1.25){
+      swiping=true;el.style.transition='none';
+      el.style.transform=`translateX(${Math.max(-68,dx*.42)}px)`;
+    }
+  },{passive:true});
+  const finishSwipe=()=>{
+    clearTimeout(longPressTimer);
+    if(swiping){
+      const matrix=new DOMMatrixReadOnly(getComputedStyle(el).transform);
+      const moved=Math.abs(matrix.m41);
+      el.style.transition='transform .18s ease';el.style.transform='';
+      if(moved>24){
+        swipeHandled=true;selectedMessage=el;messageAction('Ответить');
+        if(navigator.vibrate)navigator.vibrate(12);
+      }
+    }
+    swiping=false;
+  };
+  el.addEventListener('touchend',finishSwipe,{passive:true});
+  el.addEventListener('touchcancel',()=>{clearTimeout(longPressTimer);swiping=false;el.style.transition='transform .18s ease';el.style.transform='';},{passive:true});
+  el.addEventListener('click',e=>{if(longPressTriggered||swipeHandled){e.preventDefault();e.stopPropagation();longPressTriggered=false;swipeHandled=false;}});
+}
 document.addEventListener('click',e=>{if(!e.target.closest('#contextMenu'))closeMessageMenu();});
 async function messageAction(action){const el=selectedMessage;if(!el)return;const id=el.dataset.messageId;const rawBody=el.dataset.rawBody||'';const decoded=decodeReplyBody(rawBody);const body=decoded?decoded.text:rawBody;const mine=el.classList.contains('mine');closeMessageMenu();
  if(action==='Редактировать'){if(!mine||el.dataset.editable!=='1'){toast('Редактировать можно только своё текстовое сообщение');return;}window.gidraOpenEditMessage?.(id,body);return;}
