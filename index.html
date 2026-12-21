@@ -2658,3 +2658,54 @@ html body #conversation .gidra-glass-chat-head>.gidra-head-avatar{
   position:relative!important;z-index:81!important;
 }
 </style>
+
+<style id="gidra-v13-65-restore-bottom-glass-composer">
+/* v13.65: restore the original floating glass composer only; leave v13.64 header untouched. */
+html body #conversation.view.active .composer,
+html body.chat-theme-active #conversation.view.active .composer,
+html body #conversation.view.active .composer.recording-state,
+html body.chat-theme-active #conversation.view.active .composer.recording-state{
+  position:fixed!important;
+  left:17px!important;right:17px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;height:76px!important;min-height:0!important;
+  margin:0!important;padding:0!important;gap:9px!important;
+  display:flex!important;align-items:center!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  overflow:visible!important;z-index:120!important;isolation:auto!important;
+}
+html body #conversation.view.active .composer::before,
+html body #conversation.view.active .composer::after,
+html body.chat-theme-active #conversation.view.active .composer::before,
+html body.chat-theme-active #conversation.view.active .composer::after{
+  content:none!important;display:none!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+html body #conversation.view.active .composer .attach-trigger,
+html body #conversation.view.active .composer .unified-record-trigger,
+html body.chat-theme-active #conversation.view.active .composer .attach-trigger,
+html body.chat-theme-active #conversation.view.active .composer .unified-record-trigger{
+  background:rgba(225,220,235,.10)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.018))!important;
+  border:1px solid rgba(204,169,235,.78)!important;border-radius:50%!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.16),0 0 12px rgba(153,93,205,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+html body #conversation.view.active .composer #message,
+html body.chat-theme-active #conversation.view.active .composer #message{
+  background:rgba(225,220,235,.12)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025))!important;
+  border:1px solid rgba(220,207,235,.52)!important;border-radius:34px!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.17)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important;
+}
+/* The message list remains behind the floating composer, with no opaque footer strip. */
+html body #conversation.view.active #messages,
+html body.chat-theme-active #conversation.view.active #messages{
+  bottom:0!important;padding-bottom:124px!important;background:transparent!important;
+}
+</style>
