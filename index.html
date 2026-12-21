@@ -1065,9 +1065,7 @@ function drawReactionRow(row,items){
   const b=document.createElement('button');b.type='button';b.className='msg-reaction'+(v.mine?' active':'');b.innerHTML='<span></span><span class="reaction-count"></span>';b.children[0].textContent=emoji;b.children[1].textContent=String(v.count);b.setAttribute('aria-label',emoji+' '+v.count);
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMessageReaction(row.dataset.reactionRow,emoji);});row.append(b);
  });
- const add=document.createElement('button');add.type='button';add.className='msg-reaction';add.textContent='＋';add.setAttribute('aria-label','Добавить реакцию');
- add.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const old=row.querySelector('.msg-reaction-picker');if(old){old.remove();return;}const picker=document.createElement('div');picker.className='msg-reaction-picker';GIDRA_REACTION_SET.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить '+emoji);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMessageReaction(row.dataset.reactionRow,emoji);});picker.append(b);});row.append(picker);});
- row.append(add);
+ // The add-reaction plus button is intentionally hidden for this compact chat layout.
 }
 async function refreshMessageReactions(messageId){
  const row=document.querySelector('[data-reaction-row="'+messageId+'"]');if(!row||!currentUser)return;
@@ -1092,8 +1090,8 @@ async function toggleMessageReaction(messageId,emoji){
  }catch(e){console.error('GIDRA reaction write failed:',e);toast('Реакция не сохранилась: '+(e.message||e.details||'ошибка Supabase'));}
  finally{if(row)row.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
-function updateReadIndicators(){const box=$('messages');if(!box)return;box.querySelectorAll('.msg-read-status[data-read-for]').forEach(node=>{const row=node.closest('.msg');const id=node.dataset.readFor;const time=row?.querySelector('.message-time');const sentAt=time?null:null;const msgTime=row?.dataset.createdAt;if(peerLastReadAt&&msgTime&&new Date(msgTime)<=new Date(peerLastReadAt)){node.textContent='✓✓ Прочитано';node.classList.add('read');}else{node.textContent='✓ Отправлено';node.classList.remove('read');}});}
-function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓ Отправлено';el.append(read);}if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
+function updateReadIndicators(){const box=$('messages');if(!box)return;box.querySelectorAll('.msg-read-status[data-read-for]').forEach(node=>{const row=node.closest('.msg');const msgTime=row?.dataset.createdAt;if(peerLastReadAt&&msgTime&&new Date(msgTime)<=new Date(peerLastReadAt)){node.textContent='✓✓';node.classList.add('read');node.setAttribute('aria-label','Прочитано');}else{node.textContent='✓';node.classList.remove('read');node.setAttribute('aria-label','Отправлено');}});}
+function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const meta=document.createElement('div');meta.className='msg-meta';const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);meta.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓';read.setAttribute('aria-label','Отправлено');meta.append(read);}el.append(meta);if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
 
 function getPresence(lastSeen){const age=lastSeen?Date.now()-new Date(lastSeen).getTime():Infinity;if(age<90000)return {label:'● В сети',className:'presence-online',state:'online'};if(age<300000)return {label:'● Отошёл',className:'presence-away',state:'away'};return {label:'● Не в сети',className:'presence-offline',state:'offline'};}
 function avatarCssUrl(url){
@@ -2524,23 +2522,24 @@ html body #conversation.view.active #messages{
 </script>
 
 
-<style id="gidra-v13-60-chat-bubbles-only">
-/* v13.60: compact message bubbles only; preserve the current splash, auth and wallpaper */
+<style id="gidra-v13-61-compact-message-meta">
+/* v13.61: compact Telegram-like bubbles; only chat message presentation is changed */
 #conversation #messages .msg{
-  width:fit-content!important;
-  max-width:min(68%,300px)!important;
-  min-width:0!important;
-  padding:7px 10px 6px!important;
-  margin:5px 0!important;
-  font-size:13px!important;
-  line-height:1.28!important;
-  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:fit-content!important;max-width:min(78%,320px)!important;min-width:0!important;
+  padding:6px 9px 5px!important;margin:4px 0!important;box-sizing:border-box!important;
+  font-size:13px!important;line-height:1.24!important;gap:0!important;
 }
 #conversation #messages .msg:not(.mine){margin-right:auto!important;margin-left:0!important}
 #conversation #messages .msg.mine{margin-left:auto!important;margin-right:0!important}
-#conversation #messages .msg-text{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-#conversation #messages .message-time,#conversation #messages .msg-read-status{font-size:9px!important;margin-top:3px!important}
-@media(max-width:380px){#conversation #messages .msg{max-width:74%!important;padding:6px 9px 5px!important;font-size:12.5px!important}}
+#conversation #messages .msg-text{white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0!important}
+#conversation #messages .msg-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;min-height:12px!important;margin-top:3px!important;line-height:1!important;white-space:nowrap!important}
+#conversation #messages .message-time,#conversation #messages .msg-read-status{display:inline!important;margin:0!important;font-size:9px!important;line-height:1!important;font-weight:400!important;color:#aaa2b2!important}
+#conversation #messages .msg-read-status{letter-spacing:-1px!important;color:#aaa2b2!important}
+#conversation #messages .msg-read-status.read{color:#c99af0!important}
+#conversation #messages .msg-reactions{margin-top:4px!important}
+#conversation #messages .msg-reaction-picker{display:none!important}
+@media(max-width:380px){#conversation #messages .msg{max-width:82%!important;padding:6px 8px 5px!important;font-size:12.5px!important}}
 </style>
 </body>
 </html>
