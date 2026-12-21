@@ -551,6 +551,19 @@ body{background:#050507!important}
 @keyframes gidraAuthCardIn{0%{opacity:0;transform:translateY(16px) scale(.985);filter:blur(3px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){#authShade[style*="display: flex"],#authShade .gidra-auth-card{animation:none!important}}
 </style>
+
+<style id="gidra-chat-compact-glass-dots">
+/* Compact glass chat cards and clearer message-state indicators */
+.chat{height:82px!important;gap:11px!important;padding:8px 10px!important;margin:7px 0!important;border-radius:20px!important;background:rgba(13,13,16,.68)!important;border:1px solid rgba(185,174,197,.20)!important;box-shadow:0 4px 14px rgba(0,0,0,.34)!important;-webkit-backdrop-filter:blur(13px) saturate(115%)!important;backdrop-filter:blur(13px) saturate(115%)!important}
+.chat.unread{background:rgba(15,13,19,.72)!important;border-color:rgba(174,123,218,.48)!important;box-shadow:0 0 0 1px rgba(174,123,218,.12),0 5px 16px rgba(0,0,0,.34)!important}
+.avatar{width:62px!important;height:62px!important;border-radius:17px!important;font-size:21px!important}.avatar:after{inset:4px!important;border-radius:13px!important}
+.chatinfo{padding:0!important}.topline{margin-bottom:5px!important;gap:6px!important}.name{font-size:15px!important}.status{font-size:10px!important}.preview{font-size:13px!important}
+.meta{height:61px!important;min-width:34px!important;font-size:10px!important}
+.chat-state-dot{width:10px!important;height:10px!important;min-width:10px!important;border-radius:50%!important;margin-top:2px!important;display:inline-block!important;border:1px solid rgba(255,255,255,.28)!important}
+.chat-state-dot.read{background:#42e58b!important;border-color:#a6ffd0!important;box-shadow:0 0 5px #42e58b,0 0 12px rgba(66,229,139,.78)!important}
+.chat-state-dot.sent,.chat-state-dot.incoming{background:#ff526b!important;border-color:#ffc0ca!important;box-shadow:0 0 5px #ff526b,0 0 12px rgba(255,82,107,.78)!important}
+@media(max-width:380px){.chat{height:76px!important;padding:7px 9px!important}.avatar{width:56px!important;height:56px!important}.meta{height:57px!important}}
+</style>
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
@@ -659,7 +672,11 @@ body{background:#050507!important}
   <div class="profile-editor-actions"><button type="button" onclick="closeProfileEditor()">Отмена</button><button type="button" class="primary" id="profileEditorSave" onclick="saveProfileChanges()">Сохранить</button></div>
  </div>
 </div>
-<nav id="gidraDock" aria-label="Главная навигация"><span class="dock-indicator" id="dockIndicator" aria-hidden="true"></span><button type="button" class="active" onclick="navigate('chats',this)" aria-label="Чаты"><span class="navicon">▤</span><span class="navlabel">Чаты</span></button><button type="button" onclick="navigate('calls',this)" aria-label="Звонки"><span class="navicon">◉</span><span class="navlabel">Звонки</span></button><button type="button" onclick="navigate('contacts',this)" aria-label="Контакты"><span class="navicon">♙</span><span class="navlabel">Контакты</span></button><button type="button" onclick="navigate('settings',this)" aria-label="Настройки"><span class="navicon">⚙</span><span class="navlabel">Настройки</span></button></nav>
+<nav id="gidraDock" aria-label="Главная навигация"><span class="dock-indicator" id="dockIndicator" aria-hidden="true"></span>
+<button type="button" class="active" onclick="navigate('chats',this)" aria-label="Чаты"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-15.5Z"/><path d="M8 8h8M8 12h6"/></svg></span><span class="navlabel">Чаты</span></button>
+<button type="button" onclick="navigate('calls',this)" aria-label="Звонки"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.8 10 7.5 8.3 9.3a14.2 14.2 0 0 0 6.4 6.4l1.8-1.7 3.7 2.8-.8 3.1a2 2 0 0 1-2.2 1.5A17.8 17.8 0 0 1 2.6 6.8a2 2 0 0 1 1.5-2.2l3.1-.8Z"/></svg></span><span class="navlabel">Звонки</span></button>
+<button type="button" onclick="navigate('contacts',this)" aria-label="Контакты"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2A5.5 5.5 0 0 1 9 13.3h1"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 14a5 5 0 0 1 6 4.8V20h-7"/></svg></span><span class="navlabel">Контакты</span></button>
+<button type="button" onclick="navigate('settings',this)" aria-label="Настройки"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.4 2.4-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-2.8l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.4-2.4 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.4-2.4 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h2.8l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.4 2.4-1.1.9a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1) scale(1.08)"/></svg></span><span class="navlabel">Настройки</span></button></nav>
 <div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="Пример: name_name" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
 <div class="context" id="contextMenu" role="menu" aria-label="Действия с сообщением">
 <button onclick="messageAction('Ответить')"><span class="ctx-icon">↩</span>Ответить</button>
@@ -1633,6 +1650,43 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @keyframes gidraImageReveal{0%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.gidra-intro .intro-backdrop{animation:none!important;opacity:1!important}}
 </style>
+
+
+<style id="gidra-dock-alignment-icons-v2">
+#gidraDock{box-sizing:border-box!important;padding:7px!important;gap:2px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:hidden!important}
+#gidraDock .dock-indicator{left:0!important;width:0;transform:translate3d(0,0,0);margin:0!important;box-sizing:border-box!important;pointer-events:none}
+#gidraDock button{min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:22px!important}
+#gidraDock .navicon{width:34px!important;height:34px!important;display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important;filter:none}
+#gidraDock .navicon svg{width:29px!important;height:29px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#gidraDock button.active .navicon{filter:drop-shadow(0 0 7px rgba(181,119,231,.55))!important}
+#gidraDock button.active .navlabel{color:#d5a5ff!important}
+</style>
+<script id="gidra-dock-indicator-precise-v2">
+(function(){
+ function placeDockIndicator(){
+  const nav=document.getElementById('gidraDock');
+  const active=nav&&nav.querySelector('button.active');
+  const indicator=document.getElementById('dockIndicator');
+  if(!nav||!active||!indicator)return;
+  const nr=nav.getBoundingClientRect(), ar=active.getBoundingClientRect();
+  const x=ar.left-nr.left-nav.clientLeft+4;
+  const w=Math.max(0,ar.width-8);
+  indicator.style.width=w+'px';
+  indicator.style.transform='translate3d('+x+'px,0,0)';
+ }
+ window.updateDockIndicator=placeDockIndicator;
+ window.addEventListener('resize',()=>requestAnimationFrame(placeDockIndicator));
+ window.addEventListener('orientationchange',()=>setTimeout(placeDockIndicator,80));
+ document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(placeDockIndicator));
+ const oldNavigate=window.navigate;
+ if(typeof oldNavigate==='function'&&!oldNavigate.__gidraDockV2){
+  const wrapped=function(id,b){oldNavigate.apply(this,arguments);requestAnimationFrame(placeDockIndicator)};
+  wrapped.__gidraDockV2=true;window.navigate=wrapped;
+ }
+ setTimeout(placeDockIndicator,120);
+ setTimeout(placeDockIndicator,500);
+})();
+</script>
 
 </body></html><style id="gidra-reply-preview-fix">
 /* v13.14.4 — reply bar stays visible above the fixed composer on iPhone */
