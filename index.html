@@ -2060,42 +2060,55 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
 </style>
 
 
-<style id="gidra-composer-transparent-surroundings">
-/* Telegram-like composer: the space around controls is fully transparent. */
+<style id="gidra-composer-true-glass">
+/* The composer itself is only a layout row: no dark tray, frame, gradient or shadow. */
 #conversation .composer,
-body.chat-theme-active #conversation .composer,
 #conversation .composer.recording-state,
-body.chat-theme-active #conversation .composer.recording-state{
+body.chat-theme-active #conversation .composer,
+#conversation .composer *{
+  -webkit-tap-highlight-color:transparent;
+}
+#conversation .composer,
+#conversation .composer.recording-state{
   background:transparent!important;
+  background-image:none!important;
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
+  border-radius:0!important;
   -webkit-backdrop-filter:none!important;
   backdrop-filter:none!important;
-  border-radius:0!important;
+  overflow:visible!important;
 }
 #conversation .composer::before,
 #conversation .composer::after{
   content:none!important;
   display:none!important;
-  background:transparent!important;
+  background:none!important;
   border:0!important;
+  outline:0!important;
   box-shadow:none!important;
 }
+/* Individual controls use translucent frosted glass, not opaque black/purple fills. */
 #conversation .composer .attach-trigger,
 #conversation .composer .unified-record-trigger{
-  background:rgba(16,12,23,.18)!important;
-  border:1px solid rgba(181,126,226,.82)!important;
-  box-shadow:0 0 13px rgba(153,93,205,.14),inset 0 1px 0 rgba(255,255,255,.07)!important;
-  -webkit-backdrop-filter:blur(8px) saturate(120%)!important;
-  backdrop-filter:blur(8px) saturate(120%)!important;
+  background:rgba(225,220,235,.13)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035))!important;
+  border:1px solid rgba(235,228,245,.58)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 3px 14px rgba(0,0,0,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
 }
 #conversation .composer #message{
-  background:rgba(220,215,230,.10)!important;
-  border:1px solid rgba(220,207,235,.52)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
-  -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
-  backdrop-filter:blur(12px) saturate(125%)!important;
+  background:rgba(225,220,235,.14)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035))!important;
+  border:1px solid rgba(235,228,245,.56)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.20)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important;
+}
+#conversation .composer .send{
+  box-shadow:0 2px 9px rgba(0,0,0,.14)!important;
 }
 </style>
 
