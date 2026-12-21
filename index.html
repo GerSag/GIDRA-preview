@@ -1956,36 +1956,42 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
 
 
 
-<style id="gidra-composer-glass-redesign">
-/* Keep the message list clear of the composer instead of letting it slide underneath. */
+
+<style id="gidra-composer-clean-glass-final">
+/* Let the conversation fill the space down to the composer. */
 #conversation #messages{
   top:74px!important;
-  bottom:calc(154px + env(safe-area-inset-bottom,0px))!important;
+  bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;
   min-height:0!important;
   overflow-y:auto!important;
   overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
 }
 
-/* GIDRA glass composer: separate round controls + translucent pill input. */
+/* No enclosing frame around the whole bottom bar. Keep only the three controls. */
 #conversation .composer{
   display:flex!important;
   align-items:center!important;
   gap:9px!important;
   height:76px!important;
   min-height:76px!important;
-  padding:7px!important;
-  border:1px solid rgba(198,158,235,.58)!important;
-  border-radius:42px!important;
-  background:rgba(18,15,25,.58)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
-  backdrop-filter:blur(18px) saturate(135%)!important;
-  box-shadow:0 0 18px rgba(157,93,207,.18),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
   box-sizing:border-box!important;
+}
+#conversation .composer::before,
+#conversation .composer::after{
+  display:none!important;
+  content:none!important;
 }
 #conversation .composer .attach-trigger,
 #conversation .composer .unified-record-trigger{
-  order:initial!important;
   width:58px!important;
   min-width:58px!important;
   height:58px!important;
@@ -1997,8 +2003,8 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
   border-radius:50%!important;
   color:#eadbfa!important;
   background:rgba(218,202,238,.12)!important;
-  -webkit-backdrop-filter:blur(12px)!important;
-  backdrop-filter:blur(12px)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(135%)!important;
+  backdrop-filter:blur(12px) saturate(135%)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 12px rgba(153,93,205,.16)!important;
 }
 #conversation .composer .attach-trigger svg{
@@ -2006,20 +2012,19 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
   height:27px!important;
 }
 #conversation .composer #message{
-  order:2!important;
   flex:1 1 auto!important;
   width:0!important;
   min-width:0!important;
   height:58px!important;
   margin:0!important;
-  padding:0 13px!important;
+  padding:0 48px 0 15px!important;
   border:1px solid rgba(220,207,235,.52)!important;
   border-radius:32px!important;
   outline:none!important;
   color:#f4edf9!important;
   background:rgba(220,215,230,.12)!important;
-  -webkit-backdrop-filter:blur(14px)!important;
-  backdrop-filter:blur(14px)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(135%)!important;
+  backdrop-filter:blur(14px) saturate(135%)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
   font-size:16px!important;
   box-sizing:border-box!important;
@@ -2028,7 +2033,6 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
   color:rgba(225,216,235,.72)!important;
 }
 #conversation .composer .send{
-  order:3!important;
   flex:0 0 34px!important;
   width:34px!important;
   min-width:34px!important;
@@ -2039,25 +2043,18 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
   border:0!important;
   border-radius:50%!important;
   color:#f7efff!important;
-  background:rgba(151,93,201,.78)!important;
+  background:rgba(151,93,201,.88)!important;
   box-shadow:0 0 10px rgba(157,93,207,.22)!important;
   z-index:2!important;
   font-size:17px!important;
 }
-#conversation .composer .unified-record-trigger{
-  order:4!important;
-  font-size:22px!important;
-}
-#conversation .composer .unified-record-trigger span{
-  line-height:1!important;
-}
 @media(max-width:390px){
-  #conversation .composer{gap:6px!important;padding:6px!important}
+  #conversation .composer{gap:6px!important}
   #conversation .composer .attach-trigger,
   #conversation .composer .unified-record-trigger{
     width:52px!important;min-width:52px!important;height:52px!important;min-height:52px!important;flex-basis:52px!important;
   }
-  #conversation .composer #message{height:52px!important;padding:0 10px!important;font-size:14px!important}
+  #conversation .composer #message{height:52px!important;padding:0 43px 0 10px!important;font-size:14px!important}
   #conversation .composer .send{margin-left:-43px!important}
 }
 </style>
