@@ -1688,6 +1688,50 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 })();
 </script>
 
+
+<style id="gidra-tab-transition-v1">
+/* Smooth Telegram-like transitions between the four primary sections */
+@keyframes gidraTabEnterForward{0%{opacity:0;transform:translate3d(16px,5px,0);filter:blur(3px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes gidraTabEnterBackward{0%{opacity:0;transform:translate3d(-16px,5px,0);filter:blur(3px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+.view.gidra-tab-enter-forward{animation:gidraTabEnterForward .34s cubic-bezier(.22,.75,.25,1) both}
+.view.gidra-tab-enter-backward{animation:gidraTabEnterBackward .34s cubic-bezier(.22,.75,.25,1) both}
+#gidraDock button{transition:color .25s ease,background-color .25s ease,transform .25s cubic-bezier(.2,.8,.2,1)!important}
+#gidraDock .navicon{transition:color .25s ease,transform .32s cubic-bezier(.2,1.25,.35,1),filter .25s ease!important}
+#gidraDock .navlabel{transition:color .25s ease,opacity .25s ease!important}
+@media(prefers-reduced-motion:reduce){.view.gidra-tab-enter-forward,.view.gidra-tab-enter-backward{animation:none!important}}
+</style>
+<script id="gidra-tab-transition-controller-v1">
+(function(){
+ const primary=['chats','calls','contacts','settings'];
+ const baseShowView=window.showView;
+ if(typeof baseShowView!=='function'||baseShowView.__gidraSmoothTabs)return;
+ let previousIndex=Math.max(0,primary.indexOf(document.querySelector('.view.active')?.id||'chats'));
+ function smoothShowView(id){
+   const target=document.getElementById(id);
+   if(!target){baseShowView(id);return;}
+   const nextIndex=primary.indexOf(id);
+   baseShowView(id);
+   document.querySelectorAll('.view.gidra-tab-enter-forward,.view.gidra-tab-enter-backward').forEach(v=>v.classList.remove('gidra-tab-enter-forward','gidra-tab-enter-backward'));
+   if(nextIndex!==-1){
+     if(id!==primary[previousIndex]){
+       target.classList.remove('gidra-tab-enter-forward','gidra-tab-enter-backward');
+       void target.offsetWidth;
+       target.classList.add(nextIndex>=previousIndex?'gidra-tab-enter-forward':'gidra-tab-enter-backward');
+       previousIndex=nextIndex;
+     }
+   }
+ }
+ smoothShowView.__gidraSmoothTabs=true;
+ window.showView=smoothShowView;
+ window.navigate=function(id,button){
+   smoothShowView(id);
+   document.querySelectorAll('#gidraDock button').forEach(b=>b.classList.toggle('active',b===button));
+   requestAnimationFrame(()=>window.updateDockIndicator?.());
+ };
+ document.addEventListener('animationend',e=>{if(e.target?.classList){e.target.classList.remove('gidra-tab-enter-forward','gidra-tab-enter-backward');}});
+})();
+</script>
+
 </body></html><style id="gidra-reply-preview-fix">
 /* v13.14.4 — reply bar stays visible above the fixed composer on iPhone */
 #conversation #messages{bottom:calc(83px + 8px + env(safe-area-inset-bottom,0px) + 116px) !important;}
