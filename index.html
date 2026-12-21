@@ -2591,3 +2591,28 @@ html body #conversation.view.active #messages{
 #conversation #messages{z-index:1!important}
 @media(max-width:390px){#conversation .conversation-head.gidra-glass-chat-head{grid-template-columns:50px minmax(0,1fr) 50px!important;gap:8px!important;padding-left:13px!important;padding-right:13px!important}#conversation .gidra-glass-chat-head>.back,#conversation .gidra-glass-chat-head>.gidra-head-avatar{width:48px!important;height:48px!important;min-width:48px!important}}
 </style>
+
+<style id="gidra-v13-63-header-clear-space">
+/* v13.63: remove every full-width header backing layer; keep only the three glass controls. */
+#conversation .conversation-head.gidra-glass-chat-head,
+body.chat-theme-active #conversation .conversation-head.gidra-glass-chat-head{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#conversation .conversation-head.gidra-glass-chat-head::before,
+#conversation .conversation-head.gidra-glass-chat-head::after{
+  content:none!important;display:none!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+#conversation .conversation-head.gidra-glass-chat-head>*:not(.back):not(.peer-open):not(.gidra-head-avatar):not(.head-more):not(.chat-actions-menu){
+  background:transparent!important;box-shadow:none!important;
+}
+/* The message list remains underneath the floating controls, not behind a dark strip. */
+#conversation #messages{z-index:1!important;}
+</style>
