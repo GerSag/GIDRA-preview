@@ -1954,5 +1954,21 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
 }
 </style>
 
+
+<style id="gidra-chat-messages-fill-to-composer">
+/* Extend the scrollable message area down to just above the composer. */
+#conversation #messages{
+  top:74px!important;
+  bottom:calc(124px + env(safe-area-inset-bottom,0px))!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#conversation .composer{
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+}
+</style>
+
 </body>
 </html>
