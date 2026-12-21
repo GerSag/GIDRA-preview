@@ -2616,3 +2616,45 @@ body.chat-theme-active #conversation .conversation-head.gidra-glass-chat-head{
 /* The message list remains underneath the floating controls, not behind a dark strip. */
 #conversation #messages{z-index:1!important;}
 </style>
+
+<style id="gidra-v13-64-header-scroll-through">
+/* v13.64: match the Telegram-like glass composer: messages and wallpaper pass behind the floating header. */
+html body #conversation.view.active,
+html body.chat-theme-active #conversation.view.active{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+html body #conversation.view.active .conversation-head.gidra-glass-chat-head,
+html body.chat-theme-active #conversation.view.active .conversation-head.gidra-glass-chat-head{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  z-index:80!important;
+}
+/* Scroll area starts at the top and reserves space with padding, not a dark strip. */
+html body #conversation.view.active #messages,
+html body.chat-theme-active #conversation.view.active #messages{
+  position:absolute!important;
+  top:0!important;
+  left:17px!important;
+  right:17px!important;
+  bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;
+  padding-top:98px!important;
+  padding-bottom:116px!important;
+  background:transparent!important;
+  z-index:2!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+/* Keep only the back, title and avatar as individual glass controls. */
+html body #conversation .gidra-glass-chat-head>.back,
+html body #conversation .gidra-glass-chat-head>.peer-open,
+html body #conversation .gidra-glass-chat-head>.gidra-head-avatar{
+  position:relative!important;z-index:81!important;
+}
+</style>
