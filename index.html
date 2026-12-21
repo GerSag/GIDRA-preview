@@ -2523,5 +2523,24 @@ html body #conversation.view.active #messages{
 })();
 </script>
 
+
+<style id="gidra-v13-60-chat-bubbles-only">
+/* v13.60: compact message bubbles only; preserve the current splash, auth and wallpaper */
+#conversation #messages .msg{
+  width:fit-content!important;
+  max-width:min(68%,300px)!important;
+  min-width:0!important;
+  padding:7px 10px 6px!important;
+  margin:5px 0!important;
+  font-size:13px!important;
+  line-height:1.28!important;
+  box-sizing:border-box!important;
+}
+#conversation #messages .msg:not(.mine){margin-right:auto!important;margin-left:0!important}
+#conversation #messages .msg.mine{margin-left:auto!important;margin-right:0!important}
+#conversation #messages .msg-text{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+#conversation #messages .message-time,#conversation #messages .msg-read-status{font-size:9px!important;margin-top:3px!important}
+@media(max-width:380px){#conversation #messages .msg{max-width:74%!important;padding:6px 9px 5px!important;font-size:12.5px!important}}
+</style>
 </body>
 </html>
