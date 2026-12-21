@@ -473,6 +473,32 @@ body{background:#050507!important}
 .gidra-intro .intro-tagline{font-family:"Noto Serif",Georgia,"Times New Roman",serif!important;font-size:clamp(12px,3.15vw,17px)!important;font-weight:400!important;letter-spacing:.30em!important;color:#c8c3bb!important;text-transform:uppercase!important;text-shadow:0 1px 2px #000,0 0 10px #000!important;margin-top:18px!important;white-space:nowrap!important}
 .gidra-intro .intro-brand{top:10.5%!important;left:3%!important;right:3%!important}
 </style>
+
+<style id="gidra-auth-premium-v1">
+.auth-shade{z-index:80;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,4,8,.78),rgba(5,4,8,.9)),var(--gidra-wallpaper,radial-gradient(ellipse at 50% 20%,#29143b,#08070c 72%));background-size:cover;background-position:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gidra-auth-card{position:relative;width:min(100%,470px);max-width:470px;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:22px 20px 20px;border:1px solid rgba(174,119,218,.72);border-radius:24px;background:linear-gradient(155deg,rgba(17,13,23,.91),rgba(7,6,11,.94) 72%);box-shadow:0 20px 70px #000d,0 0 34px rgba(151,83,205,.18),inset 0 0 28px rgba(149,88,193,.055);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.gidra-auth-card:before{content:"";position:absolute;inset:5px;border:1px solid rgba(197,157,225,.12);border-radius:19px;pointer-events:none}
+.auth-crest{position:relative;text-align:center;color:#d9c2ed;font-size:42px;line-height:1;margin:0 auto 5px;text-shadow:0 0 20px #b477e9}
+.gidra-auth-card .auth-brand{font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:500;letter-spacing:.42em;padding-left:.42em;background:linear-gradient(180deg,#fff,#a99bb1 58%,#e4d8eb);-webkit-background-clip:text;color:transparent;text-shadow:none;margin:0 0 7px}
+.gidra-auth-card .auth-sub{font-family:Georgia,serif;font-size:10px;letter-spacing:.38em;padding-left:.38em;color:#a89bad;margin-bottom:20px}
+.gidra-auth-card .auth-title{text-align:center;font-family:Georgia,serif;font-size:clamp(22px,6vw,29px);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin:5px 0 7px;color:#f0e9f4}
+.gidra-auth-card .auth-copy{text-align:center;color:#a99daf;font-size:12px;line-height:1.55;margin:0 auto 16px;max-width:330px}
+.gidra-auth-card .auth-tabs{position:relative;padding:4px;border:1px solid #55415f;border-radius:999px;background:#09080d;margin:0 0 17px;gap:3px}
+.gidra-auth-card .auth-tabs button{min-height:43px;border-radius:999px;font-size:13px;letter-spacing:.03em;color:#a89cac;transition:background .28s,box-shadow .28s,color .28s,transform .28s}
+.gidra-auth-card .auth-tabs button.active{background:linear-gradient(105deg,#4c2b64,#21152e);color:#f7edff;box-shadow:0 0 20px rgba(171,93,226,.45),inset 0 0 0 1px #b77cde;transform:translateY(-1px)}
+.gidra-auth-card .auth-field{margin:11px 0 13px}.gidra-auth-card .auth-field>span:first-child{display:block;color:#b8aabd;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px 5px}
+.auth-input-wrap{display:flex!important;align-items:center;gap:10px;min-height:50px;padding:0 13px;border:1px solid rgba(177,160,187,.65);border-radius:13px;background:rgba(7,6,11,.76);transition:border-color .22s,box-shadow .22s,background .22s}
+.auth-input-wrap:focus-within{border-color:#bd83e8;box-shadow:0 0 0 2px #a95bdb25,0 0 20px #a65ad52b;background:rgba(14,9,20,.94)}
+.auth-input-wrap>i{flex:0 0 18px;color:#a99aad;font-style:normal;font-size:19px;text-align:center}
+.auth-input-wrap input{width:100%;min-width:0;height:48px;border:0!important;border-radius:0!important;background:transparent!important;color:#f3eaf8;padding:0!important;font-size:14px;outline:none;box-shadow:none!important}
+.auth-input-wrap input::placeholder{color:#77707f;opacity:1}.auth-eye{flex:0 0 30px;width:30px;height:34px;border:0;background:transparent;color:#a99aad;font-size:18px}
+.auth-terms{display:flex;align-items:center;gap:9px;margin:14px 3px 4px;color:#a99daf;font-size:11px;line-height:1.45}.auth-terms[hidden]{display:none!important}.auth-terms input{appearance:none;flex:0 0 19px;width:19px;height:19px;margin:0;border:1px solid #9a6abb;border-radius:5px;background:#100b16}.auth-terms input:checked{background:linear-gradient(135deg,#9b5fc4,#46245f);box-shadow:0 0 12px #a35fd766}.auth-terms input:checked:after{content:'✓';display:block;color:white;text-align:center;font-size:14px;line-height:17px}
+.gidra-auth-card .auth-submit{height:54px;margin-top:15px;border:1px solid #d0a1ee;border-radius:13px;background:linear-gradient(105deg,#75449a,#39234e 58%,#24152f);color:#fff5ff;font-family:Georgia,serif;font-size:14px;letter-spacing:.13em;text-transform:uppercase;box-shadow:0 0 22px #9954c64d,inset 0 1px #ffffff30;transition:transform .18s,filter .18s,box-shadow .18s}
+.gidra-auth-card .auth-submit:active{transform:scale(.985);filter:brightness(1.15)}.gidra-auth-card .auth-submit:disabled{opacity:.6}
+.gidra-auth-card .auth-message{font-size:11px;min-height:18px;margin-top:10px}.gidra-auth-card .auth-foot{font-family:Georgia,serif;color:#b7a9bd;font-size:9px;letter-spacing:.32em;padding-left:.32em;margin-top:13px}
+@media(max-height:760px){.gidra-auth-card{padding:16px 17px}.auth-crest{font-size:30px}.gidra-auth-card .auth-brand{font-size:28px}.gidra-auth-card .auth-sub{margin-bottom:12px}.gidra-auth-card .auth-field{margin:8px 0 9px}.auth-input-wrap{min-height:44px}.auth-input-wrap input{height:42px}.gidra-auth-card .auth-submit{height:48px;margin-top:9px}}
+</style>
+
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
@@ -702,20 +728,23 @@ window.saveAvatarFrame=saveAvatarFrame;
 
 </script>
 <div class="auth-shade" id="authShade" style="display:none">
- <div class="auth-card">
+ <div class="auth-card gidra-auth-card">
+  <div class="auth-crest" aria-hidden="true">✦</div>
   <div class="auth-brand">GIDRA</div><div class="auth-sub">ТВОЁ ПРОСТРАНСТВО</div>
   <h1 class="auth-title" id="authTitle">Войти в GIDRA</h1>
   <div class="auth-copy" id="authCopy">Твоя переписка начинается здесь. Войди в аккаунт или создай новый.</div>
   <div class="auth-tabs"><button class="active" id="loginTab" type="button">Вход</button><button id="signupTab" type="button">Регистрация</button></div>
-  <form id="authForm">
-   <label class="auth-field" id="nameField" hidden><span>Имя в GIDRA</span><input id="displayName" maxlength="32" autocomplete="name" placeholder="Как тебя будут видеть"></label>
-   <label class="auth-field" id="usernameField" hidden><span>Уникальный ник</span><input id="username" minlength="3" maxlength="24" autocomplete="username" placeholder="Пример: name_name"></label>
-   <label class="auth-field"><span>Электронная почта</span><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-   <label class="auth-field"><span>Пароль</span><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Минимум 8 символов"></label>
+  <form id="authForm" novalidate>
+   <label class="auth-field gidra-auth-field" id="nameField" hidden><span>Имя в GIDRA</span><span class="auth-input-wrap"><i aria-hidden="true">♙</i><input id="displayName" maxlength="32" autocomplete="name" placeholder="Как тебя будут видеть"></span></label>
+   <label class="auth-field gidra-auth-field" id="usernameField" hidden><span>Уникальный ник</span><span class="auth-input-wrap"><i aria-hidden="true">@</i><input id="username" minlength="3" maxlength="24" autocomplete="username" placeholder="Например, zero_01"></span></label>
+   <label class="auth-field gidra-auth-field"><span>Электронная почта</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></span></label>
+   <label class="auth-field gidra-auth-field"><span>Пароль</span><span class="auth-input-wrap"><i aria-hidden="true">♙</i><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Минимум 8 символов"><button class="auth-eye" type="button" data-eye="password" aria-label="Показать пароль">◉</button></span></label>
+   <label class="auth-field gidra-auth-field" id="confirmPasswordField" hidden><span>Повторите пароль</span><span class="auth-input-wrap"><i aria-hidden="true">♙</i><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Введите пароль ещё раз"><button class="auth-eye" type="button" data-eye="confirmPassword" aria-label="Показать пароль">◉</button></span></label>
+   <label class="auth-terms" id="authTerms" hidden><input id="acceptTerms" type="checkbox"><span>Я принимаю условия использования GIDRA</span></label>
    <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
   </form>
   <div class="auth-message" id="authMessage" aria-live="polite"></div>
-  <div class="auth-foot">GIDRA • ранняя тестовая версия<br>Никогда не сообщай пароль другим пользователям.</div>
+  <div class="auth-foot">ТЫ ТЕПЕРЬ ОДИН ИЗ НАС</div>
  </div>
 </div>
 <script>
@@ -1313,14 +1342,15 @@ function setMode(next){
  mode=next==='signup'?'signup':'login';
  const signup=mode==='signup';
  $('loginTab').classList.toggle('active',!signup); $('signupTab').classList.toggle('active',signup);
- $('nameField').hidden=!signup; $('usernameField').hidden=!signup;
- $('authTitle').textContent=signup?'Создать аккаунт':'Войти в GIDRA';
- $('authCopy').textContent=signup?'Займи своё имя в GIDRA. После регистрации подтверди почту, если сервис попросит.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.';
- $('authSubmit').textContent=signup?'Создать аккаунт':'Войти';
+ $('nameField').hidden=!signup; $('usernameField').hidden=!signup; $('confirmPasswordField').hidden=!signup; $('authTerms').hidden=!signup; $('confirmPassword').required=signup; $('acceptTerms').required=signup;
+ $('authTitle').textContent=signup?'Вступить в GIDRA':'Войти в GIDRA';
+ $('authCopy').textContent=signup?'Создай аккаунт и стань частью нашего пространства.':'Твоя переписка начинается здесь. Войди в аккаунт или создай новый.';
+ $('authSubmit').textContent=signup?'Зарегистрироваться':'Войти';
  $('password').autocomplete=signup?'new-password':'current-password';
  $('username').required=signup; $('displayName').required=false;
  message('');
 }
+document.querySelectorAll('[data-eye]').forEach(btn=>btn.addEventListener('click',()=>{const input=$(btn.dataset.eye);if(!input)return;input.type=input.type==='password'?'text':'password';btn.textContent=input.type==='password'?'◉':'◎';btn.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');}));
 window.gidraSetAuthMode=setMode;
 $('loginTab').addEventListener('click',e=>{e.preventDefault();setMode('login');});
 $('signupTab').addEventListener('click',e=>{e.preventDefault();setMode('signup');});
@@ -1394,6 +1424,8 @@ async function boot(){document.body.classList.add('auth-locked');try{const {data
 $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const email=$('email').value.trim(); const password=$('password').value; const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Подожди…'; message('Связываемся с GIDRA…'); console.info('GIDRA auth submit',mode,email);
  try{
   if(mode==='signup'){
+   if($('password').value!==$('confirmPassword').value) throw new Error('Пароли не совпадают.');
+   if(!$('acceptTerms').checked) throw new Error('Подтверди согласие с условиями использования GIDRA.');
    const username=$('username').value.trim().toLowerCase(); const display_name=$('displayName').value.trim()||username;
    if(!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error('Ник: 3–24 символа, только латиница, цифры и _.');
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{username,display_name}}}); if(error)throw error;
@@ -1409,7 +1441,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault(); const emai
    message('Вход выполнен.','good');
   }
  }catch(err){message(err.message||'Не удалось выполнить запрос. Попробуй ещё раз.','error');}
- finally{btn.disabled=false;btn.textContent=mode==='signup'?'Создать аккаунт':'Войти';}
+ finally{btn.disabled=false;btn.textContent=mode==='signup'?'Зарегистрироваться':'Войти';}
 });
 window.gidraAuthHandlerReady=true;
 $('signOutBtn').addEventListener('click',async()=>{currentUser=null;currentProfile=null;chatCache=[];if(listChannel)supabase.removeChannel(listChannel);if(currentChatChannel)supabase.removeChannel(currentChatChannel);const {error}=await supabase.auth.signOut();if(error){window.toast?.(error.message);return;} $('authShade').style.display='flex';$('userStrip').style.display='none';document.body.classList.add('auth-locked');setMode('login');});
