@@ -2059,5 +2059,45 @@ body.chat-open #gidraDock{opacity:0!important;transform:translate(-50%,18px) sca
 }
 </style>
 
+
+<style id="gidra-composer-transparent-surroundings">
+/* Telegram-like composer: the space around controls is fully transparent. */
+#conversation .composer,
+body.chat-theme-active #conversation .composer,
+#conversation .composer.recording-state,
+body.chat-theme-active #conversation .composer.recording-state{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-radius:0!important;
+}
+#conversation .composer::before,
+#conversation .composer::after{
+  content:none!important;
+  display:none!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#conversation .composer .attach-trigger,
+#conversation .composer .unified-record-trigger{
+  background:rgba(16,12,23,.18)!important;
+  border:1px solid rgba(181,126,226,.82)!important;
+  box-shadow:0 0 13px rgba(153,93,205,.14),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(120%)!important;
+  backdrop-filter:blur(8px) saturate(120%)!important;
+}
+#conversation .composer #message{
+  background:rgba(220,215,230,.10)!important;
+  border:1px solid rgba(220,207,235,.52)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(125%)!important;
+  backdrop-filter:blur(12px) saturate(125%)!important;
+}
+</style>
+
 </body>
 </html>
