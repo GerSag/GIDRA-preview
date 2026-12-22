@@ -2561,6 +2561,26 @@ html body.chat-theme-active #conversation.view.active #replyPreview{
 }
 </style>
 
+
+<style id="gidra-hide-home-hash-in-conversations-v1">
+/* v13.62: hide the home search/hash control behind the conversation header */
+body.chat-open .gidra-home-head .scan-btn {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
+
+
+<style id="gidra-hide-home-add-button-in-chat-v1363">
+/* Hide the home-screen new-chat plus while a conversation or profile is open. */
+body.chat-open .gidra-home-head .add-btn {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
+
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
