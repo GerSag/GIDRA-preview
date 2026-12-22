@@ -721,7 +721,7 @@ function closeNewChat(){document.getElementById('newChatShade').style.display='n
 
 let selectedMessage=null,replyTarget=null,longPressTimer=null,longPressTriggered=false;
 function closeMessageMenu(){const menu=document.getElementById('contextMenu');if(menu)menu.style.display='none';const strip=document.getElementById('msgReactionStrip');if(strip)strip.style.display='none';document.querySelectorAll('.msg.context-selected').forEach(x=>x.classList.remove('context-selected'));}
-function showReactionStrip(el){const strip=document.getElementById('msgReactionStrip');if(!strip)return;strip.innerHTML='';['❤️','❤️‍🔥','🤩','👎','👍','🔥','🥰'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить реакцию '+emoji);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=el.dataset.messageId;closeMessageMenu();toggleMessageReaction(id,emoji);});strip.appendChild(b);});strip.style.display='flex';const r=el.getBoundingClientRect(),w=strip.offsetWidth,h=strip.offsetHeight;let x=Math.max(14,Math.min(r.left+(r.width-w)/2,window.innerWidth-w-14));let y=r.top-h-12;if(y<8)y=Math.min(window.innerHeight-h-8,r.bottom+10);strip.style.left=x+'px';strip.style.top=y+'px';}
+function showReactionStrip(el){const strip=document.getElementById('msgReactionStrip');if(!strip)return;strip.innerHTML='';['❤️','❤️‍🔥','🤩','👎','👍','🔥','🥰'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить реакцию '+emoji);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=el.dataset.messageId;closeMessageMenu();if(typeof window.gidraToggleMessageReaction==='function')window.gidraToggleMessageReaction(id,emoji);else toast('Реакции ещё загружаются');});strip.appendChild(b);});strip.style.display='flex';const r=el.getBoundingClientRect(),w=strip.offsetWidth,h=strip.offsetHeight;let x=Math.max(14,Math.min(r.left+(r.width-w)/2,window.innerWidth-w-14));let y=r.top-h-12;if(y<8)y=Math.min(window.innerHeight-h-8,r.bottom+10);strip.style.left=x+'px';strip.style.top=y+'px';}
 function showContext(e,el){if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;const editAction=document.getElementById('editMessageAction');if(editAction)editAction.hidden=!(el.classList.contains('mine')&&el.dataset.editable==='1');const pinLabel=document.getElementById('pinMessageActionLabel');if(pinLabel)pinLabel.textContent=window.isPinnedMessageId?.(el.dataset.messageId)?'Открепить':'Закрепить';el.classList.add('context-selected');showReactionStrip(el);const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.bottom+9;if(y+mh>window.innerHeight-10)y=r.top-mh-9;if(y<10)y=10;menu.style.left=x+'px';menu.style.top=y+'px';menu.style.visibility='visible';}
 function bindMessageGestures(el){
   let startX=0,startY=0,swiping=false,swipeHandled=false;
@@ -1096,6 +1096,7 @@ async function toggleMessageReaction(messageId,emoji){
  }catch(e){console.error('GIDRA reaction write failed:',e);toast('Реакция не сохранилась: '+(e.message||e.details||'ошибка Supabase'));}
  finally{if(row)row.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
+window.gidraToggleMessageReaction=toggleMessageReaction;
 function updateReadIndicators(){const box=$('messages');if(!box)return;box.querySelectorAll('.msg-read-status[data-read-for]').forEach(node=>{const row=node.closest('.msg');const msgTime=row?.dataset.createdAt;if(peerLastReadAt&&msgTime&&new Date(msgTime)<=new Date(peerLastReadAt)){node.textContent='✓✓';node.classList.add('read');node.setAttribute('aria-label','Прочитано');}else{node.textContent='✓';node.classList.remove('read');node.setAttribute('aria-label','Отправлено');}});}
 function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const meta=document.createElement('div');meta.className='msg-meta';const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);meta.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓';read.setAttribute('aria-label','Отправлено');meta.append(read);}el.append(meta);if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
 
@@ -2547,6 +2548,19 @@ html body #conversation.view.active #messages{
 #conversation #messages .msg-reaction-picker{display:none!important}
 @media(max-width:380px){#conversation #messages .msg{max-width:82%!important;padding:6px 8px 5px!important;font-size:12.5px!important}}
 </style>
+
+<style id="gidra-v13-61-reply-preview-anchor">
+/* Keep the reply preview immediately above the floating composer. */
+html body #conversation.view.active #replyPreview,
+html body.chat-theme-active #conversation.view.active #replyPreview{
+  position:absolute!important;top:auto!important;
+  left:17px!important;right:17px!important;width:auto!important;
+  bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;
+  transform:none!important;margin:0!important;
+  z-index:121!important;box-sizing:border-box!important;
+}
+</style>
+
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
