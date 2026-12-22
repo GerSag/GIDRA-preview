@@ -53,6 +53,10 @@ nav button.active{color:#d8baff}nav button.active .navicon{color:#e6d5ff;border-
 @keyframes pulse{to{height:5px;background:#65dca9}}
 .voicedata{display:flex;justify-content:space-between;color:#a89bb8;font-size:10px;margin:8px 2px 0}.voiceactions{display:flex;gap:12px;margin-top:9px;font-size:11px;color:#c5a7e2}.voiceactions button{border:0;background:none;color:inherit;padding:2px}
 .context{position:fixed;z-index:120;display:none;min-width:205px;max-width:calc(100vw - 32px);padding:7px;background:linear-gradient(145deg,#29272bee,#17161cee);border:1px solid #77717d;border-radius:17px;box-shadow:0 14px 42px #000b;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+/* GIDRA v13.60 — glass reaction strip shown only on message long-press */
+.msg-reaction-strip{position:fixed;z-index:121;display:none;align-items:center;justify-content:space-evenly;gap:clamp(3px,1.3vw,9px);width:max-content;max-width:calc(100vw - 28px);padding:7px 10px;border:1px solid #ffffff55;border-radius:999px;background:rgba(235,231,245,.19);box-shadow:0 8px 28px #0003,inset 0 1px 0 #ffffff35;backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
+.msg-reaction-strip button{display:grid;place-items:center;flex:0 0 auto;width:clamp(34px,8.5vw,43px);height:40px;padding:0;border:0;border-radius:50%;background:transparent;font-size:clamp(23px,6.2vw,30px);line-height:1;cursor:pointer;touch-action:manipulation}
+.msg-reaction-strip button:active{background:#ffffff26;transform:scale(1.12)}
 .context button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;background:none;border:0;color:#f2eff8;font-size:14px;border-radius:9px}.context button:active{background:#39244d}.context button.danger{color:#ff737b}.context button .ctx-icon{width:20px;text-align:center;font-size:17px;color:#c5a5e2}.context button.danger .ctx-icon{color:#ff737b}.msg.context-selected{outline:2px solid #a477d0;box-shadow:0 0 22px #9a5be566;position:relative;z-index:2}.reply-preview{display:none;position:relative;z-index:7;margin:12px 0 -14px;padding:8px 38px 9px 11px;border-left:3px solid #a477d0;border-radius:7px;background:linear-gradient(100deg,#21182df2,#17131ef2);color:#ddd;font-size:12px;min-height:44px}.reply-preview.show{display:block !important}.reply-preview button{position:absolute;right:9px;top:8px;border:0;background:none;color:#b9a7ca;font-size:19px;line-height:20px}.reply-preview .reply-label{display:block;color:#c69be9;font-size:11px;font-weight:700;margin-bottom:3px}.reply-preview .reply-snippet{display:block;color:#aaa1b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.msg-quote{display:block;margin:-3px -4px 8px;padding:6px 9px 7px 10px;border-left:3px solid #d5d5d5;border-radius:0 7px 7px 0;background:#ffffff20;min-width:145px;max-width:100%;text-align:left}.msg.mine .msg-quote{border-left-color:#c49be8;background:#ffffff17}.msg-quote-name{display:block;font-weight:700;font-size:13px;line-height:1.25;color:#f2eff8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msg-quote-text{display:block;font-size:12px;line-height:1.3;color:#e0dce5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.msg-text{white-space:pre-wrap;overflow-wrap:anywhere}.msg.pinned:after{content:'⌑ Закреплено';display:block;color:#c5a5e2;font-size:9px;margin-top:5px}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#241a30;border:1px solid #654781;color:#eadcff;padding:9px 14px;border-radius:10px;font-size:12px;display:none;z-index:12}
 
@@ -573,17 +577,6 @@ body{background:#050507!important}
 
 
 
-
-<style id="gidra-v13-62-hold-reactions-only">
-/* Reactions are shown only inside the long-press toolbar; no permanent plus controls. */
-#conversation #messages .msg-reactions[hidden]{display:none!important}
-#conversation #messages .msg-reactions{display:flex;gap:5px;margin-top:5px;min-height:0}
-.gidra-hold-reactions{display:none;position:fixed;z-index:125;align-items:center;gap:5px;flex-wrap:wrap;max-width:min(calc(100vw - 24px),430px);padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(95,95,105,.48);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:0 8px 30px #0005}
-.gidra-hold-reactions>button,.gidra-extra-reactions button{width:39px;height:39px;display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:transparent;color:white;font-size:27px;line-height:1}
-.gidra-hold-reactions>button:active,.gidra-extra-reactions button:active{background:#ffffff25;transform:scale(1.12)}
-.gidra-extra-reactions{display:flex;gap:3px;flex-wrap:wrap;width:100%;padding-top:5px;border-top:1px solid #ffffff30}
-</style>
-
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
@@ -595,7 +588,7 @@ body{background:#050507!important}
 <div class="search gidra-chat-search"><span class="search-glyph">⌕</span><input id="search" placeholder="Поиск по чатам" oninput="filterChats()"></div>
 <div class="section gidra-chat-section"><span>ВАШИ ДИАЛОГИ</span><small id="count">00</small></div>
 <div id="list"><div class="placeholder" id="chatLoading">Загружаем твои чаты…</div></div></section>
-<section id="conversation" class="view"><div class="conversation-head"><button class="back" onclick="showView('chats')">←</button><button class="peer-open" id="peerProfileButton" onclick="openPeerProfile()" aria-label="Открыть профиль собеседника" title="Открыть профиль собеседника"><span class="peer-avatar" id="peerAvatar">G</span><span class="peer-meta"><span class="peer-title" id="peerTitle">ДИАЛОГ</span><span class="peer-status" id="peerStatus">Профиль собеседника</span></span></button><button class="head-more gidra-call-head-btn" id="gidraCallStartBtn" onclick="window.gidraStartAudioCall?.()" aria-label="Позвонить" title="Голосовой звонок">☎</button><button class="head-more" onclick="toggleChatMenu(event)" aria-label="Действия чата" aria-expanded="false">⋯</button><div class="chat-actions-menu" id="chatActionsMenu" role="menu" aria-label="Действия переписки">
+<section id="conversation" class="view"><div class="conversation-head gidra-glass-chat-head"><button class="back" onclick="showView('chats')" aria-label="Назад">‹</button><button class="peer-open" id="peerProfileButton" onclick="openPeerProfile()" aria-label="Открыть профиль собеседника" title="Открыть профиль собеседника"><span class="peer-meta"><span class="peer-title" id="peerTitle">ДИАЛОГ</span><span class="peer-status" id="peerStatus">Профиль собеседника</span></span></button><button class="peer-avatar gidra-head-avatar" id="peerAvatar" onclick="openPeerProfile()" aria-label="Открыть профиль собеседника">G</button><button class="head-more gidra-call-head-btn" id="gidraCallStartBtn" onclick="window.gidraStartAudioCall?.()" aria-label="Позвонить" title="Голосовой звонок">☎</button><button class="head-more gidra-head-menu-btn" onclick="toggleChatMenu(event)" aria-label="Действия чата" aria-expanded="false">⋯</button><div class="chat-actions-menu" id="chatActionsMenu" role="menu" aria-label="Действия переписки">
 <button class="menu-action" onclick="chatMenuAction('Изменить обои')"><span class="menu-icon">✧</span><span>Изменить обои</span></button>
 <button class="menu-action" onclick="chatMenuAction('Отправить контакт')"><span class="menu-icon">➦</span><span>Отправить контакт</span></button>
 <div class="menu-divider"></div>
@@ -698,6 +691,7 @@ body{background:#050507!important}
 <button type="button" onclick="navigate('contacts',this)" aria-label="Контакты"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.2A5.5 5.5 0 0 1 9 13.3h1"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 14a5 5 0 0 1 6 4.8V20h-7"/></svg></span><span class="navlabel">Контакты</span></button>
 <button type="button" onclick="navigate('settings',this)" aria-label="Настройки"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.4 2.4-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-2.8l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.4-2.4 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.4-2.4 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h2.8l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.4 2.4-1.1.9a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1) scale(1.08)"/></svg></span><span class="navlabel">Настройки</span></button></nav>
 <div class="auth-shade" id="newChatShade" style="display:none;z-index:25"><div class="auth-card" style="max-width:430px"><div class="auth-brand" style="font-size:25px">НОВЫЙ ДИАЛОГ</div><div class="auth-copy">Введи уникальный ник человека в GIDRA.</div><form id="newChatForm"><label class="auth-field"><span>Ник пользователя</span><input id="newChatUsername" minlength="3" maxlength="24" autocomplete="off" placeholder="Пример: name_name" required></label><button class="auth-submit" id="newChatSubmit" type="submit">Найти и открыть</button></form><button class="back" style="width:100%;margin-top:12px" onclick="closeNewChat()">Отмена</button><div class="auth-message" id="newChatMessage"></div></div></div>
+<div class="msg-reaction-strip" id="msgReactionStrip" role="toolbar" aria-label="Реакции на сообщение"></div>
 <div class="context" id="contextMenu" role="menu" aria-label="Действия с сообщением">
 <button onclick="messageAction('Ответить')"><span class="ctx-icon">↩</span>Ответить</button>
 <button onclick="messageAction('Копировать')"><span class="ctx-icon">▢</span>Скопировать</button>
@@ -705,7 +699,7 @@ body{background:#050507!important}
 <button type="button" id="pinMessageAction" onclick="pinSelectedMessage()"><span class="ctx-icon">⌑</span><span id="pinMessageActionLabel">Закрепить</span></button>
 <button onclick="messageAction('Переслать')"><span class="ctx-icon">➦</span>Переслать</button>
 <button class="danger" onclick="messageAction('Удалить')"><span class="ctx-icon">▤</span>Удалить</button>
-</div><div class="gidra-hold-reactions" id="gidraHoldReactions" aria-label="Реакции на сообщение"></div><div class="gidra-search-shade" id="gidraSearchShade" onclick="if(event.target===this)window.gidraCloseGlobalSearch?.()"><div class="gidra-search-panel" role="dialog" aria-modal="true" aria-label="Поиск по сообщениям"><div class="gidra-search-head"><span>ПОИСК ПО СООБЩЕНИЯМ</span><button class="gidra-search-close" type="button" onclick="window.gidraCloseGlobalSearch?.()">×</button></div><label class="gidra-search-field"><span>⌕</span><input id="gidraSearchInput" type="search" placeholder="Найти сообщение…" autocomplete="off" oninput="window.gidraRunGlobalSearch?.(this.value)"></label><div class="gidra-search-results" id="gidraSearchResults"><div class="gidra-search-empty">Введи слово или фразу для поиска по всем чатам.</div></div></div></div><div class="toast" id="toast"></div><div id="mediaPicker" onclick="if(event.target===this)closeMediaPicker()"><div class="media-sheet" role="dialog" aria-modal="true" aria-label="Прикрепить"><div class="media-sheet-head"><div>Прикрепить<small>GIDRA / SHARING</small></div><button class="media-sheet-close" type="button" onclick="closeMediaPicker()" aria-label="Закрыть">×</button></div><button class="media-choice" type="button" onclick="chooseMediaSource('gallery')"><span class="media-choice-icon">▧</span><span><b>Галерея</b><small>Фото и видео с телефона</small></span></button><button class="media-choice" type="button" onclick="chooseMediaSource('file')"><span class="media-choice-icon">▤</span><span><b>Файлы</b><small>Документы и другие файлы</small></span></button></div></div>
+</div><div class="gidra-search-shade" id="gidraSearchShade" onclick="if(event.target===this)window.gidraCloseGlobalSearch?.()"><div class="gidra-search-panel" role="dialog" aria-modal="true" aria-label="Поиск по сообщениям"><div class="gidra-search-head"><span>ПОИСК ПО СООБЩЕНИЯМ</span><button class="gidra-search-close" type="button" onclick="window.gidraCloseGlobalSearch?.()">×</button></div><label class="gidra-search-field"><span>⌕</span><input id="gidraSearchInput" type="search" placeholder="Найти сообщение…" autocomplete="off" oninput="window.gidraRunGlobalSearch?.(this.value)"></label><div class="gidra-search-results" id="gidraSearchResults"><div class="gidra-search-empty">Введи слово или фразу для поиска по всем чатам.</div></div></div></div><div class="toast" id="toast"></div><div id="mediaPicker" onclick="if(event.target===this)closeMediaPicker()"><div class="media-sheet" role="dialog" aria-modal="true" aria-label="Прикрепить"><div class="media-sheet-head"><div>Прикрепить<small>GIDRA / SHARING</small></div><button class="media-sheet-close" type="button" onclick="closeMediaPicker()" aria-label="Закрыть">×</button></div><button class="media-choice" type="button" onclick="chooseMediaSource('gallery')"><span class="media-choice-icon">▧</span><span><b>Галерея</b><small>Фото и видео с телефона</small></span></button><button class="media-choice" type="button" onclick="chooseMediaSource('file')"><span class="media-choice-icon">▤</span><span><b>Файлы</b><small>Документы и другие файлы</small></span></button></div></div>
 <div class="wallpaper-shade" id="wallpaperShade" onclick="if(event.target===this)closeWallpaperPicker()"><div class="wallpaper-panel" role="dialog" aria-modal="true" aria-label="Изменить обои чата"><h2 class="wallpaper-title">Обои переписки</h2><div class="wallpaper-sub">Фон будет изменён только в этом диалоге на этом устройстве.</div><div class="wallpaper-grid"><button class="wallpaper-choice" data-wallpaper="violet" onclick="chooseChatWallpaper('violet')" style="background:radial-gradient(ellipse at 75% 15%,#4c286b,#17121f 70%)"><span>VIOLET</span></button><button class="wallpaper-choice" data-wallpaper="midnight" onclick="chooseChatWallpaper('midnight')" style="background:linear-gradient(145deg,#111827,#09090d 70%)"><span>MIDNIGHT</span></button><button class="wallpaper-choice" data-wallpaper="nebula" onclick="chooseChatWallpaper('nebula')" style="background:radial-gradient(ellipse at 20% 20%,#3b1e50,#101018 65%)"><span>NEBULA</span></button><button class="wallpaper-choice" data-wallpaper="emerald" onclick="chooseChatWallpaper('emerald')" style="background:radial-gradient(ellipse at 80% 10%,#164b42,#0b1112 70%)"><span>EMERALD</span></button><button class="wallpaper-choice" data-wallpaper="ember" onclick="chooseChatWallpaper('ember')" style="background:radial-gradient(ellipse at 80% 10%,#663323,#171014 70%)"><span>EMBER</span></button><button class="wallpaper-choice" data-wallpaper="plain" onclick="chooseChatWallpaper('plain')" style="background:#09090d"><span>ЧЁРНЫЙ</span></button></div><label class="wallpaper-upload">＋ Загрузить фото из галереи<input id="wallpaperFile" type="file" accept="image/*" onchange="uploadChatWallpaper(event)"></label><button class="wallpaper-reset" onclick="resetChatWallpaper()">Сбросить обои</button><button class="wallpaper-close" onclick="closeWallpaperPicker()">Готово</button></div></div>
 
 <div class="delete-chat-shade" id="deleteChatShade" onclick="if(event.target===this)closeDeleteChatDialog()"><div class="delete-chat-panel" role="dialog" aria-modal="true" aria-labelledby="deleteChatTitle"><div class="delete-chat-mark">⌫</div><h2 class="delete-chat-title" id="deleteChatTitle">Удалить переписку?</h2><p class="delete-chat-sub" id="deleteChatSub">Выбери, где очистить историю. Сам диалог останется в списке чатов.</p><button class="delete-chat-option" type="button" onclick="confirmDeleteConversation('me')"><span class="delete-option-icon">◉</span><span><b>Только у меня</b><small>История исчезнет только у тебя. У собеседника всё останется.</small></span></button><button class="delete-chat-option all" type="button" onclick="confirmDeleteConversation('all')"><span class="delete-option-icon">⌫</span><span><b>У всех участников</b><small>История исчезнет у тебя и у собеседника. Вернуть её будет нельзя.</small></span></button><button class="delete-chat-cancel" type="button" onclick="closeDeleteChatDialog()">Отмена</button></div></div>
@@ -726,19 +720,9 @@ function openNewChat(){document.getElementById('newChatShade').style.display='fl
 function closeNewChat(){document.getElementById('newChatShade').style.display='none'}
 
 let selectedMessage=null,replyTarget=null,longPressTimer=null,longPressTriggered=false;
-let gidraChosenReaction='❤️';
-try{gidraChosenReaction=localStorage.getItem('gidraChosenReaction')||'❤️';}catch(_){}
-function closeMessageMenu(){const menu=document.getElementById('contextMenu');if(menu)menu.style.display='none';const bar=document.getElementById('gidraHoldReactions');if(bar){bar.style.display='none';bar.innerHTML='';}document.querySelectorAll('.msg.context-selected').forEach(x=>x.classList.remove('context-selected'));}
-function showContext(e,el){
- if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;
- const editAction=document.getElementById('editMessageAction');if(editAction)editAction.hidden=!(el.classList.contains('mine')&&el.dataset.editable==='1');
- const pinLabel=document.getElementById('pinMessageActionLabel');if(pinLabel)pinLabel.textContent=window.isPinnedMessageId?.(el.dataset.messageId)?'Открепить':'Закрепить';
- el.classList.add('context-selected');
- const bar=document.getElementById('gidraHoldReactions');
- if(bar){bar.innerHTML='';['❤️','🔥','😂','😮','😢','👍','⌄'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить реакцию '+emoji);b.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(emoji==='⌄'){const extra=['😍','🥰','👏','🎉','💯','🤝','👎','🤔'];const existing=bar.querySelector('.gidra-extra-reactions');if(existing){existing.remove();return;}const extraWrap=document.createElement('div');extraWrap.className='gidra-extra-reactions';extra.forEach(x=>{const eb=document.createElement('button');eb.type='button';eb.textContent=x;eb.addEventListener('click',ee=>{ee.stopPropagation();gidraChosenReaction=x;try{localStorage.setItem('gidraChosenReaction',x)}catch(_){}toggleMessageReaction(el.dataset.messageId,x);closeMessageMenu();});extraWrap.append(eb)});bar.append(extraWrap);return;}gidraChosenReaction=emoji;try{localStorage.setItem('gidraChosenReaction',emoji)}catch(_){}toggleMessageReaction(el.dataset.messageId,emoji);closeMessageMenu();});bar.append(b);});bar.style.display='flex';}
- const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';
- const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight,bh=bar?.offsetHeight||0;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.top-mh-bh-18;if(y<12)y=Math.min(window.innerHeight-mh-bh-12,r.bottom+bh+9);menu.style.left=x+'px';menu.style.top=y+'px';if(bar){bar.style.left=Math.max(12,Math.min(r.left,window.innerWidth-bar.offsetWidth-12))+'px';bar.style.top=Math.max(8,y-bh-8)+'px';}menu.style.visibility='visible';
-}
+function closeMessageMenu(){const menu=document.getElementById('contextMenu');if(menu)menu.style.display='none';const strip=document.getElementById('msgReactionStrip');if(strip)strip.style.display='none';document.querySelectorAll('.msg.context-selected').forEach(x=>x.classList.remove('context-selected'));}
+function showReactionStrip(el){const strip=document.getElementById('msgReactionStrip');if(!strip)return;strip.innerHTML='';['❤️','❤️‍🔥','🤩','👎','👍','🔥','🥰'].forEach(emoji=>{const b=document.createElement('button');b.type='button';b.textContent=emoji;b.setAttribute('aria-label','Поставить реакцию '+emoji);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=el.dataset.messageId;closeMessageMenu();toggleMessageReaction(id,emoji);});strip.appendChild(b);});strip.style.display='flex';const r=el.getBoundingClientRect(),w=strip.offsetWidth,h=strip.offsetHeight;let x=Math.max(14,Math.min(r.left+(r.width-w)/2,window.innerWidth-w-14));let y=r.top-h-12;if(y<8)y=Math.min(window.innerHeight-h-8,r.bottom+10);strip.style.left=x+'px';strip.style.top=y+'px';}
+function showContext(e,el){if(e?.cancelable)e.preventDefault();if(!el||!el.dataset.messageId)return;closeMessageMenu();selectedMessage=el;const editAction=document.getElementById('editMessageAction');if(editAction)editAction.hidden=!(el.classList.contains('mine')&&el.dataset.editable==='1');const pinLabel=document.getElementById('pinMessageActionLabel');if(pinLabel)pinLabel.textContent=window.isPinnedMessageId?.(el.dataset.messageId)?'Открепить':'Закрепить';el.classList.add('context-selected');showReactionStrip(el);const menu=document.getElementById('contextMenu');menu.style.display='block';menu.style.visibility='hidden';menu.style.left='0px';menu.style.top='0px';const r=el.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;let x=Math.max(12,Math.min(r.left,window.innerWidth-mw-12));let y=r.bottom+9;if(y+mh>window.innerHeight-10)y=r.top-mh-9;if(y<10)y=10;menu.style.left=x+'px';menu.style.top=y+'px';menu.style.visibility='visible';}
 function bindMessageGestures(el){
   let startX=0,startY=0,swiping=false,swipeHandled=false;
   el.style.touchAction='pan-y';
@@ -778,9 +762,7 @@ function bindMessageGestures(el){
   };
   el.addEventListener('touchend',finishSwipe,{passive:true});
   el.addEventListener('touchcancel',()=>{clearTimeout(longPressTimer);swiping=false;el.style.transition='transform .18s ease';el.style.transform='';},{passive:true});
-  let lastTapAt=0;
-  const quickReact=e=>{const now=Date.now();if(now-lastTapAt<330){e.preventDefault();e.stopPropagation();toggleMessageReaction(el.dataset.messageId,gidraChosenReaction);lastTapAt=0;}else lastTapAt=now;};
-  el.addEventListener('click',e=>{if(longPressTriggered||swipeHandled){e.preventDefault();e.stopPropagation();longPressTriggered=false;swipeHandled=false;return;}quickReact(e);});
+  el.addEventListener('click',e=>{if(longPressTriggered||swipeHandled){e.preventDefault();e.stopPropagation();longPressTriggered=false;swipeHandled=false;}});
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#contextMenu'))closeMessageMenu();});
 async function messageAction(action){const el=selectedMessage;if(!el)return;const id=el.dataset.messageId;const rawBody=el.dataset.rawBody||'';const decoded=decodeReplyBody(rawBody);const body=decoded?decoded.text:rawBody;const mine=el.classList.contains('mine');closeMessageMenu();
@@ -1074,7 +1056,7 @@ async function renderMediaAttachment(container,meta){
  }
 }
 
-const GIDRA_REACTION_SET=['👍','❤️','😂','😮','😢'];
+const GIDRA_REACTION_SET=['❤️','❤️‍🔥','🤩','👎','👍','🔥','🥰'];
 function reactionRowFor(messageId){
  const row=document.createElement('div');row.className='msg-reactions';row.dataset.reactionRow=messageId;
  drawReactionRow(row,[]);
@@ -1089,7 +1071,7 @@ function drawReactionRow(row,items){
   const b=document.createElement('button');b.type='button';b.className='msg-reaction'+(v.mine?' active':'');b.innerHTML='<span></span><span class="reaction-count"></span>';b.children[0].textContent=emoji;b.children[1].textContent=String(v.count);b.setAttribute('aria-label',emoji+' '+v.count);
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMessageReaction(row.dataset.reactionRow,emoji);});row.append(b);
  });
- row.hidden=row.childElementCount===0;
+ // The add-reaction plus button is intentionally hidden for this compact chat layout.
 }
 async function refreshMessageReactions(messageId){
  const row=document.querySelector('[data-reaction-row="'+messageId+'"]');if(!row||!currentUser)return;
@@ -1114,8 +1096,8 @@ async function toggleMessageReaction(messageId,emoji){
  }catch(e){console.error('GIDRA reaction write failed:',e);toast('Реакция не сохранилась: '+(e.message||e.details||'ошибка Supabase'));}
  finally{if(row)row.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
-function updateReadIndicators(){const box=$('messages');if(!box)return;box.querySelectorAll('.msg-read-status[data-read-for]').forEach(node=>{const row=node.closest('.msg');const id=node.dataset.readFor;const time=row?.querySelector('.message-time');const sentAt=time?null:null;const msgTime=row?.dataset.createdAt;if(peerLastReadAt&&msgTime&&new Date(msgTime)<=new Date(peerLastReadAt)){node.textContent='✓✓ Прочитано';node.classList.add('read');}else{node.textContent='✓ Отправлено';node.classList.remove('read');}});}
-function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);el.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓ Отправлено';el.append(read);}if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
+function updateReadIndicators(){const box=$('messages');if(!box)return;box.querySelectorAll('.msg-read-status[data-read-for]').forEach(node=>{const row=node.closest('.msg');const msgTime=row?.dataset.createdAt;if(peerLastReadAt&&msgTime&&new Date(msgTime)<=new Date(peerLastReadAt)){node.textContent='✓✓';node.classList.add('read');node.setAttribute('aria-label','Прочитано');}else{node.textContent='✓';node.classList.remove('read');node.setAttribute('aria-label','Отправлено');}});}
+function appendMessage(m){const box=$('messages');const empty=box.querySelector('.placeholder');if(empty)empty.remove();if(box.querySelector('[data-message-id="'+m.id+'"]'))return;const el=document.createElement('div');const mine=m.sender_id===currentUser.id;el.className='msg'+(mine?' mine':'');el.dataset.messageId=m.id;el.dataset.createdAt=m.created_at||'';const media=decodeMediaBody(m.body||'');el.dataset.rawBody=media?(media.kind==='image'?'Фото':media.kind==='video'?'Видео':media.kind==='voice'?'Голосовое сообщение':media.kind==='video_note'?'Видеокружок':(media.name||'Файл')):(m.body||'');el.dataset.editable=media?'0':'1';if(media){const attachment=document.createElement('div');attachment.className='media-attachment';const loading=document.createElement('div');loading.className='media-uploading';loading.textContent='Загружаем вложение…';attachment.append(loading);el.append(attachment);renderMediaAttachment(attachment,media).catch(e=>{attachment.textContent='Не удалось открыть вложение';console.warn(e);});}else{const decoded=decodeReplyBody(m.body||'');if(decoded){const quote=document.createElement('div');quote.className='msg-quote';const name=document.createElement('span');name.className='msg-quote-name';name.textContent=decoded.meta.name||'Сообщение';const quoted=document.createElement('span');quoted.className='msg-quote-text';quoted.textContent=decoded.meta.body||'';quote.append(name,quoted);const body=document.createElement('div');body.className='msg-text';body.textContent=decoded.text;el.append(quote,body);}else{const body=document.createElement('div');body.className='msg-text';body.textContent=m.body;el.append(body);}}const meta=document.createElement('div');meta.className='msg-meta';const tm=document.createElement('span');tm.className='message-time';tm.textContent=timeLabel(m.created_at);meta.append(tm);if(mine){const read=document.createElement('span');read.className='msg-read-status';read.dataset.readFor=m.id;read.textContent='✓';read.setAttribute('aria-label','Отправлено');meta.append(read);}el.append(meta);if(m.edited_at){const edited=document.createElement('span');edited.className='msg-edited';edited.textContent='изменено';el.append(edited);}const reactions=reactionRowFor(m.id);el.append(reactions);bindMessageGestures(el);box.appendChild(el);refreshMessageReactions(m.id);if(mine)updateReadIndicators();requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;});}
 
 function getPresence(lastSeen){const age=lastSeen?Date.now()-new Date(lastSeen).getTime():Infinity;if(age<90000)return {label:'● В сети',className:'presence-online',state:'online'};if(age<300000)return {label:'● Отошёл',className:'presence-away',state:'away'};return {label:'● Не в сети',className:'presence-offline',state:'offline'};}
 function avatarCssUrl(url){
@@ -2546,23 +2528,190 @@ html body #conversation.view.active #messages{
 </script>
 
 
-<style id="gidra-v13-60-chat-bubbles-only">
-/* v13.60: compact message bubbles only; preserve the current splash, auth and wallpaper */
+<style id="gidra-v13-61-compact-message-meta">
+/* v13.61: compact Telegram-like bubbles; only chat message presentation is changed */
 #conversation #messages .msg{
-  width:fit-content!important;
-  max-width:min(68%,300px)!important;
-  min-width:0!important;
-  padding:7px 10px 6px!important;
-  margin:5px 0!important;
-  font-size:13px!important;
-  line-height:1.28!important;
-  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:fit-content!important;max-width:min(78%,320px)!important;min-width:0!important;
+  padding:6px 9px 5px!important;margin:4px 0!important;box-sizing:border-box!important;
+  font-size:13px!important;line-height:1.24!important;gap:0!important;
 }
 #conversation #messages .msg:not(.mine){margin-right:auto!important;margin-left:0!important}
 #conversation #messages .msg.mine{margin-left:auto!important;margin-right:0!important}
-#conversation #messages .msg-text{white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-#conversation #messages .message-time,#conversation #messages .msg-read-status{font-size:9px!important;margin-top:3px!important}
-@media(max-width:380px){#conversation #messages .msg{max-width:74%!important;padding:6px 9px 5px!important;font-size:12.5px!important}}
+#conversation #messages .msg-text{white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0!important}
+#conversation #messages .msg-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;min-height:12px!important;margin-top:3px!important;line-height:1!important;white-space:nowrap!important}
+#conversation #messages .message-time,#conversation #messages .msg-read-status{display:inline!important;margin:0!important;font-size:9px!important;line-height:1!important;font-weight:400!important;color:#aaa2b2!important}
+#conversation #messages .msg-read-status{letter-spacing:-1px!important;color:#aaa2b2!important}
+#conversation #messages .msg-read-status.read{color:#c99af0!important}
+#conversation #messages .msg-reactions{margin-top:4px!important}
+#conversation #messages .msg-reaction-picker{display:none!important}
+@media(max-width:380px){#conversation #messages .msg{max-width:82%!important;padding:6px 8px 5px!important;font-size:12.5px!important}}
 </style>
 </body>
 </html>
+<style id="gidra-v13-62-glass-chat-header">
+/* v13.62 — floating glass controls; the header surface itself stays fully transparent. */
+#conversation .conversation-head.gidra-glass-chat-head{
+ position:fixed!important;top:0!important;left:0!important;right:0!important;transform:none!important;
+ width:100%!important;max-width:none!important;height:82px!important;box-sizing:border-box!important;
+ display:grid!important;grid-template-columns:58px minmax(0,1fr) 58px!important;
+ align-items:center!important;gap:12px!important;padding:8px 18px!important;margin:0!important;
+ background:transparent!important;border:0!important;border-bottom:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:80!important;
+}
+#conversation .gidra-glass-chat-head>.back{
+ width:54px!important;height:54px!important;min-width:54px!important;padding:0!important;margin:0!important;
+ display:grid!important;place-items:center!important;border-radius:50%!important;
+ color:#f5efff!important;font-size:34px!important;font-weight:300!important;line-height:1!important;
+ background:rgba(210,205,220,.16)!important;border:1px solid rgba(255,255,255,.28)!important;
+ box-shadow:inset 0 1px 1px #ffffff38,0 4px 16px #0003!important;
+ backdrop-filter:blur(22px) saturate(155%)!important;-webkit-backdrop-filter:blur(22px) saturate(155%)!important;
+}
+#conversation .gidra-glass-chat-head>.peer-open{
+ grid-column:2!important;grid-row:1!important;justify-self:center!important;
+ width:min(100%,390px)!important;min-width:0!important;height:58px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding:5px 22px!important;border-radius:34px!important;color:#fff!important;
+ background:rgba(210,205,220,.17)!important;border:1px solid rgba(255,255,255,.27)!important;
+ box-shadow:inset 0 1px 1px #ffffff38,0 4px 18px #0003!important;
+ backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important;
+}
+#conversation .gidra-glass-chat-head .peer-meta{width:100%!important;min-width:0!important;text-align:center!important}
+#conversation .gidra-glass-chat-head .peer-title{font-size:clamp(15px,4.1vw,19px)!important;font-weight:650!important;line-height:1.15!important;color:#fff!important}
+#conversation .gidra-glass-chat-head .peer-status{font-size:12px!important;line-height:1.2!important;margin-top:3px!important;color:#c5bdce!important}
+#conversation .gidra-glass-chat-head .peer-status.online{color:#65dfa6!important}
+#conversation .gidra-glass-chat-head .peer-status.away{color:#e8bd75!important}
+#conversation .gidra-glass-chat-head .peer-status.offline{color:#aaa4b2!important}
+#conversation .gidra-glass-chat-head>.gidra-head-avatar{
+ grid-column:3!important;grid-row:1!important;justify-self:end!important;
+ width:54px!important;height:54px!important;min-width:54px!important;
+ border-radius:50%!important;border:1px solid rgba(255,255,255,.32)!important;
+ background-color:rgba(210,205,220,.16)!important;background-size:cover!important;background-position:center!important;
+ color:#f6efff!important;font-size:17px!important;cursor:pointer!important;
+ box-shadow:inset 0 1px 1px #ffffff38,0 4px 16px #0003!important;
+ backdrop-filter:blur(20px) saturate(150%)!important;-webkit-backdrop-filter:blur(20px) saturate(150%)!important;
+}
+/* Keep call/menu actions available without adding opaque bars around the glass header. */
+#conversation .gidra-glass-chat-head>.head-more{position:absolute!important;right:18px!important;top:70px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;padding:0!important;border:0!important}
+#conversation .gidra-glass-chat-head>.gidra-head-menu-btn{right:18px!important}
+#conversation #messages{z-index:1!important}
+@media(max-width:390px){#conversation .conversation-head.gidra-glass-chat-head{grid-template-columns:50px minmax(0,1fr) 50px!important;gap:8px!important;padding-left:13px!important;padding-right:13px!important}#conversation .gidra-glass-chat-head>.back,#conversation .gidra-glass-chat-head>.gidra-head-avatar{width:48px!important;height:48px!important;min-width:48px!important}}
+</style>
+
+<style id="gidra-v13-63-header-clear-space">
+/* v13.63: remove every full-width header backing layer; keep only the three glass controls. */
+#conversation .conversation-head.gidra-glass-chat-head,
+body.chat-theme-active #conversation .conversation-head.gidra-glass-chat-head{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#conversation .conversation-head.gidra-glass-chat-head::before,
+#conversation .conversation-head.gidra-glass-chat-head::after{
+  content:none!important;display:none!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+#conversation .conversation-head.gidra-glass-chat-head>*:not(.back):not(.peer-open):not(.gidra-head-avatar):not(.head-more):not(.chat-actions-menu){
+  background:transparent!important;box-shadow:none!important;
+}
+/* The message list remains underneath the floating controls, not behind a dark strip. */
+#conversation #messages{z-index:1!important;}
+</style>
+
+<style id="gidra-v13-64-header-scroll-through">
+/* v13.64: match the Telegram-like glass composer: messages and wallpaper pass behind the floating header. */
+html body #conversation.view.active,
+html body.chat-theme-active #conversation.view.active{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+html body #conversation.view.active .conversation-head.gidra-glass-chat-head,
+html body.chat-theme-active #conversation.view.active .conversation-head.gidra-glass-chat-head{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  z-index:80!important;
+}
+/* Scroll area starts at the top and reserves space with padding, not a dark strip. */
+html body #conversation.view.active #messages,
+html body.chat-theme-active #conversation.view.active #messages{
+  position:absolute!important;
+  top:0!important;
+  left:17px!important;
+  right:17px!important;
+  bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;
+  padding-top:98px!important;
+  padding-bottom:116px!important;
+  background:transparent!important;
+  z-index:2!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+/* Keep only the back, title and avatar as individual glass controls. */
+html body #conversation .gidra-glass-chat-head>.back,
+html body #conversation .gidra-glass-chat-head>.peer-open,
+html body #conversation .gidra-glass-chat-head>.gidra-head-avatar{
+  position:relative!important;z-index:81!important;
+}
+</style>
+
+<style id="gidra-v13-65-restore-bottom-glass-composer">
+/* v13.65: restore the original floating glass composer only; leave v13.64 header untouched. */
+html body #conversation.view.active .composer,
+html body.chat-theme-active #conversation.view.active .composer,
+html body #conversation.view.active .composer.recording-state,
+html body.chat-theme-active #conversation.view.active .composer.recording-state{
+  position:fixed!important;
+  left:17px!important;right:17px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;height:76px!important;min-height:0!important;
+  margin:0!important;padding:0!important;gap:9px!important;
+  display:flex!important;align-items:center!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  overflow:visible!important;z-index:120!important;isolation:auto!important;
+}
+html body #conversation.view.active .composer::before,
+html body #conversation.view.active .composer::after,
+html body.chat-theme-active #conversation.view.active .composer::before,
+html body.chat-theme-active #conversation.view.active .composer::after{
+  content:none!important;display:none!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+}
+html body #conversation.view.active .composer .attach-trigger,
+html body #conversation.view.active .composer .unified-record-trigger,
+html body.chat-theme-active #conversation.view.active .composer .attach-trigger,
+html body.chat-theme-active #conversation.view.active .composer .unified-record-trigger{
+  background:rgba(225,220,235,.10)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.018))!important;
+  border:1px solid rgba(204,169,235,.78)!important;border-radius:50%!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.16),0 0 12px rgba(153,93,205,.12)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%)!important;
+  backdrop-filter:blur(18px) saturate(155%)!important;
+}
+html body #conversation.view.active .composer #message,
+html body.chat-theme-active #conversation.view.active .composer #message{
+  background:rgba(225,220,235,.12)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.025))!important;
+  border:1px solid rgba(220,207,235,.52)!important;border-radius:34px!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.17)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%)!important;
+  backdrop-filter:blur(20px) saturate(160%)!important;
+}
+/* The message list remains behind the floating composer, with no opaque footer strip. */
+html body #conversation.view.active #messages,
+html body.chat-theme-active #conversation.view.active #messages{
+  bottom:0!important;padding-bottom:124px!important;background:transparent!important;
+}
+</style>
