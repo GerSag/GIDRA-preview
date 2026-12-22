@@ -2581,6 +2581,33 @@ body.chat-open .gidra-home-head .add-btn {
 }
 </style>
 
+
+<style id="gidra-v13-64-center-brand-lockup">
+/* Keep the GIDRA brand mark centered; hidden side controls must not shift it. */
+.gidra-home-head{
+  display:grid!important;
+  grid-template-columns:48px minmax(0,1fr) 48px!important;
+  align-items:center!important;
+}
+.gidra-home-head>.brand-lockup{
+  grid-column:2!important;
+  justify-self:stretch!important;
+  position:relative!important;
+  left:auto!important;right:auto!important;
+  transform:none!important;
+  width:100%!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.gidra-home-head .brand-logo-image{
+  display:block!important;
+  margin-inline:auto!important;
+  object-position:center center!important;
+}
+</style>
+
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
