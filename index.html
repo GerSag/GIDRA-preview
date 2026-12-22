@@ -2656,6 +2656,31 @@ window.profileChatMenuAction=(action)=>{window.closeProfileChatMenu?.();window.c
 document.addEventListener('click',(event)=>{if(!event.target.closest('#profileChatActionsMenu')&&!event.target.closest('#profileHeadMore'))window.closeProfileChatMenu?.();});
 </script>
 
+
+<style id="gidra-profile-menu-overlay-v1367">
+/* Profile actions stay closed by default and float above profile content when requested. */
+#profileView .profile-actions-wrap{position:relative!important;z-index:220!important;}
+#profileView #profileChatActionsMenu{
+  display:none!important;
+  position:absolute!important;
+  top:calc(100% + 10px)!important;
+  right:0!important;
+  left:auto!important;
+  z-index:230!important;
+  width:min(292px,calc(100vw - 42px))!important;
+  margin:0!important;
+}
+#profileView #profileChatActionsMenu.open{
+  display:block!important;
+  animation:gidraMenuIn .22s ease-out both!important;
+}
+</style>
+<script id="gidra-profile-menu-close-on-open-v1367">
+document.addEventListener('DOMContentLoaded',()=>{
+  window.closeProfileChatMenu?.();
+});
+</script>
+
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
