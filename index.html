@@ -709,7 +709,25 @@ body{background:#050507!important}
 
 <script>
 let activeFilter='all';
-function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.body.classList.toggle('chat-open',id==='conversation'||id==='profileView')}
+let gidraViewTransitionToken=0;
+function showView(id){
+ const target=document.getElementById(id);if(!target)return;
+ const token=++gidraViewTransitionToken;
+ const current=document.querySelector('.view.active');
+ if(current===target)return;
+ const finish=()=>{
+  if(token!==gidraViewTransitionToken)return;
+  document.querySelectorAll('.view').forEach(v=>{v.classList.remove('active','gidra-view-enter');v.style.display='none';});
+  target.style.display='block';target.classList.add('active','gidra-view-enter');
+  document.body.classList.toggle('chat-open',id==='conversation'||id==='profileView');
+  requestAnimationFrame(()=>target.classList.remove('gidra-view-enter'));
+ };
+ if(current){
+  current.classList.add('gidra-view-exit');
+  current.classList.remove('active');
+  setTimeout(()=>{current.classList.remove('gidra-view-exit');finish();},170);
+ }else finish();
+}
 function updateDockIndicator(){const nav=document.getElementById('gidraDock'),active=nav?.querySelector('button.active'),indicator=document.getElementById('dockIndicator');if(!nav||!active||!indicator)return;indicator.style.width=active.offsetWidth+'px';indicator.style.transform='translate3d('+active.offsetLeft+'px,0,0)';}function navigate(id,b){showView(id);document.querySelectorAll('#gidraDock button').forEach(x=>x.classList.remove('active'));b.classList.add('active');requestAnimationFrame(updateDockIndicator)}window.addEventListener('resize',()=>requestAnimationFrame(updateDockIndicator));document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(updateDockIndicator));
 function setFilter(f,b){activeFilter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterChats()}
 function filterChats(){window.activeFilter=activeFilter; if(window.renderChatList)window.renderChatList();}
@@ -2608,6 +2626,14 @@ body.chat-open .gidra-home-head .add-btn {
 }
 </style>
 
+
+<style id="gidra-smooth-view-transitions-v1365">
+.view.gidra-view-exit{display:block!important;opacity:0!important;transform:translateY(10px) scale(.99);transition:opacity .17s ease,transform .17s ease;pointer-events:none}
+.view.gidra-view-enter{opacity:0;transform:translateY(10px) scale(.99)}
+.view{transition:opacity .2s ease,transform .2s ease}
+.view.active{opacity:1;transform:translateY(0) scale(1)}
+@media(prefers-reduced-motion:reduce){.view,.view.gidra-view-exit{transition:none!important;animation:none!important}}
+</style>
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
