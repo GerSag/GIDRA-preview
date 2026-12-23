@@ -674,7 +674,15 @@ body{background:#050507!important}
  <div class="section"><span>ЭФФЕКТЫ</span><small>ПЕРСОНАЛИЗАЦИЯ</small></div>
  <div class="settingsrow gidra-snow-row" role="group" aria-label="Снегопад">
   <div class="gidra-snow-copy"><b>Снег</b><span>Красивый снегопад поверх интерфейса</span></div>
-  <label class="gidra-switch" aria-label="Включить снег"><input id="gidraSnowToggle" type="checkbox" onchange="window.setGidraSnow(this.checked)"><span class="gidra-switch-track"></span></label>
+  <label class="gidra-switch" aria-label="Включить снегопад"><input id="gidraSnowToggle" type="checkbox" onchange="window.setGidraSnow(this.checked)"><span class="gidra-switch-track"></span></label>
+ </div>
+ <div class="settingsrow gidra-snow-slider-row">
+  <div class="gidra-snow-slider-head"><div class="gidra-snow-copy"><b>Количество снежинок</b><span>Настрой плотность снегопада</span></div><output id="gidraSnowAmountValue">70</output></div>
+  <input class="gidra-prime-range" id="gidraSnowAmount" type="range" min="20" max="180" step="5" value="70" aria-label="Количество снежинок">
+ </div>
+ <div class="settingsrow gidra-snow-slider-row">
+  <div class="gidra-snow-slider-head"><div class="gidra-snow-copy"><b>Скорость снегопада</b><span>От медленного до очень быстрого</span></div><output id="gidraSnowSpeedValue">1.00×</output></div>
+  <input class="gidra-prime-range" id="gidraSnowSpeed" type="range" min="0.25" max="10" step="0.25" value="1" aria-label="Скорость снегопада">
  </div>
 </section>
 </main>
@@ -2801,16 +2809,20 @@ document.addEventListener('DOMContentLoaded',()=>{
 #gidraSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;display:block;opacity:0;transition:opacity .7s ease}#gidraSnowCanvas.gidra-snow-active{opacity:1}
 @media(prefers-reduced-motion:reduce){#gidraSnowCanvas{transition:none}}
 </style>
-<script id="gidra-new-year-prime-script-v1376">
+<script id="gidra-new-year-prime-script-v1377">
 (()=>{
- const KEY='gidra_new_year_snow_v1';let canvas,ctx,flakes=[],raf=0,w=0,h=0,last=0,enabled=false;
+ const KEY='gidra_new_year_snow_v1',AMOUNT='gidra_new_year_snow_amount_v1',SPEED='gidra_new_year_snow_speed_v1';
+ let canvas,ctx,flakes=[],raf=0,w=0,h=0,last=0,enabled=false,amount=70,speed=1;
  const rand=(a,b)=>a+Math.random()*(b-a);
- function size(){if(!canvas)return;const d=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.max(42,Math.min(95,Math.round(w*h/10500)))},()=>({x:rand(0,w),y:rand(-h,h),r:rand(1,3.1),vy:rand(16,43),vx:rand(-8,8),s:rand(.6,1.8),a:rand(.34,.88),phase:rand(0,Math.PI*2)}));}
- function frame(t){if(!enabled||!ctx)return;const dt=Math.min((t-last)/1000||.016,.04);last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){f.phase+=dt*f.s;f.y+=f.vy*dt;f.x+=(f.vx+Math.sin(f.phase)*7)*dt;if(f.y>h+8){f.y=-8;f.x=rand(0,w)}if(f.x<-8)f.x=w+8;if(f.x>w+8)f.x=-8;ctx.beginPath();ctx.fillStyle='rgba(245,248,255,'+f.a+')';ctx.shadowColor='rgba(225,237,255,.72)';ctx.shadowBlur=f.r>2?7:3;ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;raf=requestAnimationFrame(frame);}
+ function makeFlake(){return {x:rand(0,w),y:rand(-h,h),r:rand(1,3.1),vy:rand(16,43),vx:rand(-8,8),s:rand(.6,1.8),a:rand(.34,.88),phase:rand(0,Math.PI*2)}}
+ function size(){if(!canvas)return;const d=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);const target=Math.round(amount);while(flakes.length<target)flakes.push(makeFlake());if(flakes.length>target)flakes.length=target;}
+ function frame(t){if(!enabled||!ctx)return;const dt=Math.min((t-last)/1000||.016,.04);last=t;ctx.clearRect(0,0,w,h);for(const f of flakes){f.phase+=dt*f.s;f.y+=f.vy*speed*dt;f.x+=(f.vx+Math.sin(f.phase)*7)*speed*dt;if(f.y>h+8){f.y=-8;f.x=rand(0,w)}if(f.x<-8)f.x=w+8;if(f.x>w+8)f.x=-8;ctx.beginPath();ctx.fillStyle='rgba(245,248,255,'+f.a+')';ctx.shadowColor='rgba(225,237,255,.72)';ctx.shadowBlur=f.r>2?7:3;ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;raf=requestAnimationFrame(frame);}
  function start(){if(!canvas){canvas=document.createElement('canvas');canvas.id='gidraSnowCanvas';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);ctx=canvas.getContext('2d',{alpha:true});window.addEventListener('resize',size,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(enabled&&!raf){last=performance.now();raf=requestAnimationFrame(frame)}});}size();canvas.classList.add('gidra-snow-active');enabled=true;last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}
  function stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;if(canvas){canvas.classList.remove('gidra-snow-active');ctx.clearRect(0,0,w,h)}}
- window.setGidraSnow=(on)=>{try{localStorage.setItem(KEY,on?'1':'0')}catch(e){};if(on)start();else stop();};
- function init(){const toggle=document.getElementById('gidraSnowToggle');let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}if(toggle)toggle.checked=on;if(on)start();}
+ function updateAmount(v){amount=Math.max(20,Math.min(180,Number(v)||70));try{localStorage.setItem(AMOUNT,String(amount))}catch(e){};const out=document.getElementById('gidraSnowAmountValue');if(out)out.value=String(amount);if(canvas)size();}
+ function updateSpeed(v){speed=Math.max(.25,Math.min(10,Number(v)||1));try{localStorage.setItem(SPEED,String(speed))}catch(e){};const out=document.getElementById('gidraSnowSpeedValue');if(out)out.value=speed.toFixed(2)+'×';}
+ window.setGidraSnow=(on)=>{try{localStorage.setItem(KEY,on?'1':'0')}catch(e){};if(on)start();else stop()};
+ function init(){const toggle=document.getElementById('gidraSnowToggle'),a=document.getElementById('gidraSnowAmount'),v=document.getElementById('gidraSnowSpeed');let on=false;try{on=localStorage.getItem(KEY)==='1';amount=Number(localStorage.getItem(AMOUNT))||70;speed=Number(localStorage.getItem(SPEED))||1}catch(e){};if(a){a.value=String(amount);a.addEventListener('input',()=>updateAmount(a.value))}if(v){v.value=String(speed);v.addEventListener('input',()=>updateSpeed(v.value))}updateAmount(amount);updateSpeed(speed);if(toggle)toggle.checked=on;if(on)start();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
@@ -3019,4 +3031,22 @@ html body.chat-theme-active #conversation.view.active #messages{
 #conversation .chat-actions-menu .menu-icon,#profileView #profileChatActionsMenu .menu-icon{color:rgba(255,255,255,.94)!important;text-shadow:none!important;}
 #conversation .chat-actions-menu .menu-action.danger .menu-icon,#profileView #profileChatActionsMenu .menu-action.danger .menu-icon{color:rgba(255,255,255,.96)!important;}
 .menu-hand-outline{display:block;width:23px;height:23px;margin:auto;color:currentColor;}
+</style>
+
+<style id="gidra-new-year-prime-controls-v1377">
+.gidra-snow-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:78px!important}
+.gidra-switch{position:relative!important;display:block!important;width:58px!important;height:32px!important;min-width:58px!important;flex:none!important;cursor:pointer!important;align-self:center!important}
+.gidra-switch input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;opacity:0!important;z-index:2!important;cursor:pointer!important}
+.gidra-switch-track{position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;border-radius:999px!important;background:rgba(38,32,48,.9)!important;border:1.5px solid rgba(164,125,194,.72)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.32)!important;transition:background .22s,border-color .22s,box-shadow .22s!important}
+.gidra-switch-track:after{content:""!important;position:absolute!important;left:3px!important;top:3px!important;width:24px!important;height:24px!important;border-radius:50%!important;background:#17121e!important;box-shadow:0 1px 5px rgba(0,0,0,.45)!important;transform:translateX(0)!important;transition:transform .22s,background .22s!important}
+.gidra-switch input:checked+.gidra-switch-track{background:linear-gradient(100deg,#7543a4,#a56bdd)!important;border-color:#d0a6f2!important;box-shadow:0 0 14px rgba(154,91,229,.48)!important}
+.gidra-switch input:checked+.gidra-switch-track:after{transform:translateX(26px)!important;background:#fff!important}
+.gidra-snow-slider-row{display:block!important;padding:15px 16px!important;margin-top:10px!important;background:linear-gradient(115deg,rgba(24,20,34,.92),rgba(17,15,25,.86))!important;border:1px solid rgba(151,111,190,.42)!important;border-radius:17px!important}
+.gidra-snow-slider-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+.gidra-snow-slider-head output{flex:none!important;min-width:48px!important;text-align:right!important;color:#d4a9f4!important;font-size:14px!important;font-weight:650!important;font-variant-numeric:tabular-nums!important}
+.gidra-prime-range{display:block!important;width:100%!important;height:26px!important;margin:13px 0 0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;accent-color:#a66bd7!important;touch-action:pan-y!important}
+.gidra-prime-range::-webkit-slider-runnable-track{height:5px!important;border-radius:99px!important;background:linear-gradient(90deg,#7543a4,#b783e6)!important;border:0!important}
+.gidra-prime-range::-webkit-slider-thumb{-webkit-appearance:none!important;appearance:none!important;width:19px!important;height:19px!important;margin-top:-7px!important;border-radius:50%!important;background:#fff!important;border:2px solid #c79be9!important;box-shadow:0 0 10px rgba(171,112,224,.55)!important}
+.gidra-prime-range::-moz-range-track{height:5px!important;border-radius:99px!important;background:linear-gradient(90deg,#7543a4,#b783e6)!important}
+.gidra-prime-range::-moz-range-thumb{width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;border:2px solid #c79be9!important;box-shadow:0 0 10px rgba(171,112,224,.55)!important}
 </style>
