@@ -2681,6 +2681,39 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 
+
+<style id="gidra-profile-menu-glass-v1368">
+/* v13.68 — give the profile actions their own floating glass surface. */
+#profileView #profileChatActionsMenu{
+  box-sizing:border-box!important;
+  padding:12px 10px!important;
+  border:1px solid rgba(190,139,235,.58)!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,rgba(67,48,82,.48),rgba(22,17,31,.42) 58%,rgba(13,11,19,.38))!important;
+  -webkit-backdrop-filter:blur(28px) saturate(155%)!important;
+  backdrop-filter:blur(28px) saturate(155%)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.24),0 0 22px rgba(167,103,224,.13),inset 0 1px 0 rgba(255,255,255,.17)!important;
+  overflow:hidden!important;
+}
+#profileView #profileChatActionsMenu .menu-action{
+  min-height:50px!important;
+  padding:11px 13px!important;
+  border-radius:13px!important;
+  background:transparent!important;
+  color:#f3edf9!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#profileView #profileChatActionsMenu .menu-action:active{
+  background:rgba(190,139,235,.17)!important;
+}
+#profileView #profileChatActionsMenu .menu-divider{
+  background:linear-gradient(90deg,transparent,rgba(205,170,235,.42),transparent)!important;
+}
+#profileView #profileChatActionsMenu .menu-action.danger{color:#ff858b!important;}
+#profileView #profileChatActionsMenu .menu-icon{color:#d1a7f1!important;text-shadow:0 0 12px rgba(178,119,231,.28);}
+#profileView #profileChatActionsMenu .menu-action.danger .menu-icon{color:#ff858b!important;}
+</style>
+
 </body>
 </html>
 <style id="gidra-v13-62-glass-chat-header">
