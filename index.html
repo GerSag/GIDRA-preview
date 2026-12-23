@@ -662,16 +662,20 @@ body{background:#050507!important}
   <button type="button" onclick="window.openChatThemeGallery()">Выбрать</button>
 </div>
 <div class="section"><span>НАСТРОЙКИ</span><small>АККАУНТ</small></div>
-<div class="section gidra-prime-heading"><span>НОВОГОДНИЙ ПРАЙМ</span><small>ЗИМНЯЯ АТМОСФЕРА</small></div>
-<div class="settingsrow gidra-snow-row" role="group" aria-label="Новогодний прайм: снег">
-  <div class="gidra-snow-copy"><b>Снег</b><span>Красивый снегопад поверх интерфейса</span></div>
-  <label class="gidra-switch" aria-label="Включить снег"><input id="gidraSnowToggle" type="checkbox" onchange="window.setGidraSnow(this.checked)"><span class="gidra-switch-track"></span></label>
-</div>
+<div class="settingsrow" onclick="window.openNewYearPrime()">Новогодний прайм<span>Зимняя атмосфера и сезонные функции →</span></div>
 <div class="settingsrow" onclick="openChatCustomView()">Оформление чатов<span>Обложка, рамка и цвет сообщений · открыть редактор →</span></div>
 <div class="settingsrow" onclick="window.openNotificationSettings()">Уведомления<span>Push, звук и предпросмотр · настроить →</span></div>
 <div class="settingsrow" onclick="toast('Раздел безопасности будет подключён отдельно')">Безопасность<span>Конфиденциальность и доступ</span></div>
 <div class="section"><span>ТЕКУЩИЙ АККАУНТ</span><small>GIDRA ID</small></div>
 <div class="user-strip" id="userStrip"><span id="userLabel">Аккаунт GIDRA</span><button id="signOutBtn">Выйти</button></div>
+</section>
+<section id="newYearPrime" class="view gidra-prime-view">
+ <div class="heading"><button class="back" type="button" onclick="showView('settings')" aria-label="Назад">‹</button><div><h1>Новогодний прайм</h1><div class="hint">ЗИМНЯЯ АТМОСФЕРА GIDRA</div></div></div>
+ <div class="section"><span>ЭФФЕКТЫ</span><small>ПЕРСОНАЛИЗАЦИЯ</small></div>
+ <div class="settingsrow gidra-snow-row" role="group" aria-label="Снегопад">
+  <div class="gidra-snow-copy"><b>Снег</b><span>Красивый снегопад поверх интерфейса</span></div>
+  <label class="gidra-switch" aria-label="Включить снег"><input id="gidraSnowToggle" type="checkbox" onchange="window.setGidraSnow(this.checked)"><span class="gidra-switch-track"></span></label>
+ </div>
 </section>
 </main>
 <div class="frame-gallery-shade" id="themeGalleryShade" onclick="if(event.target===this)window.closeChatThemeGallery()"><div class="frame-gallery" role="dialog" aria-modal="true" aria-label="Коллекция стилей чатов"><h2>Коллекция стилей</h2><div class="frame-gallery-sub">ВЫБЕРИ ОФОРМЛЕНИЕ СВОИХ ПЕРЕПИСОК</div><div class="frame-gallery-grid" id="themeGalleryGrid"></div><div class="frame-gallery-actions"><button type="button" onclick="window.closeChatThemeGallery()">Отмена</button><button type="button" class="primary" id="applyChatThemeBtn" onclick="window.applySelectedChatTheme()">Применить стиль</button></div></div></div>
@@ -739,6 +743,7 @@ function showView(id){
  }else finish();
 }
 function updateDockIndicator(){const nav=document.getElementById('gidraDock'),active=nav?.querySelector('button.active'),indicator=document.getElementById('dockIndicator');if(!nav||!active||!indicator)return;indicator.style.width=active.offsetWidth+'px';indicator.style.transform='translate3d('+active.offsetLeft+'px,0,0)';}function navigate(id,b){showView(id);document.querySelectorAll('#gidraDock button').forEach(x=>x.classList.remove('active'));b.classList.add('active');requestAnimationFrame(updateDockIndicator)}window.addEventListener('resize',()=>requestAnimationFrame(updateDockIndicator));document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(updateDockIndicator));
+window.openNewYearPrime=()=>{showView('newYearPrime')};
 function setFilter(f,b){activeFilter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterChats()}
 function filterChats(){window.activeFilter=activeFilter; if(window.renderChatList)window.renderChatList();}
 window.gidraArchiveNotice=()=>toast('Архив чатов добавим отдельным этапом.');
@@ -2789,15 +2794,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 
 
-<style id="gidra-new-year-prime-v1375">
-.gidra-prime-heading{margin-top:19px!important}
+<style id="gidra-new-year-prime-v1376">
 .gidra-snow-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:72px!important;padding:14px 16px!important;background:linear-gradient(115deg,rgba(24,20,34,.92),rgba(17,15,25,.86))!important;border:1px solid rgba(151,111,190,.42)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 18px rgba(0,0,0,.12)!important}
 .gidra-snow-copy{min-width:0}.gidra-snow-copy b{display:block;font-size:15px;font-weight:650;color:#f3eef9}.gidra-snow-copy span{display:block;margin-top:5px;color:#8f879b;font-size:12px;line-height:1.35}
 .gidra-switch{position:relative;display:block;width:48px;height:29px;flex:none;cursor:pointer}.gidra-switch input{position:absolute;opacity:0;width:1px;height:1px}.gidra-switch-track{position:absolute;inset:0;border-radius:20px;background:#393440;border:1px solid #62596c;transition:background .22s,border-color .22s,box-shadow .22s}.gidra-switch-track:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#e8e2ef;box-shadow:0 1px 4px #0007;transition:transform .22s}.gidra-switch input:checked+.gidra-switch-track{background:linear-gradient(100deg,#7543a4,#a56bdd);border-color:#c49ae8;box-shadow:0 0 13px #9a5be566}.gidra-switch input:checked+.gidra-switch-track:after{transform:translateX(19px);background:#fff}
 #gidraSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none;display:block;opacity:0;transition:opacity .7s ease}#gidraSnowCanvas.gidra-snow-active{opacity:1}
 @media(prefers-reduced-motion:reduce){#gidraSnowCanvas{transition:none}}
 </style>
-<script id="gidra-new-year-prime-script-v1375">
+<script id="gidra-new-year-prime-script-v1376">
 (()=>{
  const KEY='gidra_new_year_snow_v1';let canvas,ctx,flakes=[],raf=0,w=0,h=0,last=0,enabled=false;
  const rand=(a,b)=>a+Math.random()*(b-a);
