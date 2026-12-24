@@ -582,6 +582,23 @@ body{background:#050507!important}
 /* v13.71: remove the duplicate top-right dots; the existing ЕЩЁ action keeps opening the same menu. */
 #profileView.peer-profile-mode #profileHeadMore{display:none!important;}
 </style>
+
+<style id="gidra-v13-81-splash-recovery">
+/* Keep the intro controls visible even if iOS suppresses CSS animations on launch. */
+#splashScreen.gidra-intro .splash-bottom{
+  opacity:1!important;
+  visibility:visible!important;
+  animation:none!important;
+}
+#splashScreen.gidra-intro .intro-wordmark,
+#splashScreen.gidra-intro .intro-tagline,
+#splashScreen.gidra-intro .intro-emblem{
+  animation-fill-mode:both!important;
+}
+#splashScreen.gidra-intro .intro-wordmark{opacity:1!important}
+#splashScreen.gidra-intro .intro-tagline{opacity:1!important;transform:none!important}
+#splashScreen.gidra-intro .intro-emblem{opacity:.82!important}
+</style>
 </head>
 <body class="auth-locked"><div class="splash gidra-intro" id="splashScreen" aria-label="Приветствие GIDRA">
  <div class="intro-backdrop" aria-hidden="true"></div>
@@ -926,7 +943,15 @@ window.saveAvatarFrame=saveAvatarFrame;
  </div>
 </div>
 <script>
-(()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const revealAuth=()=>{if(!document.body.dataset.loggedIn){const scene=document.querySelector('.gidra-intro .intro-backdrop');if(scene){const bg=getComputedStyle(scene).backgroundImage;if(bg&&bg!=='none'){auth.style.backgroundImage='linear-gradient(180deg,rgba(5,4,8,.30),rgba(5,4,8,.48)),'+bg;auth.style.backgroundSize='cover,cover';auth.style.backgroundPosition='center,center';auth.style.backgroundRepeat='no-repeat';}}auth.style.display='flex';document.body.classList.add('auth-locked')}};const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(revealAuth,650)};window.gidraRevealAuth=revealAuth;setTimeout(()=>{if(!document.body.dataset.loggedIn){splash.classList.add('hide');revealAuth()}},9000);setTimeout(()=>bottom.classList.add('ready'),1800);track.addEventListener('pointerdown',e=>{if(done)return;dragging=true;startX=e.clientX;try{track.setPointerCapture(e.pointerId)}catch(_){}});track.addEventListener('pointermove',e=>{if(!dragging||done)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}});const reset=()=>{dragging=false;if(!done)knob.style.transform='translateX(0)'};track.addEventListener('pointerup',reset);track.addEventListener('pointercancel',reset);track.addEventListener('touchmove',e=>{if(!dragging||done)return;const t=e.touches[0];if(!t)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,t.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}},{passive:true});})();
+(()=>{const splash=document.getElementById('splashScreen'),bottom=document.getElementById('splashBottom'),auth=document.getElementById('authShade'),track=document.getElementById('unlockTrack'),knob=document.getElementById('unlockKnob');let startX=0,dragging=false,done=false;const revealAuth=()=>{if(!document.body.dataset.loggedIn){const scene=document.querySelector('.gidra-intro .intro-backdrop');if(scene){const bg=getComputedStyle(scene).backgroundImage;if(bg&&bg!=='none'){auth.style.backgroundImage='linear-gradient(180deg,rgba(5,4,8,.30),rgba(5,4,8,.48)),'+bg;auth.style.backgroundSize='cover,cover';auth.style.backgroundPosition='center,center';auth.style.backgroundRepeat='no-repeat';}}auth.style.display='flex';document.body.classList.add('auth-locked')}};const finish=()=>{if(done)return;done=true;splash.classList.add('hide');setTimeout(revealAuth,650)};window.gidraRevealAuth=revealAuth;setTimeout(()=>{
+ if(document.body.dataset.loggedIn){
+  splash.classList.add('hide');
+  document.body.classList.remove('auth-locked');
+ }else{
+  splash.classList.add('hide');
+  revealAuth();
+ }
+},7000);setTimeout(()=>bottom.classList.add('ready'),1800);track.addEventListener('pointerdown',e=>{if(done)return;dragging=true;startX=e.clientX;try{track.setPointerCapture(e.pointerId)}catch(_){}});track.addEventListener('pointermove',e=>{if(!dragging||done)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,e.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}});const reset=()=>{dragging=false;if(!done)knob.style.transform='translateX(0)'};track.addEventListener('pointerup',reset);track.addEventListener('pointercancel',reset);track.addEventListener('touchmove',e=>{if(!dragging||done)return;const t=e.touches[0];if(!t)return;const max=track.clientWidth-54;const dx=Math.max(0,Math.min(max,t.clientX-startX));knob.style.transform=`translateX(${dx}px)`;if(dx>max*.68){dragging=false;finish()}},{passive:true});})();
 </script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.0';
