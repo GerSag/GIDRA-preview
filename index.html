@@ -692,6 +692,10 @@ body{background:#050507!important}
  <div class="settingsrow gidra-garland-settings">
   <div class="gidra-garland-color-line"><div class="gidra-snow-copy"><b>Настройка гирлянды</b><span>Выбери любой цвет огней</span></div><label class="gidra-color-picker-wrap" aria-label="Цвет гирлянды"><input id="gidraGarlandColor" type="color" value="#ffffff"><span id="gidraGarlandColorText">#FFFFFF</span></label></div>
   <div class="gidra-garland-mode-line"><div class="gidra-snow-copy"><b>Режим гирлянды</b><span>Как будут светиться огни</span></div><select id="gidraGarlandMode" class="gidra-garland-select"><option value="steady">Постоянное свечение</option><option value="twinkle">Мерцание</option><option value="wave">Волна</option><option value="rainbow">Переливание цветов</option><option value="chase">Бегущие огни</option><option value="alternate">Попеременное мигание</option></select></div>
+  <div class="gidra-garland-speed-line">
+   <div class="gidra-snow-slider-head"><div class="gidra-snow-copy"><b>Скорость гирлянды</b><span>От медленного до очень быстрого</span></div><output id="gidraGarlandSpeedValue">1.00×</output></div>
+   <input class="gidra-prime-range" id="gidraGarlandSpeed" type="range" min="0.25" max="10" step="0.25" value="1" aria-label="Скорость гирлянды">
+  </div>
  </div>
 </section>
 </main>
@@ -3090,13 +3094,33 @@ html body.chat-theme-active #conversation.view.active #messages{
 @keyframes gidraGarlandChase{from{background-position:0 0,0 100%}to{background-position:56px 0,-56px 100%}}
 @keyframes gidraGarlandAlternate{0%,49%{opacity:1}50%,100%{opacity:.3}}
 @media(prefers-reduced-motion:reduce){.gidra-garland-decor:after{animation:none!important}}
+
+.gidra-garland-speed-line{padding:16px 18px 18px;margin-top:12px;border:1px solid rgba(174,125,215,.28);border-radius:18px;background:rgba(20,16,29,.46)}
+.gidra-garland-speed-line .gidra-prime-range{width:100%;margin-top:16px;accent-color:#a66add}
+.gidra-garland-speed-line output{color:#d8b5f2;font-weight:700;font-variant-numeric:tabular-nums}
+.gidra-garland-decor.garland-twinkle:after{animation-duration:var(--gidra-garland-twinkle-duration,1.4s)}
+.gidra-garland-decor.garland-wave:after{animation-duration:var(--gidra-garland-wave-duration,2.8s)}
+.gidra-garland-decor.garland-rainbow:after{animation-duration:var(--gidra-garland-rainbow-duration,5s)}
+.gidra-garland-decor.garland-chase:after{animation-duration:var(--gidra-garland-chase-duration,1.2s)}
+.gidra-garland-decor.garland-alternate:after{animation-duration:var(--gidra-garland-alternate-duration,1s)}
 </style>
 <script id="gidra-garland-v1379-script">
 (()=> {
- const K='gidra_garland_enabled_v1', C='gidra_garland_color_v1', M='gidra_garland_mode_v1';
+ const K='gidra_garland_enabled_v1', C='gidra_garland_color_v1', M='gidra_garland_mode_v1', S='gidra_garland_speed_v1';
  const targets=['.settingsrow','.frame-preview','.message-bubble','.message','.chat-bubble','.chat-header','#gidraDock button','.profile-card','.chat-card'];
- let enabled=false,color='#ffffff',mode='steady',observer=null;
+ let enabled=false,color='#ffffff',mode='steady',speed=1,observer=null;
+ function updateSpeedUI(){
+  const output=document.getElementById('gidraGarlandSpeedValue');
+  if(output)output.value=speed.toFixed(2)+'×';
+  const root=document.documentElement;
+  root.style.setProperty('--gidra-garland-twinkle-duration',(1.4/speed)+'s');
+  root.style.setProperty('--gidra-garland-wave-duration',(2.8/speed)+'s');
+  root.style.setProperty('--gidra-garland-rainbow-duration',(5/speed)+'s');
+  root.style.setProperty('--gidra-garland-chase-duration',(1.2/speed)+'s');
+  root.style.setProperty('--gidra-garland-alternate-duration',(1/speed)+'s');
+ }
  function apply(){
+  updateSpeedUI();
   document.documentElement.style.setProperty('--gidra-garland-color',color);
   document.querySelectorAll('.gidra-garland-decor').forEach(el=>{el.classList.remove('garland-twinkle','garland-wave','garland-rainbow','garland-chase','garland-alternate');el.classList.remove('gidra-garland-decor')});
   if(!enabled)return;
@@ -3108,11 +3132,20 @@ html body.chat-theme-active #conversation.view.active #messages{
  }
  function init(){
   const toggle=document.getElementById('gidraGarlandToggle'),picker=document.getElementById('gidraGarlandColor'),select=document.getElementById('gidraGarlandMode');
-  try{enabled=localStorage.getItem(K)==='1';color=localStorage.getItem(C)||'#ffffff';mode=localStorage.getItem(M)||'steady'}catch(e){}
+  try{enabled=localStorage.getItem(K)==='1';color=localStorage.getItem(C)||'#ffffff';mode=localStorage.getItem(M)||'steady';speed=Math.max(.25,Math.min(10,Number(localStorage.getItem(S))||1))}catch(e){}
   if(toggle){toggle.checked=enabled;toggle.addEventListener('change',()=>{enabled=toggle.checked;try{localStorage.setItem(K,enabled?'1':'0')}catch(e){};apply()})}
   if(picker){picker.value=color;picker.addEventListener('input',()=>{color=picker.value;const t=document.getElementById('gidraGarlandColorText');if(t)t.textContent=color.toUpperCase();try{localStorage.setItem(C,color)}catch(e){};apply()})}
   const t=document.getElementById('gidraGarlandColorText');if(t)t.textContent=color.toUpperCase();
   if(select){select.value=mode;select.addEventListener('change',()=>{mode=select.value;try{localStorage.setItem(M,mode)}catch(e){};apply()})}
+  const speedInput=document.getElementById('gidraGarlandSpeed');
+  if(speedInput){
+   speedInput.value=String(speed);
+   speedInput.addEventListener('input',()=>{
+    speed=Math.max(.25,Math.min(10,Number(speedInput.value)||1));
+    try{localStorage.setItem(S,String(speed))}catch(e){}
+    updateSpeedUI();
+   });
+  }
   apply();
   if(!observer){observer=new MutationObserver(()=>{if(enabled)apply()});observer.observe(document.body,{childList:true,subtree:true})}
  }
